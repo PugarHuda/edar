@@ -3,7 +3,9 @@
 **A Bittensor subnet that predicts where satellites will be, and how sure we can be of it.**
 (*Edar*: Indonesian root of "to orbit".)
 
-**Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test)
+**Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test) ·
+**Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html ·
+**Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md)
 
 Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
 to other operators in August 2026. Edar does something else. It is an independent judge of orbit forecasts: how close they were,
@@ -103,7 +105,11 @@ A validator that was offline, is new, or disagrees takes over the state backed b
     python simpul.py miner     --netuid N --ip YOUR_IP --folder m [--model model_awal]
     python simpul.py validator --netuid N --ip YOUR_IP --folder v
 
-Your own model is a python module with `tebak(t, x, sat, T)`; copy `model_awal.py` and beat it. A CPU is enough.
+**Check a result without trusting us:** `python hasil.py periksa ROUND` scores the published forecasts of a round again from the
+public orbit files, and prints the hash each miner committed on chain.
+
+Your own model is a python module with `tebak(t, x, sat, T)`; copy `model_awal.py` and beat it. `python latihan.py yourmodel` tells you
+whether it does. A CPU is enough.
 
 **Whole subnet on a local chain** (`uji_lokal.py`, log in `bukti-lokal.txt`): six rounds, three settled, three validators. All
 validators had the same state in every round. A copied commitment and a late one were rejected. A killed validator caught up and
@@ -113,7 +119,8 @@ model earned nothing. The chain paid what the rules compute, on both mechanisms.
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
-`test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py` (report card), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py` (report card),
+`test_hasil.py` (published results), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -124,6 +131,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
 | `rapor.py`, `rapor.html` | daily report card on Starlink's stated uncertainty |
+| `hasil.py`, `papan.html` | published testnet results, and the recheck |
+| `latihan.py` | practice for miners |
 | `kalibrasi.py`, `ringkas.py` | backtest and blind test |
 
 ## Known gaps

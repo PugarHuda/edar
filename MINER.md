@@ -1,0 +1,28 @@
+# Mine on Edar
+
+You predict where five satellites will be 1, 3, 6, 12 and 24 hours from now, and how sure you are. A CPU is enough.
+
+**Practice first, without a wallet.** This replays recent days with only the files that were out at the time, and scores you with
+the real rules:
+
+    git clone https://github.com/PugarHuda/edar && cd edar
+    python -m venv venv && . venv/bin/activate && pip install -r requirements.txt
+    cp model_awal.py mymodel.py          # the free model; change tebak()
+    python latihan.py mymodel            # proven lead over the free model, and what it would earn
+
+`model.py` is our better model. It is public too, but an exact copy of a miner that was there first earns nothing.
+Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
+
+**Then join.** You need a testnet wallet with a little test TAO, and a machine with a **public IP and one open TCP port**: the validators
+download your forecast from it. NetUID: *not registered yet, see the README*.
+
+    btcli tx burned-register --netuid N -w WALLET -H HOTKEY -n test
+    python simpul.py miner --netuid N --wallet WALLET --hotkey HOTKEY --ip YOUR_PUBLIC_IP --port 8091 --folder m --model mymodel
+
+**What to expect**
+- Two rounds a day. A round settles about 32 hours after it starts.
+- Nothing is paid before 6 settled rounds, and only a lead that is proven at 99% counts. With our better model that took about 10 days.
+- Handing in the free model earns nothing. A missed round costs score, and a miner that stops loses its place.
+- Seniority counts: whoever is first with an improvement is paid for it.
+
+Results are on the [testnet page](https://pugarhuda.github.io/edar/papan.html). Problems: open an issue on GitHub.
