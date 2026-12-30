@@ -1,5 +1,7 @@
 # Edar
 
+[![tests](https://github.com/PugarHuda/edar/actions/workflows/tes.yml/badge.svg)](https://github.com/PugarHuda/edar/actions/workflows/tes.yml)
+
 **A Bittensor subnet that predicts where satellites will be, and how sure we can be of it.**
 (*Edar*: Indonesian root of "to orbit".)
 
