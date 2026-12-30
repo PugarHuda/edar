@@ -4,14 +4,16 @@ T0 = time.time()
 def say(*a): print(f'[{time.time() - T0:5.0f}s]', *a, flush=True)
 
 async def start(c, a, w):
-    import bittensor as bt
+    import bittensor as bt, rantai as R
     from gudang import Store, serve
-    serve(Store(a.folder), a.port); r = await c.execute(bt.ServeAxon(netuid=a.netuid, ip=a.ip, port=a.port), w)
+    serve(Store(a.folder), a.port)
+    if (await R.axons(c, a.netuid)).get(w.hotkey.ss58_address) == (a.ip, a.port): return say('address already published')  # the chain allows a new one every 50 blocks
+    r = await c.execute(bt.ServeAxon(netuid=a.netuid, ip=a.ip, port=a.port), w)
     if not r.success: raise SystemExit(f'cannot publish the address: {r}')
 
 async def validator(c, a, w):
     import bittensor as bt, rantai as R
-    v = R.Validator(a.netuid, a.folder, w.hotkey.ss58_address, a.every, a.grace, a.ip if a.local else '', say); await start(c, a, w)
+    v = R.Validator(a.netuid, a.folder, w.hotkey.ss58_address, a.every, a.grace, a.ip if a.local else '', say)
     async def tx(what, make, tries=12):
         for i in range(tries):
             try: x = await make(); err = None if x.success else str(x)
@@ -34,7 +36,7 @@ async def validator(c, a, w):
 async def miner(c, a, w):
     import bittensor as bt, nilai, ramal, rantai as R
     from gudang import Store
-    await start(c, a, w); store = Store(a.folder); hk = w.hotkey.ss58_address
+    store = Store(a.folder); hk = w.hotkey.ss58_address
     while True:
         r = R.next_round(a.every, a.lead)
         while bt.timelock.current_round() < r - a.lead: await asyncio.sleep(1)   # as late as possible: fresher orbits
@@ -56,15 +58,17 @@ async def main(a):
         if a.network != 'local': raise SystemExit('--uri is for the local chain')
         k = Keypair.create_from_uri(a.uri); w = NS(coldkey=k, coldkeypub=k, hotkey=Keypair.create_from_uri(a.uri + '//hot'), name='dev')
     else: w = bt.Wallet(a.wallet, a.hotkey)
-    async with bt.Subtensor(a.network) as c: await {'validator': validator, 'miner': miner}[a.cmd](c, a, w)
+    async with bt.Subtensor(a.network) as c:
+        await start(c, a, w)
+        await asyncio.gather(*(f(c, a, w) for f in ([validator] if a.cmd == 'validator' else []) + ([miner] if a.model else [])))
 
 if __name__ == '__main__':
     P = argparse.ArgumentParser(description=__doc__); sub = P.add_subparsers(dest='cmd', required=True)
     for n in ('validator', 'miner'):
         p = sub.add_parser(n)
-        if n == 'miner':
-            p.add_argument('--model', default='model_awal', help='python module with tebak(t, x, sat, T), see model_awal.py')
-            p.add_argument('--lead', type=int, default=100, help='start this many drand rounds before the deadline')
+        # the chain gives the owner's hotkey the weight of the root validators, so it has to validate as well as hand in the yardstick
+        p.add_argument('--model', default='model_awal' if n == 'miner' else None, help='python module with tebak(t, x, sat, T), see model_awal.py' if n == 'miner' else 'subnet owner: also hand in the yardstick, model_awal')
+        p.add_argument('--lead', type=int, default=100, help='start this many drand rounds before the deadline')
         p.add_argument('--netuid', type=int, required=True); p.add_argument('--network', default='test'); p.add_argument('--uri')
         p.add_argument('--wallet', default='default'); p.add_argument('--hotkey', default='default')
         p.add_argument('--ip', required=True, help='public address of this machine'); p.add_argument('--port', type=int, default=8091)

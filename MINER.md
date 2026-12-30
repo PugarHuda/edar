@@ -14,10 +14,10 @@ the real rules:
 Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
 
 **Then join.** You need a testnet wallet with a little test TAO, and a machine with a **public IP and one open TCP port**: the validators
-download your forecast from it. NetUID: *not registered yet, see the README*.
+download your forecast from it. NetUID **823**.
 
-    btcli tx burned-register --netuid N -w WALLET -H HOTKEY -n test
-    python simpul.py miner --netuid N --wallet WALLET --hotkey HOTKEY --ip YOUR_PUBLIC_IP --port 8091 --folder m --model mymodel
+    btcli tx burned-register --netuid 823 -w WALLET -H HOTKEY -n test
+    python simpul.py miner --netuid 823 --wallet WALLET --hotkey HOTKEY --ip YOUR_PUBLIC_IP --port 8091 --folder m --model mymodel
 
 **What to expect**
 - Two rounds a day. A round settles about 32 hours after it starts.

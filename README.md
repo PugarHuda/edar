@@ -5,7 +5,7 @@
 
 **Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test) ·
 **Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html ·
-**Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md)
+**Testnet NetUID: 823** (registered 30 Dec 2026) · **Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md)
 
 Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
 to other operators in August 2026. Edar does something else. It is an independent judge of orbit forecasts: how close they were,
@@ -105,6 +105,9 @@ A validator that was offline, is new, or disagrees takes over the state backed b
     python simpul.py miner     --netuid N --ip YOUR_IP --folder m [--model model_awal]
     python simpul.py validator --netuid N --ip YOUR_IP --folder v
 
+The subnet owner runs its validator with `--model model_awal`, which also hands in the yardstick. It has to validate: the chain gives the
+owner's hotkey the weight of the root validators, and stake that stays silent would block the majority state.
+
 **Check a result without trusting us:** `python hasil.py periksa ROUND` scores the published forecasts of a round again from the
 public orbit files, and prints the hash each miner committed on chain.
 
@@ -161,4 +164,5 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   files it lists; all validators have to switch to the new tables together, because burn detection uses them.
 - **The local chain is a rehearsal.** It ran six rounds with real miners and real orbit files of November, 240 times faster than
   life and with an easier pay threshold (2 rounds, a reference 5 times wider), so it proves the machinery, not the models.
-- No customer has been interviewed yet, and it has not run on the public testnet yet.
+- No customer has been interviewed yet. The public testnet subnet (NetUID 823) was registered on 30 Dec 2026; until a round shows up on the
+  [results page](https://pugarhuda.github.io/edar/papan.html), nothing has been settled there. All nodes on it are ours so far.
