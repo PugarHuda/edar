@@ -11,7 +11,7 @@ async def start(c, a, w):
 
 async def validator(c, a, w):
     import bittensor as bt, rantai as R
-    v = R.Validator(a.netuid, a.folder, w.hotkey.ss58_address, a.every, a.grace, a.local, say); await start(c, a, w)
+    v = R.Validator(a.netuid, a.folder, w.hotkey.ss58_address, a.every, a.grace, a.ip if a.local else '', say); await start(c, a, w)
     async def tx(what, make, tries=12):
         for i in range(tries):
             try: x = await make(); err = None if x.success else str(x)
@@ -69,5 +69,5 @@ if __name__ == '__main__':
         p.add_argument('--wallet', default='default'); p.add_argument('--hotkey', default='default')
         p.add_argument('--ip', required=True, help='public address of this machine'); p.add_argument('--port', type=int, default=8091)
         p.add_argument('--folder', required=True); p.add_argument('--every', type=int, default=14400, help='round length in drand rounds of 3 s')
-        p.add_argument('--grace', type=int, default=20); p.add_argument('--local', action='store_true', help='allow private addresses')
+        p.add_argument('--grace', type=int, default=20); p.add_argument('--local', action='store_true', help='also accept nodes on our own --ip when that is a private address')
     a = P.parse_args(); asyncio.run(main(a))

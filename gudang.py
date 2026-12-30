@@ -23,9 +23,9 @@ def serve(store: Store, port: int, host='0.0.0.0'):
     s = http.server.ThreadingHTTPServer((host, port), H); s.daemon_threads = True
     threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 
-def download(ip: str, port: int, sha: str, cap=CAP, seconds=15, local=False):
-    """The address comes from a stranger: public addresses only, no redirects, limited size and total time."""
-    if not SHA.fullmatch(sha) or not (local or ipaddress.ip_address(ip).is_global): return None
+def download(ip: str, port: int, sha: str, cap=CAP, seconds=15, local=''):
+    """The address comes from a stranger: public addresses only (and `local`, our own machine), no redirects, limited size and total time."""
+    if not SHA.fullmatch(sha) or not (ip == local or ipaddress.ip_address(ip).is_global): return None
     end = time.monotonic() + seconds; c = http.client.HTTPConnection(ip, port, timeout=5)
     # closing the socket ends any read in progress, also one fed a byte at a time
     t = threading.Timer(seconds, lambda: c.sock and c.sock.shutdown(2)); t.daemon = True; t.start()

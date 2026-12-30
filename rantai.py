@@ -97,7 +97,7 @@ async def axons(view, netuid) -> dict:
     return out
 
 class Validator:
-    def __init__(self, netuid, folder, hotkey, every, grace=20, local=False, say=print):
+    def __init__(self, netuid, folder, hotkey, every, grace=20, local='', say=print):
         self.netuid, self.store, self.hotkey, self.every, self.grace, self.local, self.say = netuid, Store(folder), hotkey, every, grace, local, say
         self.r = None; self.lost = None; self.pending = {}; self.board = Board(); self.head = self.store.dir/'HEAD'
         if self.head.exists():

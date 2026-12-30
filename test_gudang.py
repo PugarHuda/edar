@@ -10,9 +10,10 @@ def raw_server(feed):
         k.close()
     threading.Thread(target=go, daemon=True).start(); return s.getsockname()[1]
 st = Store(tempfile.mkdtemp()); sha = st.put(b'codec'); srv = serve(st, 0, '127.0.0.1'); p = srv.server_address[1]
-get = lambda port, h=sha, **k: download('127.0.0.1', port, h, local=True, **k)
+get = lambda port, h=sha, **k: download('127.0.0.1', port, h, local='127.0.0.1', **k)
 assert get(p) == b'codec' and get(p, '0' * 64) is None and get(p, '../HEAD') is None
 assert download('127.0.0.1', p, sha) is None and download('169.254.169.254', 80, sha) is None  # private addresses
+assert download('127.0.0.1', p, sha, local='192.168.1.5') is None  # one allowed private address does not open the others
 c = http.client.HTTPConnection('127.0.0.1', p); c.request('GET', '/../gudang.py'); assert c.getresponse().status == 404
 assert get(raw_server(lambda k: k.sendall(b'HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nwrong'))) is None
 assert get(raw_server(lambda k: k.sendall(b'HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:%d/%s\r\nContent-Length: 0\r\n\r\n' % (p, sha.encode())))) is None
