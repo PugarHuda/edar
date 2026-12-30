@@ -8,7 +8,7 @@ the real rules:
     git clone https://github.com/PugarHuda/edar && cd edar
     python -m venv venv && . venv/bin/activate && pip install -r requirements.txt
     cp model_awal.py mymodel.py          # the free model; change tebak()
-    python latihan.py mymodel            # proven lead over the free model, and what it would earn
+    python latihan.py mymodel            # 10 rounds, takes some minutes; `latihan.py mymodel 28` is surer
 
 `model.py` is our better model. It is public too, but an exact copy of a miner that was there first earns nothing.
 Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
@@ -26,3 +26,6 @@ download your forecast from it. NetUID: *not registered yet, see the README*.
 - Seniority counts: whoever is first with an improvement is paid for it.
 
 Results are on the [testnet page](https://pugarhuda.github.io/edar/papan.html). Problems: open an issue on GitHub.
+
+One run of the practice tool with `model.py` on the last 6 rounds (30 Dec 2026): better than the free model in 4 of 6, and not proven
+yet, so 0% pay. That is normal: 6 rounds are the minimum, not the usual number.
