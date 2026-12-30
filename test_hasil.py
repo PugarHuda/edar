@@ -10,7 +10,8 @@ B.add(R0, {h: nilai.score(nilai.unpack(b, R0, h), sky) for h, b in f.items()}, {
 for b in f.values(): S.put(b)
 S.put(b'junk'); S.put(b'[1]'); late = entry(R1, 'ani', 1.); S.put(late)
 sha = S.put(json.dumps(dict(round=R1, pending={R1: {'ani': ['x', 'y']}}, since=B.since, rounds=B.rounds)).encode()); (S.dir/'HEAD').write_text(sha)
-H.export(S.dir, 7); assert H.check(truth=truth) == 0
+H.export(S.dir, 7, truth); z = json.loads((H.D/'papan.json').read_text())['misfit'][str(R0)]; assert len(z['ani']) == 25 and all(abs(abs(x[0]) - .2) < .01 for x in z['ani'][:5]), z['ani'][:5]   # 1 m off along x at a stated 5 m
+assert H.check(truth=truth) == 0
 assert [p.name for p in (H.D/'ronde').iterdir()] == [f'{R0}.json']                      # rounds still running stay out
 p = H.D/f'ronde/{R0}.json'; j = json.loads(p.read_text()); j['budi'] = entry(R0, 'budi', 2.).decode(); p.write_text(json.dumps(j)); assert H.check(truth=truth) == 1  # a swapped forecast shows
 try:

@@ -9,7 +9,12 @@ from tabrakan import DRAND, GRACE
 D = pathlib.Path(__file__).parent/'data/testnet'; LAG = 8 * 3600                       # as in rantai.py
 def start(r): return math.ceil(L.from_unix(DRAND + 3 * (r + 2 * GRACE - 1)) / 60) * 60  # as in rantai.py, without bittensor
 
-def export(folder, netuid):
+def truths(r, truth): t0 = start(r); return {s: truth(s, t0, [h * 3600 for h in HOURS], t0 + max(HOURS) * 3600 + LAG) for s in SATS}
+def misfit(f, T):
+    """error / stated sigma, for every moment and axis: [[radial, along, across], ...]"""
+    return [[round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
+
+def export(folder, netuid, truth=L.truth):
     from gudang import Store
     S = Store(folder); d = json.loads(S.get((S.dir/'HEAD').read_text())); B = Board(d['since'], d['rounds']); done = {r for r, *_ in B.rounds}; F = {}
     for p in S.dir.iterdir():
@@ -19,7 +24,11 @@ def export(folder, netuid):
         if j.get('edar') == 1 and r in done and unpack(b, r, h): F.setdefault(r, {})[h] = b.decode()
     (D/'ronde').mkdir(parents=True, exist_ok=True)
     for r, f in F.items(): (D/f'ronde/{r}.json').write_text(json.dumps(f, sort_keys=True))
-    out = dict(netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
+    old = json.loads((D/'papan.json').read_text()).get('misfit', {}) if (D/'papan.json').exists() else {}; Z = {}
+    for r, f in F.items():                                          # shown on the page only; the scores never depend on this
+        try: Z[str(r)] = old.get(str(r)) or (lambda T: {h: misfit(unpack(b.encode(), r, h), T) for h, b in f.items()})(truths(r, truth))
+        except Exception as e: print('no misfit for round', r, repr(e)[:100])
+    out = dict(misfit=Z, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
                pay={l: B.pay(l) for l in LANES}, need=nilai.MIN_N)
     (D/'papan.json').write_text(json.dumps(out)); print(len(out['rounds']), 'settled rounds,', len(out['waiting']), 'waiting')
 
@@ -29,7 +38,7 @@ def check(only=None, truth=L.truth):
     for x in json.loads((D/'papan.json').read_text())['rounds']:
         r = x['round']
         if only and r != only: continue
-        t0 = start(r); T = {s: truth(s, t0, [h * 3600 for h in HOURS], t0 + max(HOURS) * 3600 + LAG) for s in SATS}; f = json.loads((D/f'ronde/{r}.json').read_text())
+        T = truths(r, truth); f = json.loads((D/f'ronde/{r}.json').read_text())
         for h, s in x['scores'].items():
             q = nilai.score(unpack(f[h].encode(), r, h), T) if h in f else None; ok = q is not None and all(abs(q[l] - v) < 1e-4 for l, v in zip(LANES, s)); bad += not ok; n += 1
             print(r, h[:8], 'same' if ok else 'DIFFERENT', q, '| sha256 on chain should be', hashlib.sha256(f.get(h, '').encode()).hexdigest())
