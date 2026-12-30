@@ -15,6 +15,7 @@ Every Monday an empty machine runs these commands with 6 rounds. On 30 Dec 2026 
 
 `model.py` is our better model. It is public too, but an exact copy of a miner that was there first earns nothing.
 Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
+Either way the miner corrects them with its own settled misses (`jujur.py`). That alone does not get the free model paid.
 
 **Then join.** You need a testnet wallet with a little test TAO, and a machine with a **public IP and one open TCP port**: the validators
 download your forecast from it. NetUID **823**.

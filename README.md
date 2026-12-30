@@ -129,7 +129,7 @@ model earned nothing. The chain paid what the rules compute, on both mechanisms.
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
 `test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
-`test_hasil.py` (published results), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_hasil.py` (published results), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -144,6 +144,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `rapor.py`, `gps.py`, `gps_esa.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
+| `jujur.py` | the miner learns its uncertainty from its own settled forecasts; test in `bukti-jujur.txt` |
 | `latihan.py` | practice for miners |
 | `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |
 
@@ -153,7 +154,10 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   positions, which are off by about 1 km (measured on our own satellites; debris can be worse). Dead satellites are only partly listed.
 - **Burns cannot be predicted**, so forecasts hold only while the engine is off. Pushes below 1 mm/s stay unnoticed.
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
-- **`yakin` is uneven.** The better model earned nothing there in November and about 0.4 of the pay in December.
+- **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.21 of the pot on
+  average in December. The miner now learns its sigmas from its own settled forecasts (`jujur.py`): 0.30 in December, with settings chosen on
+  November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free
+  model with learned sigmas still earns nothing.
 - **Pay starts late.** On real data the better model needed about 20 rounds (10 days) before its lead was proven.
 - **The yardstick is computed by every validator.** Windows and Linux gave the same forecast to within a micrometre on ten real cases; the score is
   rounded to 3 decimals. If two validators still fall on different sides of a rounding step, the smaller one takes over the majority state.

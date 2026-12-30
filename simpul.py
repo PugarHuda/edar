@@ -34,20 +34,22 @@ async def validator(c, a, w):
             ws = await v.weights(c, lane); await tx(f'weights {lane}', lambda: c.execute(bt.SetWeights(netuid=a.netuid, weights=ws, mechid=m), w))
 
 async def miner(c, a, w):
-    import bittensor as bt, nilai, ramal, rantai as R
+    import bittensor as bt, jujur, langit, nilai, ramal, rantai as R
     from gudang import Store
     store = Store(a.folder); hk = w.hotkey.ss58_address
     while True:
         r = R.next_round(a.every, a.lead)
         while bt.timelock.current_round() < r - a.lead: await asyncio.sleep(1)   # as late as possible: fresher orbits
         try:
-            sat = await asyncio.to_thread(ramal.forecast, R.sky(time.time()), R.start(r, a.grace), a.model); b = nilai.pack(r, hk, sat)
+            sat = await asyncio.to_thread(ramal.forecast, R.sky(time.time()), R.start(r, a.grace), a.model, store.dir); b = nilai.pack(r, hk, sat)
             if nilai.unpack(b, r, hk) is None: raise ValueError('the model made an invalid forecast')
             x = await R.commit(c, w, a.netuid, b, r)
             if not x.success: raise RuntimeError(str(x)[:300])
             say(f'round {r}: committed {R.digest(b)[:12]} for {", ".join(sat)}; private until entries are closed')
             while bt.timelock.current_round() <= r + a.grace: await asyncio.sleep(1)
             await asyncio.sleep(3 * a.grace / 2); store.put(b); say(f'round {r}: file handed out')
+            try: say('learned from', await asyncio.to_thread(jujur.learn, store, hk, a.model, lambda q: R.start(q, a.grace), R.sky(time.time()), R.LAG, langit.truth), 'settled forecasts of my own')
+            except Exception as e: say('could not learn from old forecasts, next round again:', repr(e)[:200])
         except Exception as e: say(f'round {r} failed:', repr(e)[:300]); await asyncio.sleep(5)
 
 async def main(a):

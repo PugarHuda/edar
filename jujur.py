@@ -1,0 +1,76 @@
+"""How sure should a miner be? Learn it from its own settled forecasts instead of using one fixed table.
+python jujur.py     the test: settings chosen on November, scored once on December (log in bukti-jujur.txt)
+
+The stated sigma is the root mean square of the miner's own recent misses, per kind of satellite, lead time and direction. Old misses fade,
+one huge miss is cut off, and a prior of a few forecasts keeps it steady at the start."""
+import itertools, json, math, pathlib
+import nilai as N
+D = pathlib.Path(__file__).parent/'data'; LOG = 'misses.jsonl'
+KIND = dict(S1C='S1', S1D='S1', GF1='GF', GF2='GF', TSX='TSX')       # twins share their history
+PRIOR, HALF, CUT = 5, 14 * 43200, 5                                  # forecasts; seconds until a miss counts half; in prior sigmas
+
+def sigmas(hist, now, prior: dict, settings=(PRIOR, HALF, CUT)) -> dict:
+    """hist: [{sat, t0, e: [[radial, along, across] or None per lead time]}], only of forecasts that have settled. Same shape as `prior`."""
+    n, half, cut = settings; out = {}
+    for s in prior:
+        H = [(.5 ** ((now - h['t0']) / half), h['e']) for h in hist if KIND[h['sat']] == KIND[s]]; out[s] = []
+        for i, p in enumerate(prior[s]):
+            w = n + sum(k for k, e in H if e[i])
+            out[s].append([max(.01, round(math.sqrt((n * x * x + sum(k * min(abs(e[i][a]), cut * x)**2 for k, e in H if e[i])) / w), 3)) for a, x in enumerate(p)])
+    return out
+
+def backtest(f, who='serius') -> list: return [dict(sat=r['sat'], t0=r['t0'], e=r[who]) for r in map(json.loads, open(D/f)) if who in r]
+
+def known(name, folder=None) -> list:
+    """Misses of this model: those of the backtests for our own model, and those of the forecasts that this miner handed in."""
+    h = backtest('kalibrasi.jsonl') + backtest('buta.jsonl') if name == 'model' else []; f = pathlib.Path(folder or '')/LOG
+    for l in f.read_text().splitlines() if folder and f.exists() else []:
+        try: r = json.loads(l)
+        except ValueError: continue                                  # half a line after a power cut
+        if r.get('model') == name and r.get('sat') in KIND: h.append(r)
+    return h
+
+def learn(store, hotkey, name, start, now, lag, truth) -> int:
+    """Measure the own forecasts that have settled since the last time. Not urgent: call it after a round, never before a deadline."""
+    f = store.dir/LOG; done = set(); n = 0
+    for l in f.read_text().splitlines() if f.exists() else []:
+        try: r = json.loads(l); done.add((r['round'], r['sat']))
+        except (ValueError, KeyError): pass
+    for p in sorted(store.dir.iterdir()):
+        try: j = json.loads(store.get(p.name) or b''); r = j['round']; sat = N.unpack(store.get(p.name), r, hotkey)
+        except (ValueError, KeyError, TypeError): continue           # not a forecast
+        if not sat or start(r) + max(N.HOURS) * 3600 + lag > now: continue
+        for s in sorted(sat):
+            if (r, s) in done: continue
+            T = truth(s, start(r), [h * 3600 for h in N.HOURS], start(r) + max(N.HOURS) * 3600 + lag)
+            e = [None if x is None else [round(v, 3) for v in N.rtn(list(map(float, x)), q[:3])] for x, q in zip(T, sat[s])]
+            with open(f, 'a') as o: o.write('\n' + json.dumps(dict(round=r, sat=s, t0=start(r), model=name, e=e)) + '\n')
+            n += 1
+    return n
+
+def season(R, past, prior, settings, who='serius'):
+    """[(score of honesty, that of the free model)] per round; at every round only what had settled by then is known"""
+    out = []; new = backtest(R, who); A = past + new
+    for t in sorted({r['t0'] for r in new}):
+        q = [r for r in map(json.loads, open(D/R)) if r['t0'] == t and who in r]; S = sigmas([h for h in A if h['t0'] <= t - 32 * 3600], t, prior, settings) if settings else prior
+        z = [[N.item(r[m][i], g[r['sat']][i], N.REF[r['sat']][i])['yakin'] for r in q for i in range(5) if r[who][i]] for m, g in ((who, S), ('awal', N.REF))]
+        if z[0]: out.append([sum(x) / len(x) for x in z])
+    return out
+
+def result(o) -> str:
+    B = N.Board(); P = []
+    for k, (a, b) in enumerate(o):
+        B.add(k, {'m': dict(posisi=0, yakin=a)}, {'m': ''}, None, dict(posisi=0, yakin=b))
+        if len(B.rounds) >= N.MIN_N: P.append(B.pay('yakin').get('m', 0))
+    return f'score {sum(a for a, _ in o) / len(o):6.3f}, paid {sum(P) / len(P):.2f} on average and {P[-1]:.2f} at the end'
+
+if __name__ == '__main__':
+    half = {s: [[x / 2 for x in r] for r in v] for s, v in N.REF.items()}; nov = 'kalibrasi.jsonl'; dec = 'buta.jsonl'     # half: a guess that has not seen November
+    best = max(itertools.product((5, 10, 20, 40), (7 * 43200, 14 * 43200, 28 * 43200, 1e15), (3, 5, 10)), key=lambda p: sum(a for a, _ in season(nov, [], half, p)))
+    print('chosen on November:', best); assert best == (PRIOR, HALF, CUT)
+    fixed = json.load(open(D/'sigma_model.json'))
+    print('November, fixed guess  ', result(season(nov, [], half, None))); print('November, learned      ', result(season(nov, [], half, best)))
+    a = season(dec, [], fixed, None); b = season(dec, backtest(nov), fixed, best)
+    print('December, fixed table  ', result(a)); print('December, learned      ', result(b)); d = [x[0] - y[0] for x, y in zip(b, a)]
+    print('December, the free model with learned sigmas', result(season(dec, backtest(nov, 'awal'), N.REF, best, 'awal')))
+    print(f'the better model: learned beats fixed in {sum(x > 0 for x in d)} of {len(d)} rounds')

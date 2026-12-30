@@ -1,0 +1,17 @@
+"""Learned uncertainty. Run: python test_jujur.py"""
+import json, tempfile
+import jujur as J, nilai as N, numpy as np
+from gudang import Store
+prior = {s: [[1., 10., 1.]] * 5 for s in N.SATS}; g = np.random.default_rng(0); day = 86400
+def hist(size, sat='S1C', n=40): return [dict(sat=sat, t0=-i * day / 2, e=[list(g.normal(size=3) * size) for _ in range(5)]) for i in range(n)]
+assert J.sigmas([], 0, prior) == prior                                                          # nothing known: the prior
+S = J.sigmas(hist([3, 30, .3]), 0, prior); assert np.allclose(np.mean(S['S1C'], 0), [3, 30, .5], rtol=.25) and S['S1D'] == S['S1C'] and S['TSX'] == prior['TSX']
+assert J.sigmas([dict(sat='TSX', t0=0, e=[[1e9] * 3] + [None] * 4)], 0, prior)['TSX'][0][0] < 3 and J.sigmas([dict(sat='TSX', t0=0, e=[None] * 5)], 0, prior) == prior   # one disaster; no data
+assert J.sigmas(hist([3, 30, 3]) , 400 * day, prior)['S1C'][0][1] < 10.1                        # old misses fade
+# learn: measures own settled forecasts once, leaves the rest alone, survives a broken line
+s = Store(tempfile.mkdtemp()); x = [7e6, 0, 0, 0, 5000., 5500.]; row = [[7e6 + 5, 0, 0, 1, 1, 1]] * 5; start = lambda r: r; T = lambda *a: [x] * 4 + [None]
+for r, h in ((10, 'me'), (20, 'me'), (10, 'other'), (10**6, 'me')): s.put(N.pack(r, h, {'GF1': row}))
+s.put(b'{"round": 10}'); (s.dir/J.LOG).write_text('{"round": 20, "sat"')
+assert J.learn(s, 'me', 'm', start, 200000, 0, T) == 2 and J.learn(s, 'me', 'm', start, 200000, 0, T) == 0
+k = J.known('m', s.dir); assert len(k) == 2 and k[0]['e'][0] == [5, 0, 0] and k[0]['e'][4] is None and J.known('other model', s.dir) == []
+print('ok')

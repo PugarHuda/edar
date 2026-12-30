@@ -37,7 +37,7 @@ If step 3 or 4 fails, we do not register. The report card and the checker stay o
   account. Two arcs at the same moment differ by 4 to 6 cm; both come from the same centre, so that shows consistency, not the full error. On six
   days of December our better model missed by 24 to 33% less than the free one up to 12 h ahead, and by about the same at 24 h
   (`satelit_baru.py`, `bukti-satelit-baru.txt`). So there is something to win. The price is speed: files come once a day, so a round settles after
-  about two days instead of 32 hours. We add them after the first rounds have settled, The general
+  about two days instead of 32 hours. We add them after the first rounds have settled. The general
   [terms of UCAR's data repositories](https://www.ucar.edu/terms-of-use/data) are CC BY 4.0, so commercial use with credit is allowed; before mainnet
   we ask UCAR to confirm that for these files.
 - **GPS is a later candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is

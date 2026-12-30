@@ -7,6 +7,7 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Copy another entry | It is sealed until the round; the file names its author | `test_nilai.py`, `uji_lokal.py` |
 | Commit after seeing the others | Validators check when the chain opened it; lead times start later | `uji_lokal.py` |
 | Hand in the free model | It is the yardstick; every validator computes it itself | `test_nilai.py`, `test_rantai.py` |
+| Hand in the free model with better sigmas, learned from its misses | Earned nothing in December | `jujur.py` |
 | Hold a good model back and release it in ten small steps | In one season on real errors: 0.14 of the pot, against 0.18 to 0.21 for one account | `serangan.py` |
 | 20 clones of a good miner | Each is only paid for what it adds to the one before | `test_nilai.py` |
 | Many random accounts hoping for luck | The lead must be proven at 99%. In a simulation 200 accounts got about 4% together | one account: `test_nilai.py`; the 200 were a separate simulation |
