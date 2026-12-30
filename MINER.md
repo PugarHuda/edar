@@ -10,6 +10,9 @@ the real rules:
     cp model_awal.py mymodel.py          # the free model; change tebak()
     python latihan.py mymodel            # 10 rounds, takes some minutes; `latihan.py mymodel 28` is surer
 
+[![a new miner](https://github.com/PugarHuda/edar/actions/workflows/miner-baru.yml/badge.svg)](https://github.com/PugarHuda/edar/actions/workflows/miner-baru.yml)
+Every Monday an empty machine runs these commands with 6 rounds. On 30 Dec 2026 it took about two minutes from clone to score.
+
 `model.py` is our better model. It is public too, but an exact copy of a miner that was there first earns nothing.
 Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
 
