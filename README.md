@@ -102,6 +102,10 @@ drand timelock (sealed entries, sealed validator states) · channel commitments 
 axons as shared, content-addressed storage · finalized-block reads · stake-weighted takeover of the validator state ·
 owner-uid burn.
 
+**The burn on the public testnet.** While nothing is proven, all weight goes to the owner's uid. At the epoch in block 8775487 that
+uid had 100% of the incentive on both mechanisms, about 148 alpha, but the balance of its hotkey rose by only 65.4: about the owner's normal 18%
+cut (64.8). So the chain did not pay the miners' share to us. The numbers are `Emission`, `Incentive` and `TotalHotkeyAlpha` of subnet 823.
+
 A validator that was offline, is new, or disagrees takes over the state backed by more than half of the validator stake.
 
 ## Run
