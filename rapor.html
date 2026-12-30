@@ -12,13 +12,19 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 <h1 id="head">Is the published uncertainty honest?</h1>
 <p id="lead">Loading the latest report.</p>
 <div class="sheet"><svg id="plot" role="img" aria-labelledby="cap"></svg></div><p class="soft" id="cap" style="margin-top:10px;font-size:15px"></p>
-<h2>Every day</h2><p>True size of the error divided by the stated size. 1 is honest, below 1 is too careful, above 1 is too sure.</p>
+<h2>Starlink, every day</h2><p>True size of the error divided by the stated size. 1 is honest, below 1 is too careful, above 1 is too sure.</p>
 <div class="sheet"><table><thead><tr><th>Day</th><th>Hours ahead</th><th>Forecasts</th><th>Typical miss</th><th>Along track</th><th>Sideways</th><th>Up and down</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2 id="gpsh">GPS: experts agree more than they are right</h2>
+<p>The International GNSS Service publishes a forecast for all GPS satellites four times a day, with a stated accuracy for each. A day later it publishes the orbit from measurements. We compare the two.</p>
+<div class="sheet"><table><thead><tr><th>Hours ahead</th><th>Forecasts</th><th>Typical miss</th><th>Stated size, per axis</th><th>True size, per axis</th><th>Too narrow by</th></tr></thead><tbody id="gps"></tbody></table></div>
+<p class="soft" id="gpsd" style="margin-top:10px;font-size:15px"></p>
+<p>The forecasts are very good, a few centimetres. According to the service's <a href="https://igs.bkg.bund.de/root_ftp/IGS/products/orbits/1291/IGS12917.SUM">combination reports</a>, the accuracy codes come from how far the analysis centres are apart. Centres that agree can still be wrong together, so anyone who uses the code as an uncertainty is too sure. We repeated five days against the orbits of the European Space Agency instead, with <a href="https://github.com/PugarHuda/edar/blob/main/bukti-gps.txt">the same outcome</a>.</p>
+<p class="soft">We are not the first to see this: <a href="https://www.ngs.noaa.gov/IGSWorkshop2008/docs/igu-precise_DousaEGU08_poster.pdf">Douša (2008)</a> found the codes often too small for older satellites in eclipse season. New here is a number for all satellites together, every day. Errors in the predicted rotation of the Earth are included, because a user has them too.</p>
 <h2>And your own files?</h2>
 <p><a href="periksa.html">Check your own forecasts</a> the same way. They are read in your browser and are not sent anywhere.</p>
 <h2>How to read this</h2>
 <p>An operator that knows its stated uncertainty is wrong can correct it. One that does not will move too often, or too late. Edar pays miners for being right about both numbers, and this page applies the same test to forecasts that are already public.</p>
-<p><b>What it does not prove.</b> The newer position also comes from Starlink, so this shows whether its forecasts agree with its own later files. It is not an independent measurement. A wide uncertainty may be deliberate, for example to leave room for engine burns.</p>
+<p><b>What it does not prove.</b> For Starlink the newer position also comes from Starlink, so this shows whether its forecasts agree with its own later files. It is not an independent measurement. A wide uncertainty may be deliberate, for example to leave room for engine burns.</p>
 <p>Three times a day we pick 100 random satellites and check their forecasts against later files. Every pair of file names is in <a href="https://github.com/PugarHuda/edar/tree/main/data/rapor">the repository</a>, and <a href="https://github.com/PugarHuda/edar/blob/main/rapor.py">rapor.py</a> does the sums, so you can redo any line while the files are still online.</p>
 </main><script>
 const $=i=>document.getElementById(i),A=[['Along track',1],['Sideways',2],['Up and down',0]],times=r=>{const v=r<1?1/r:r;return v<1.25?'about right':(v<9.5?v.toFixed(1):Math.round(v))+' times too '+(r<1?'wide':'narrow')}
@@ -34,4 +40,5 @@ fetch('data/rapor/ringkas.json',{cache:'no-cache'}).then(r=>r.json()).then(S=>{
  $('cap').textContent='True size of the error divided by the stated size, on a log scale. Newest result for each lead time.'
  $('rows').innerHTML=[...S].reverse().map(s=>`<tr><td>${s.day}</td><td>${s.hours}</td><td>${s.n}</td><td>${Math.round(s.miss)} m</td><td>${s.ratio[1].toFixed(2)}</td><td>${s.ratio[2].toFixed(2)}</td><td>${s.ratio[0].toFixed(2)}</td></tr>`).join('')
 }).catch(()=>{$('lead').textContent='The report could not be loaded. The numbers are in data/rapor/ringkas.json in the repository.'})
+fetch('data/rapor/gps.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{$('gps').innerHTML=d.bins.map(b=>`<tr><td>${b.hours[0]} to ${b.hours[1]}</td><td>${b.files}</td><td>${b.miss.toFixed(0)} mm</td><td>${b.sigma.toFixed(0)} mm</td><td>${(b.sigma*b.ratio).toFixed(0)} mm</td><td>${b.ratio.toFixed(1)} times</td></tr>`).join('');$('gpsd').textContent=`Forecasts started ${d.first.slice(0,10)} to ${d.last.slice(0,10)}. Satellites that moved are left out. True size is estimated from the median, so single bad satellites do not decide.`}).catch(()=>{$('gpsd').textContent='The GPS numbers could not be loaded.'})
 </script></body></html>

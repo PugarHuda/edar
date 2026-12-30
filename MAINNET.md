@@ -33,5 +33,7 @@ If step 3 or 4 fails, we do not register. The report card and the checker stay o
 ## Scaling
 - **More satellites.** A satellite can only be scored where a precise orbit is published. An operator that shares its measured orbit can add its own:
   that is also the product. Starlink is left out because its only public reference is its own later files.
+- **GPS is the next candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is
+  not scored yet: the forecasts are already good to centimetres, so we first have to check that there is room to win.
 - **More miners.** 128 places. A forecast is about 3 KB, so the load on validators grows slowly.
 - **More validators.** They need no trust in us: same public files, same rules, same state hash.

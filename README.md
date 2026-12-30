@@ -13,7 +13,8 @@
 Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
 to other operators in August 2026. Edar does something else. It is an independent judge of orbit forecasts: how close they were,
 and whether their stated uncertainty was honest. Miners compete to pass that test, and a daily
-[report card](https://pugarhuda.github.io/edar/rapor.html) applies the honesty part to forecasts that Starlink publishes.
+[report card](https://pugarhuda.github.io/edar/rapor.html) applies the honesty part to forecasts that others publish. **First result:** in 57 forecasts of the GPS satellites by the International
+GNSS Service (December 2026), the true error was 2.3 to 3.2 times larger than stated, judged by the orbits measured a day later.
 
 Operators move satellites out of the way of predicted collisions. Most warnings are false, because the predicted positions
 are uncertain and the stated uncertainty is often wrong. The main unknown is the drag of the upper atmosphere, which changes
@@ -125,7 +126,7 @@ model earned nothing. The chain paid what the rules compute, on both mechanisms.
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
-`test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py` (report card),
+`test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
 `test_hasil.py` (published results), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
@@ -136,7 +137,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `simpul.py` | miner and validator |
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
-| `rapor.py`, `rapor.html` | daily report card on Starlink's stated uncertainty |
+| `rapor.py`, `gps.py`, `gps_esa.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
 | `latihan.py` | practice for miners |
