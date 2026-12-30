@@ -5,7 +5,7 @@ GF1, GF2, TSX  GRACE-FO and TerraSAR-X near-real-time orbits (GFZ), out about 1.
 
 Many files cover the same moment. `track` always takes the one published first, so every validator stitches the same
 track no matter when it looks. Times are seconds since 2026-01-01 UTC, positions metres in the Earth-fixed frame."""
-import datetime as dt, gzip, os, pathlib, re, urllib.error, urllib.request
+import datetime as dt, gzip, http.client, os, pathlib, re, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 SATS = ['S1C', 'S1D', 'GF1', 'GF2', 'TSX']
@@ -24,11 +24,15 @@ def from_unix(u: float) -> float: return u - 1767225600
 
 def get(url: str) -> bytes:
     """Missing file -> b''. Any other trouble raises, so that an outage is never mistaken for missing data."""
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'edar'}), timeout=60) as r: return r.read(20 << 20)
-    except urllib.error.HTTPError as e:
-        if e.code == 404: return b''
-        raise
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'edar'}), timeout=25) as r: return r.read(20 << 20)
+        except urllib.error.HTTPError as e:
+            if e.code == 404: return b''
+            if e.code < 500 or i == 2: raise
+        except (OSError, http.client.HTTPException):         # a hiccup must not cost a miner the satellite
+            if i == 2: raise
+        time.sleep(2 + 3 * i)
 
 def files(sat: str, a: float, b: float, now: float) -> list:
     """[(published, start, end, url)] of the arcs that touch a..b and were out at `now`, first published first."""
