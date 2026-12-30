@@ -139,6 +139,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `simpul.py` | miner and validator |
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
+| `biaya_salah.py` | what a wrong uncertainty costs an operator, in a simple model |
 | `satelit_baru.py` | test of five more satellites: precise enough, and is there room to win? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |

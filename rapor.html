@@ -23,7 +23,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 <h2>And your own files?</h2>
 <p><a href="periksa.html">Check your own forecasts</a> the same way. They are read in your browser and are not sent anywhere.</p>
 <h2>How to read this</h2>
-<p>An operator that knows its stated uncertainty is wrong can correct it. One that does not will move too often, or too late. Edar pays miners for being right about both numbers, and this page applies the same test to forecasts that are already public.</p>
+<p>An operator that knows its stated uncertainty is wrong can correct it. One that does not will move too often, or too late. In a <a href="https://github.com/PugarHuda/edar/blob/main/biaya_salah.py">simple model</a>, an operator that is three times too sure misses 37 to 51% of the collision risk, against at most 2% with an honest uncertainty. One that is three times too careful moves its satellites 4 to 6 times as often. Edar pays miners for being right about both numbers, and this page applies the same test to forecasts that are already public.</p>
 <p><b>What it does not prove.</b> For Starlink the newer position also comes from Starlink, so this shows whether its forecasts agree with its own later files. It is not an independent measurement. A wide uncertainty may be deliberate, for example to leave room for engine burns.</p>
 <p>Three times a day we pick 100 random satellites and check their forecasts against later files. Every pair of file names is in <a href="https://github.com/PugarHuda/edar/tree/main/data/rapor">the repository</a>, and <a href="https://github.com/PugarHuda/edar/blob/main/rapor.py">rapor.py</a> does the sums, so you can redo any line while the files are still online.</p>
 </main><script>
