@@ -5,6 +5,11 @@
 
 **Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test)
 
+Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
+to other operators in August 2026. Edar does something else. It is an independent judge of orbit forecasts: how close they were,
+and whether their stated uncertainty was honest. Miners compete to pass that test, and a daily
+[report card](https://pugarhuda.github.io/edar/rapor.html) applies the honesty part to forecasts that Starlink publishes.
+
 Operators move satellites out of the way of predicted collisions. Most warnings are false, because the predicted positions
 are uncertain and the stated uncertainty is often wrong. The main unknown is the drag of the upper atmosphere, which changes
 from day to day. Nobody can look up tomorrow's drag, so this never becomes a solved task: there is always something to win.
@@ -108,7 +113,7 @@ model earned nothing. The chain paid what the rules compute, on both mechanisms.
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
-`test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py` (report card), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -118,6 +123,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `simpul.py` | miner and validator |
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
+| `rapor.py`, `rapor.html` | daily report card on Starlink's stated uncertainty |
 | `kalibrasi.py`, `ringkas.py` | backtest and blind test |
 
 ## Known gaps
@@ -130,10 +136,10 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **Pay starts late.** On real data the better model needed about 20 rounds (10 days) before its lead was proven.
 - **The owner's yardstick** needs an honest owner to stay online. If it is missing or bad, the fixed reference still holds.
 - **Starlink is not scored.** On 23-24 Dec 2026 we compared the operator's own forecasts of 150 random Starlink satellites with its
-  next two files (300 comparisons, 8 and 16 h ahead). The typical along-track error was 7-9 times smaller than the stated sigma
+  next two files (300 comparisons, 8 and 16 h ahead). The typical along-track error was 7-10 times smaller than the stated sigma
   suggests, the cross-track error 1.6-2.2 times larger. One fixed factor per axis repairs most of that, so there is little left to
   compete on, and the truth would come from the operator itself. It covers one day, and 24 h ahead was not measured
-  (`bukti-starlink.txt`).
+  (`bukti-starlink.txt`). The daily report card (`rapor.py`) continues this measurement; it does not touch the pay.
 - **Tried and dropped:** paying for a mix of forecasts (on real data the mix was worse than the best one alone), and space
   weather as a signal for the sigmas (rank correlation at most 0.3).
 - **Seniority.** An early miner that has been overtaken keeps part of the other half of the pot, also when it improves only

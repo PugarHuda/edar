@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edar: is the stated uncertainty honest?</title>
+<style>
+:root{color-scheme:light;--sky:#dfe9f1;--sheet:#f7fafc;--ink:#10253a;--soft:#4b6176;--line:#b9cad8;--blue:#257de0}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 24px 72px}h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;font-weight:600;letter-spacing:-.015em;margin:0 0 14px;max-width:24ch;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-width:66ch;margin:0 0 14px}.soft{color:var(--soft)}a{color:inherit}.name{font-size:21px;font-weight:600;margin-bottom:34px}.name a{text-decoration:none}
+.sheet{background:var(--sheet);border-radius:3px;padding:18px;margin-top:26px;overflow-x:auto}svg{display:block;width:100%;min-width:560px;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}.v{fill:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
+</style></head><body><main>
+<div class="name"><a href="halaman.html">Edar</a></div>
+<h1 id="head">Is the published uncertainty honest?</h1>
+<p id="lead">Loading the latest report.</p>
+<div class="sheet"><svg id="plot" role="img" aria-labelledby="cap"></svg></div><p class="soft" id="cap" style="margin-top:10px;font-size:15px"></p>
+<h2>Every day</h2><p>True size of the error divided by the stated size. 1 is honest, below 1 is too careful, above 1 is too sure.</p>
+<div class="sheet"><table><thead><tr><th>Day</th><th>Hours ahead</th><th>Forecasts</th><th>Typical miss</th><th>Along track</th><th>Sideways</th><th>Up and down</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>How to read this</h2>
+<p>An operator that knows its stated uncertainty is wrong can correct it. One that does not will move too often, or too late. Edar pays miners for being right about both numbers, and this page applies the same test to forecasts that are already public.</p>
+<p><b>What it does not prove.</b> The newer position also comes from Starlink, so this shows whether its forecasts agree with its own later files. It is not an independent measurement. A wide uncertainty may be deliberate, for example to leave room for engine burns.</p>
+<p>Three times a day we pick 100 random satellites and check their forecasts against later files. Every pair of file names is in <a href="https://github.com/PugarHuda/edar/tree/main/data/rapor">the repository</a>, and <a href="https://github.com/PugarHuda/edar/blob/main/rapor.py">rapor.py</a> does the sums, so you can redo any line while the files are still online.</p>
+</main><script>
+const $=i=>document.getElementById(i),A=[['Along track',1],['Sideways',2],['Up and down',0]],times=r=>{const v=r<1?1/r:r;return v<1.25?'about right':(v<9.5?v.toFixed(1):Math.round(v))+' times too '+(r<1?'wide':'narrow')}
+fetch('data/rapor/ringkas.json',{cache:'no-cache'}).then(r=>r.json()).then(S=>{
+ const last=[8,16,24].map(h=>S.filter(s=>s.hours==h).pop()).filter(Boolean),m=last[last.length-1]
+ $('head').textContent=`Along the track, Starlink's stated uncertainty is ${times(m.ratio[1])}`
+ $('lead').textContent=`Sideways it is ${times(m.ratio[2])}. Judged by Starlink's own later files: ${m.n} forecasts, ${m.hours} hours ahead, ${m.day}.`
+ const lo=.05,hi=5,x=v=>170+560*Math.log(Math.min(hi,Math.max(lo,v))/lo)/Math.log(hi/lo),H=54+A.length*(last.length*30+26)
+ let h=`<text x="${x(1)}" y="18" text-anchor="middle" class="v">Honest</text><text x="${x(.22)}" y="18" text-anchor="middle">Too careful</text><text x="${x(2.6)}" y="18" text-anchor="middle">Too sure</text>`
+ for(const v of[.05,.1,.2,.5,1,2,5])h+=`<line x1="${x(v)}" x2="${x(v)}" y1="28" y2="${H-24}" stroke="${v==1?'#10253a':'#dbe5ed'}" stroke-width="${v==1?2:1}"/><text x="${x(v)}" y="${H-6}" text-anchor="middle">${v}</text>`
+ let y=50;for(const[n,k]of A){h+=`<text x="0" y="${y+5}" class="v">${n}</text>`;for(const s of last){const r=s.ratio[k];h+=`<g><title>${n}, ${s.hours} h ahead, ${s.day}: ${r.toFixed(2)} (${s.n} forecasts)</title><rect x="100" y="${y-15}" width="650" height="30" fill="transparent"/><text x="150" y="${y+5}" text-anchor="end">${s.hours} h</text><line x1="${x(1)}" x2="${x(r)}" y1="${y}" y2="${y}" stroke="#257de0" stroke-width="2"/><circle cx="${x(r)}" cy="${y}" r="7" fill="#257de0" stroke="#f7fafc" stroke-width="2"/><text class="v" x="${x(r)+(r<1?-13:13)}" y="${y+5}" text-anchor="${r<1?'end':'start'}">${r.toFixed(2)}</text></g>`;y+=30}y+=26}
+ $('plot').setAttribute('viewBox',`0 0 760 ${H}`);$('plot').innerHTML=h
+ $('cap').textContent='True size of the error divided by the stated size, on a log scale. Newest result for each lead time.'
+ $('rows').innerHTML=[...S].reverse().map(s=>`<tr><td>${s.day}</td><td>${s.hours}</td><td>${s.n}</td><td>${Math.round(s.miss)} m</td><td>${s.ratio[1].toFixed(2)}</td><td>${s.ratio[2].toFixed(2)}</td><td>${s.ratio[0].toFixed(2)}</td></tr>`).join('')
+}).catch(()=>{$('lead').textContent='The report could not be loaded. The numbers are in data/rapor/ringkas.json in the repository.'})
+</script></body></html>
