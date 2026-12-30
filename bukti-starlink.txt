@@ -1,0 +1,8 @@
+test: true/stated should be about 2: [2.26 1.78 1.95]
+300 new files for 150 satellites; 0 outside the saved windows; failed polls: 0
+300 comparisons, hours ahead [ 7.9 11.9 16. ]
+ 8 h n 150: median miss 29 m, per axis U V W [ 3.6 27.8  4.5], stated sigma [ 14.4 262.3   3.1], true/stated [0.34 0.15 2.22], beyond 5 sigma 1%
+key sigma 1.55 m
+16 h n 150: median miss 106 m, per axis U V W [  7.3 105.3   5.6], stated sigma [  42.4 1484.2    4.1], true/stated [0.23 0.11 1.62], beyond 5 sigma 1%
+24 h: only 0
+{'criterion 1': True, 'criterion 2': True, 'criterion 3': True, 'criterion 4': True}

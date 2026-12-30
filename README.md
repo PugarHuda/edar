@@ -1,0 +1,143 @@
+# Edar
+
+**A Bittensor subnet that predicts where satellites will be, and how sure we can be of it.**
+(*Edar*: Indonesian root of "to orbit".)
+
+Operators move satellites out of the way of predicted collisions. Most warnings are false, because the predicted positions
+are uncertain and the stated uncertainty is often wrong. The main unknown is the drag of the upper atmosphere, which changes
+from day to day. Nobody can look up tomorrow's drag, so this never becomes a solved task: there is always something to win.
+
+## Does it work?
+
+**Blind test, 2 - 21 Dec 2026.** Models, reference and sigmas were frozen (hashes in `data/beku.sha256`) before anything from this
+period was scored. Two rounds a day, only files already published at each moment. Median 3D error in metres:
+
+| Lead time | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| Sentinel-1C/D, free starter model | 0.8 | 1.2 | 1.7 | 3.5 | 8.5 |
+| Sentinel-1C/D, better model | 0.3 | 0.4 | 0.7 | 1.9 | 6.8 |
+| GRACE-FO 1/2, official GFZ prediction (CPF) | 11.6 | 18.8 | 38.7 | 90.0 | 279.0 |
+| GRACE-FO 1/2, free starter model | 6.4 | 10.0 | 18.8 | 46.2 | 155.2 |
+| GRACE-FO 1/2, better model | 2.6 | 4.1 | 8.5 | 23.1 | 76.0 |
+| TerraSAR-X, official GFZ prediction (CPF) | 17.0 | 24.0 | 24.2 | 63.6 | 144.3 |
+| TerraSAR-X, free starter model | 2.3 | 3.6 | 3.5 | 12.7 | 64.2 |
+| TerraSAR-X, better model | 1.2 | 2.3 | 4.8 | 13.2 | 41.6 |
+
+The better model was closer than the official GRACE-FO prediction in 246 of 296 comparisons (83%, the same as in the November
+backtest). GFZ makes its prediction for laser stations, which need less accuracy than we ask for. All 190 cases gave a forecast
+(one was run again after a network error); moments after an engine burn or without data are left out.
+
+**A satellite the model had never seen.** TerraSAR-X was added after the test above. The better model was not tuned for it and
+was closer than the official prediction in 117 of 126 comparisons (93%). It is not better everywhere: at 6 and 12 hours the free
+starter model does as well. TerraSAR-X fires its engine often, so only 10 moments are left at 24 h.
+
+**What is not blind.** After seeing the results we corrected the pay rule twice (see Pay), and the starter model once: it now
+uses only data from after the last engine burn. That fixed errors of hundreds of metres on TerraSAR-X, made the starter slightly
+worse on Sentinel-1 and left GRACE-FO unchanged. So the starter rows and the pay figures are not blind; the better model
+changed in one line only, which makes it treat TerraSAR-X like GRACE-FO. The hashes in `data/beku.sha256` are those of the first
+run, so the files changed since no longer match them. Logs: `bukti-buta.txt`, and `bukti-buta-4-satelit.txt` for the first run.
+
+## What it is good for: close approaches
+
+`tabrakan.py` flies our satellites through 31,000 catalogued objects, including debris, and lists what comes within 5 km in the
+next 24 hours, with the chance of a hit. For Starlink it reads the operator's own prediction and uncertainty. On 23 Dec 2026 it
+found all 15 approaches that CelesTrak SOCRATES lists for our satellites, within about a second (`bukti-tabrakan.txt`).
+`ekspor.py` writes forecasts as CCSDS OEM files, `halaman.py` makes a demo page. With the folder of a validator, both the list
+and the export use the newest forecast of the best miner; without it they use our own model.
+
+## A round
+
+1. **Commit.** A round is a future drand round R. Each miner publishes the sha256 of its forecast, timelocked to R. The chain
+   opens all of them together, so nobody can see or copy another entry in time.
+2. **Close.** Entries opened later than `grace` rounds after R do not count. Lead times start after that: the positions asked
+   for do not exist yet while entries are accepted.
+3. **Hand out.** Miners serve the file from their axon. It names its author, so a copied commitment is worthless.
+4. **Settle.** About 32 hours later the satellites have arrived. Validators read the published orbits, drop every moment after
+   an engine burn (or a burn in the 6 hours before the start, which no miner could have seen), and score. Rounds overlap: each one collects new forecasts and settles an old round.
+
+A forecast has 5 satellites x 5 lead times (1, 3, 6, 12, 24 h), each a position and three sigmas.
+
+## Two mechanisms, one forecast
+
+| Mechanism | Question | Score, relative to the starter model |
+|---|---|---|
+| 0 `posisi` | How close is the position? | log of the error ratio |
+| 1 `yakin` | Is the stated uncertainty honest? | log score of the true position |
+
+**Pay.** Miners are ordered by seniority. Each is compared, round by round over two weeks, with the best before it. The first
+one has to beat two bars: the fixed reference, and a live yardstick, because the subnet owner hands in the free starter model
+every round and is never paid for it. Only improvement that is proven at 99% counts. The best proven lead fills the pot, the
+rest is burned. Half of the pot goes to every proven step in proportion, half to the best miner of today; that half moves over
+gradually and is complete at a proven lead of 0.1 (10% less error). So a clearly better newcomer earns more than all others
+together, being a hair better is no jackpot, a weak miner ahead in the queue cannot shrink the pot, and the free model earns
+nothing even on easy days. The last two came from the blind test: before, a copy of the starter model earned about 5% there and
+cut the total pay from 0.86 to 0.32. Twenty clones of a good
+miner earn next to nothing, and a miner that stops handing in stops earning. In simulation, 200 accounts
+with random forecasts as good as the starter model collect about 4% of the emission together. The idea of
+seniority plus paying only the added value is also used by TaoTell in this hackathon; ours differs in the 99% proof.
+
+**Truth without a judge.** Sentinel-1 orbits (ESA, out within about half an hour) and GRACE-FO orbits (GFZ, about 1.5 h) are
+public, need no account and agree with the final orbits to 3-6 cm and 5-44 cm (one day checked). Engine burns are found in
+the truth itself: a speed change above 1 mm/s in a minute that gravity does not explain. No announcement or vote is needed.
+
+## Bittensor primitives
+
+drand timelock (sealed entries, sealed validator states) · channel commitments · two mechanisms · commit-reveal weights ·
+axons as shared, content-addressed storage · finalized-block reads · stake-weighted takeover of the validator state ·
+owner-uid burn.
+
+A validator that was offline, is new, or disagrees takes over the state backed by more than half of the validator stake.
+
+## Run
+
+    pip install -r requirements.txt
+    python ramal.py                                                  # forecast for the coming 24 h, no wallet needed
+    python tabrakan.py [FOLDER_OF_A_VALIDATOR]                       # close approaches in the coming 24 h
+    python simpul.py miner     --netuid N --ip YOUR_IP --folder m [--model model_awal]
+    python simpul.py validator --netuid N --ip YOUR_IP --folder v
+
+Your own model is a python module with `tebak(t, x, sat, T)`; copy `model_awal.py` and beat it. A CPU is enough.
+
+**Whole subnet on a local chain** (`uji_lokal.py`, log in `bukti-lokal.txt`): six rounds, three settled, three validators. All
+validators had the same state in every round. A copied commitment and a late one were rejected. A killed validator caught up and
+a new one took over the majority state. The better model got all of the pay on
+`posisi` and all that was paid on `yakin` (87%; the other 13% was burned through the owner's account). A miner with the free
+model earned nothing. The chain paid what the rules compute, on both mechanisms. An earlier run with four satellites passed too
+(`bukti-lokal-4-satelit.txt`).
+
+Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
+`test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+
+| File | |
+|---|---|
+| `nilai.py` | rules: file format, score, pay |
+| `langit.py` | where the satellites really were |
+| `rantai.py` | rounds, validator state, weights |
+| `simpul.py` | miner and validator |
+| `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
+| `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
+| `kalibrasi.py`, `ringkas.py` | backtest and blind test |
+
+## Known gaps
+
+- **Five satellites.** TanDEM-X, next to TerraSAR-X, is left out: it fired its engine nearly every day of the week we checked. Forecasts are only scored where precise public orbits exist. Debris is screened with catalogue
+  positions, which are off by about 1 km (measured on our own satellites; debris can be worse). Dead satellites are only partly listed.
+- **Burns cannot be predicted**, so forecasts hold only while the engine is off. Pushes below 1 mm/s stay unnoticed.
+- **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
+- **`yakin` is uneven.** The better model earned nothing there in November and about 0.4 of the pay in December.
+- **Pay starts late.** On real data the better model needed about 20 rounds (10 days) before its lead was proven.
+- **The owner's yardstick** needs an honest owner to stay online. If it is missing or bad, the fixed reference still holds.
+- **Starlink is not scored.** On 23-24 Dec 2026 we compared the operator's own forecasts of 150 random Starlink satellites with its
+  next two files (300 comparisons, 8 and 16 h ahead). The typical along-track error was 7-9 times smaller than the stated sigma
+  suggests, the cross-track error 1.6-2.2 times larger. One fixed factor per axis repairs most of that, so there is little left to
+  compete on, and the truth would come from the operator itself. It covers one day, and 24 h ahead was not measured
+  (`bukti-starlink.txt`).
+- **Tried and dropped:** paying for a mix of forecasts (on real data the mix was worse than the best one alone), and space
+  weather as a signal for the sigmas (rank correlation at most 0.3).
+- **Seniority.** An early miner that has been overtaken keeps part of the other half of the pot, also when it improves only
+  with ideas that others publish.
+- `data/tabel*.npz` (Earth rotation, tides) end in February 2027. `buat_tabel.py` renews them from public
+  files it lists; all validators have to switch to the new tables together, because burn detection uses them.
+- **The local chain is a rehearsal.** It ran six rounds with real miners and real orbit files of November, 240 times faster than
+  life and with an easier pay threshold (2 rounds, a reference 5 times wider), so it proves the machinery, not the models.
+- No customer has been interviewed yet, and it has not run on the public testnet yet.

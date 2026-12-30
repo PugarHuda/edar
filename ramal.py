@@ -1,0 +1,35 @@
+"""Forecast from the files that are out now: python ramal.py"""
+import json, time
+import numpy as np
+import langit as L
+TARGETS = [3600 * h for h in (1, 3, 6, 12, 24)]
+
+def state(sat, now, t0, days=3.2):
+    """The last days of a satellite on the grid of t0, since the last hole, without the doubled points where arcs meet."""
+    a = t0 - 60 * int((t0 - now) // 60 + days * 1440); t, x, _ = L.track(sat, a, now, now)
+    t, i = np.unique(t, return_index=True); x = x[i]; c = np.where(np.diff(t) > 60)[0]; k = c[-1] + 1 if len(c) else 0
+    return t[k:], x[k:]                                  # models want an unbroken stretch
+
+def positions(sat, now, t0, model=None, targets=TARGETS):
+    if model is None: import model
+    t, x = state(sat, now, t0)
+    if len(t) < 600: raise LookupError(f'{sat}: not enough data')
+    q = np.asarray(model.tebak(t, x, sat, t[-1])); k = [int(round((t0 + h - t[-1]) / 60)) - 1 for h in targets]
+    if max(k) >= len(q): raise LookupError(f'{sat}: newest data are too old')
+    return q[k], t0 - t[-1]
+
+def forecast(now, t0, name='model_awal') -> dict:
+    """{sat: rows for nilai.pack}. Sigmas: typical errors of the model in the backtest, data/sigma_<model>.json (else REF)."""
+    import importlib, pathlib
+    import nilai
+    f = pathlib.Path(__file__).parent/f'data/sigma_{name}.json'; sig = json.loads(f.read_text()) if f.exists() else nilai.REF; out = {}
+    for s in L.SATS:
+        try: p, age = positions(s, now, t0, importlib.import_module(name))
+        except Exception as e: print(f"no forecast for {s}: {e!r}", flush=True); continue
+        out[s] = [[*(round(float(v), 3) for v in x), *g] for x, g in zip(p, sig[s])]
+    return out
+
+if __name__ == '__main__':
+    now = L.from_unix(time.time()); t0 = np.ceil(now / 60) * 60
+    for s, rows in forecast(now, t0).items():
+        for h, r in zip(TARGETS, rows): print(s, L.stamp(t0 + h, '%Y-%m-%d %H:%M UTC'), 'x y z', *r[:3], 'm | sigma radial along across', *r[3:])

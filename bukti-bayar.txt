@@ -1,0 +1,19 @@
+[   22s] netuid 2
+[  102s] subnet ready, tempo 100
+[  102s] turn 0 | permits ['owner'] | weights on chain {'val1': 0, 'val3': 0, 'val2': 0}
+[  155s]   after | permits ['owner', 'val1', 'val3', 'val2'] | weights on chain {'val1': 0, 'val3': 0, 'val2': 0}
+[  170s]   after | permits ['owner', 'val1', 'val3', 'val2'] | weights on chain {'val1': 0, 'val3': 3, 'val2': 3}
+[  185s]   after | permits ['owner', 'val1', 'val3', 'val2'] | weights on chain {'val1': 0, 'val3': 3, 'val2': 3}
+[  185s] turn 1 | permits ['owner', 'val1', 'val3', 'val2'] | weights on chain {'val1': 0, 'val3': 3, 'val2': 3}
+[  215s]   after | permits ['owner', 'val1', 'val3', 'val2'] | weights on chain {'val1': 3, 'val3': 3, 'val2': 3}
+[  230s]   after | permits ['owner', 'budi', 'val1', 'ani', 'val3', 'val2'] | weights on chain {'val1': 3, 'val3': 3, 'val2': 3}
+[  245s]   after | permits ['owner', 'budi', 'val1', 'ani', 'val3', 'val2'] | weights on chain {'val1': 3, 'val3': 3, 'val2': 3}
+[  245s] turn 2 | permits ['owner', 'budi', 'val1', 'ani', 'val3', 'val2'] | weights on chain {'val1': 3, 'val3': 3, 'val2': 3}
+[  274s]   after | permits ['owner', 'budi', 'val1', 'ani', 'val3', 'val2'] | weights on chain {'val1': 3, 'val3': 3, 'val2': 3}
+[  289s]   after | permits ['owner', 'budi', 'val1', 'ani', 'val3', 'val2'] | weights on chain {'val1': 3, 'val3': 3, 'val2': 3}
+[  304s]   after | permits ['owner', 'budi', 'val1', 'ani', 'val3', 'val2'] | weights on chain {'val1': 3, 'val3': 3, 'val2': 3}
+[  304s] weights set
+[  304s] chain incentive posisi {'owner': '28.7%', 'budi': '50.1%', 'ani': '21.2%'} | computed {'owner': '28.7%', 'ani': '21.2%', 'budi': '50.1%'}
+[  304s] chain incentive yakin {'owner': '72.0%', 'budi': '28.0%'} | computed {'owner': '72.0%', 'budi': '28.0%'}
+[  304s] all checks passed (pay only)
+exit 0

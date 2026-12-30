@@ -1,0 +1,26 @@
+Close approaches from 2026-12-23T07:23:00Z for 24 h, 29442 objects. Compared by hand with CelesTrak SOCRATES (data of 22 Dec 2026 19:21 UTC, limit 5 km).
+
+GF2 SKYSAT-C1        ours 10:27:35   915 m | SOCRATES 10:27:36.075  1160 m
+S1C ORBCOMM FM107    ours 14:30:18   941 m | SOCRATES 14:30:18.282   844 m
+S1D COSMOS 2251 DEB  ours 22:46:09  1614 m | SOCRATES 22:46:09.738  1692 m
+S1C NOAA 16 DEB      ours 02:50:49  2514 m | SOCRATES 02:50:49.581  2653 m
+S1D CZ-6A DEB        ours 13:07:39  3231 m | SOCRATES 13:07:39.656  3286 m
+S1D FENGYUN 1C DEB   ours 02:20:29  3860 m | SOCRATES 02:20:29.218  3907 m
+S1D IRIDIUM 33 DEB   ours 11:33:56  4521 m | SOCRATES 11:33:56.443  4532 m
+
+All 7 approaches that SOCRATES lists for our satellites in these 24 h were found, and none beyond them.
+Both use the same public elements for the other object, so this checks the search and the geometry, not the accuracy of the elements.
+
+Second scan with TerraSAR-X, from 2026-12-23T08:11:00Z for 24 h, 30831 objects, same SOCRATES data:
+
+TSX RASSVET-3 3      ours 08:26:19   637 m | SOCRATES 08:26:19.306   876 m
+TSX RASSVET-3 6      ours 08:29:24   336 m | SOCRATES 08:29:24.447   563 m
+TSX RASSVET-3 3      ours 09:13:44  1867 m | SOCRATES 09:13:44.571  1795 m
+TSX RASSVET-3 6      ours 09:16:49  3761 m | SOCRATES 09:16:49.939  3801 m
+TSX RASSVET-3 3      ours 10:01:09  3192 m | SOCRATES 10:01:09.946  3264 m
+TSX RASSVET-3 5      ours 11:40:39  1234 m | SOCRATES 11:40:39.361  1011 m
+TSX RASSVET-3 5      ours 12:28:05  4493 m | SOCRATES 12:28:05.009  4738 m
+TSX MIKROGLOB-2      ours 22:34:53  3469 m | SOCRATES 22:34:54.028  4746 m
+
+All 8 approaches that SOCRATES lists for TerraSAR-X were found, and the 7 above again. The first try missed MIKROGLOB-2: its
+catalogue number is 100934 and the old TLE format ends at 99999. The scan now reads CSV, which added 1388 such objects.

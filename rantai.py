@@ -1,0 +1,195 @@
+"""Edar on Bittensor. Lane = mechanism; forecasts travel over commitment channel 0 of mechanism 0.
+
+A round is a future drand round R. Miners publish the sha256 of their forecast, timelocked to R, so the chain opens all of
+them together. The chain also accepts commitments for a round that has passed, so validators enforce the deadline: an entry
+counts only if the chain opened it within `grace` rounds after R. The forecast starts at `start(R)`, after that deadline:
+the positions asked for do not exist while entries count. The file itself is handed out after the deadline.
+
+Judging a round does two things: it collects the forecasts of R, and it settles the older rounds whose satellites have
+arrived in the meantime. Both read the chain at one block and the orbit files as published at one moment, so all
+validators get the same state, now or later.
+
+After a round each validator commits the hash of its state, timelocked to the next round. A new validator, or one that was
+offline or disagrees, takes over the state backed by more than half of the validator stake."""
+import asyncio, copy, hashlib, ipaddress, json, math, os, time
+import bittensor as bt
+import langit, nilai
+from gudang import Store, download
+from nilai import HOURS, LANES, MAX_BYTES, SATS, Board
+
+MECH = {lane: i for i, lane in enumerate(LANES)}
+ENTRY, STATE = 0, 255                # channels: forecasts, state hashes
+LAG = 8 * 3600                       # by then the orbit files of a moment are out (usually 0.5 to 5 h)
+S = bt.storage.SubtensorModule
+NOW = bt.storage.Timestamp.Now
+# Local tests only: let the sky run faster than the chain, over a stretch of the past. "chain unix time,sky time,speed"
+SKY = [float(x) for x in os.environ['EDAR_SKY'].split(',')] if 'EDAR_SKY' in os.environ else None
+
+def digest(b: bytes) -> str: return hashlib.sha256(b).hexdigest()
+def when(r: int) -> int: return round(bt.timelock.reveal_time(r).timestamp() * 1000)
+def sky(unix: float) -> float: return SKY[1] + (unix - SKY[0]) * SKY[2] if SKY else langit.from_unix(unix)
+def start(r: int, grace: int) -> int:
+    """First full minute after the forecasts of round r are closed; lead times count from here."""
+    return math.ceil(sky(when(r + 2 * grace) / 1000) / 60) * 60
+def due(r: int, grace: int) -> int: return start(r, grace) + max(HOURS) * 3600 + LAG
+
+def next_round(every: int, margin: int = 5) -> int:
+    """First multiple of `every` drand rounds (3 s each) that leaves `margin` rounds to commit."""
+    return (bt.timelock.current_round() + margin) // every * every + every
+
+def publish(client, wallet, netuid, channel, data, r):
+    return client.execute(bt.SetChannelCommitment(netuid=netuid, mechid=0, channel=channel, data=data, reveal_round=r), wallet)
+
+def commit(client, wallet, netuid, forecast: bytes, r: int): return publish(client, wallet, netuid, ENTRY, f'edar1 {r} {digest(forecast)}', r)
+
+class NotYet(Exception): pass
+
+def first_block(head: int, t0: int, when, step: int) -> int:
+    """First block whose timestamp is >= t0: gallop back from head, then bisect."""
+    if when(head) < t0: raise NotYet('block')
+    hi, d = head, max(1, (when(head) - t0) // step + 2)
+    while hi - d > 0 and when(hi - d) >= t0: hi -= d; d *= 2
+    lo = max(0, hi - d)
+    while hi - lo > 1:
+        m = (lo + hi) // 2
+        if when(m) >= t0: hi = m
+        else: lo = m
+    return hi
+
+async def pulse(client, r: int) -> bytes:
+    """Randomness of drand round r, as stored on chain."""
+    while not (p := await client.query(bt.storage.Drand.Pulses, [r])):
+        if r < await client.query(bt.storage.Drand.OldestStoredRound): raise LookupError(f'pulse {r} is not on chain any more')
+        await asyncio.sleep(1)
+    x = p['randomness']; return bytes.fromhex(x.removeprefix('0x')) if isinstance(x, str) else bytes(x)
+
+async def block_at(client, ms: int) -> int:
+    """First finalized block at or after a moment."""
+    loop = asyncio.get_running_loop(); step = max(1, int(await client.block_time() * 1000))
+    def ask(n): return int(asyncio.run_coroutine_threadsafe(client.query(NOW, block=n), loop).result(30))
+    while True:
+        try: return await asyncio.to_thread(first_block, await client.finalized_block(), ms, ask, step)
+        except NotYet: await asyncio.sleep(1)
+
+async def opened(client, view, netuid, r: int, grace: int, hotkeys) -> dict:
+    """hotkey -> sha256 of the forecast, for commitments the chain opened for round r before the deadline."""
+    end = when(r + grace); seen = {}
+    async def in_time(block):
+        if block not in seen: seen[block] = int(await client.query(NOW, block=block))
+        return seen[block] <= end
+    async def one(hk):
+        c = await view.read('channel_commitment', netuid=netuid, mechid=0, channel=ENTRY, hotkey_ss58=hk)
+        for e in reversed(c.revealed if c else []):
+            f = str(e['data']).split(' ')  # miners control this text
+            if len(f) == 3 and f[:2] == ['edar1', str(r)] and await in_time(e['block']): return hk, f[2]
+    return dict(x for x in await asyncio.gather(*map(one, hotkeys)) if x)
+
+async def uids(view, netuid) -> dict:
+    return {str(k): int(u) for u, k in await view.query_map(S.Keys, [netuid])}
+
+async def owner_of(view, netuid) -> str: return str(await view.query(S.SubnetOwnerHotkey, [netuid]))
+
+async def axons(view, netuid) -> dict:
+    out = {}
+    for hk, a in await view.query_map(S.Axons, [netuid]):
+        ip = ipaddress.IPv4Address if int(a['ip_type']) == 4 else ipaddress.IPv6Address
+        if int(a['port']): out[str(hk)] = str(ip(int(a['ip']))), int(a['port'])
+    return out
+
+class Validator:
+    def __init__(self, netuid, folder, hotkey, every, grace=20, local=False, say=print):
+        self.netuid, self.store, self.hotkey, self.every, self.grace, self.local, self.say = netuid, Store(folder), hotkey, every, grace, local, say
+        self.r = None; self.lost = None; self.pending = {}; self.board = Board(); self.head = self.store.dir/'HEAD'
+        if self.head.exists():
+            try: self.load(self.store.get(self.head.read_text()) or b''); say('state restored, round', self.r)
+            except (ValueError, LookupError) as e: say('own state is damaged, will ask the others:', e)
+
+    # State: small canonical JSON. pending = {round: {hotkey: [sha256 of the forecast, lottery ticket]}}
+    def dump(self) -> bytes:
+        return json.dumps({'round': self.r, 'pending': {str(r): self.pending[r] for r in sorted(self.pending)}, 'since': self.board.since, 'rounds': self.board.rounds}, separators=(',', ':'), sort_keys=True).encode()
+    def load(self, b: bytes):
+        d = json.loads(b); p = {int(r): {str(h): [str(x) for x in v] for h, v in e.items()} for r, e in d['pending'].items()}
+        for e in p.values():
+            for sha, _ in e.values():
+                if self.store.get(sha) is None: raise LookupError(f'forecast {sha} is missing')
+        self.r, self.pending, self.board = int(d['round']), p, Board(d['since'], d['rounds'])
+    def save(self):
+        # ponytail: files are never deleted (about 3 KB per forecast); drop old ones by age if disks fill up
+        sha = self.store.put(self.dump()); tmp = self.head.with_suffix('.tmp'); tmp.write_text(sha); os.replace(tmp, self.head)
+
+    async def fetch(self, sha: str, addresses, cap=MAX_BYTES):
+        if b := self.store.get(sha): return b
+        for ip, port in addresses:
+            if b := await asyncio.to_thread(download, ip, port, sha, cap, 15, self.local): self.store.put(b); return b
+
+    async def consensus(self, client, r: int):
+        """(state hash backed by more than half of the validator stake for round r, or None; do others publish states)"""
+        votes, total, others = {}, 0, False
+        for n in (await client.subnets.metagraph(netuid=self.netuid)).neurons:
+            if not n.validator_permit: continue
+            if n.hotkey == self.hotkey:
+                if self.r != r: continue  # nothing to say about this round
+                sha = digest(self.dump())
+            else:
+                c = await client.identity.channel_commitment(netuid=self.netuid, mechid=0, channel=STATE, hotkey_ss58=n.hotkey); others |= c is not None
+                f = [x[2] for e in (c.revealed if c else []) if len(x := str(e['data']).split(' ')) == 3 and x[:2] == ['edar1-state', str(r)]]
+                sha = f[0] if f else None
+            total += n.total_stake.rao
+            if sha: votes[sha] = votes.get(sha, 0) + n.total_stake.rao
+        best = max(votes, key=votes.get, default=None)
+        return (best if best and 2 * votes[best] > total else None), others
+
+    async def adopt(self, client, sha: str):
+        ax = list((await axons(client, self.netuid)).values()); b = await self.fetch(sha, ax, 4 << 20)
+        if not b: raise LookupError(f'nobody serves state {sha}')
+        for e in json.loads(b)['pending'].values():
+            for x, _ in e.values(): await self.fetch(x, ax)
+        self.load(b); self.save()
+
+    async def judge(self, client, r: int) -> list:
+        """Work on copies, so that a failure half way changes nothing. Returns [(round, hotkey, scores)] of settled rounds."""
+        g = self.grace; seed = await pulse(client, r + 2 * g); view = await client.at(await block_at(client, when(r + 2 * g)))
+        entries = await opened(client, view, self.netuid, r, g, await uids(view, self.netuid)); owner = await owner_of(view, self.netuid)
+        async def file(hk, sha):
+            while True:  # the miner first, then everybody else, until the hand-in time is over
+                ax = await axons(client, self.netuid); b = await self.fetch(sha, [a for h, a in sorted(ax.items(), key=lambda x: x[0] != hk)])
+                if b or time.time() * 1000 > when(r + 4 * g): return b
+                await asyncio.sleep(3)
+        got = await asyncio.gather(*(file(*x) for x in entries.items())); pending = copy.deepcopy(self.pending); board = copy.deepcopy(self.board); log = []
+        # the pulse decides seniority inside a round: identical for all validators, impossible to buy
+        pending[r] = {h: [sha, digest(seed + h.encode())[:16]] for (h, sha), b in zip(entries.items(), got) if b and nilai.unpack(b, r, h)}
+        self.say(f'round {r}: {len(entries)} commitments, {len(pending[r])} valid forecasts')
+        for q in sorted(pending):
+            if due(q, g) > start(r, g): continue
+            t0, t = start(q, g), [h * 3600 for h in HOURS]
+            truth = dict(zip(SATS, await asyncio.gather(*(asyncio.to_thread(langit.truth, s, t0, t, due(q, g)) for s in SATS)))); e = pending.pop(q)
+            scores = {h: nilai.score(nilai.unpack(self.store.get(sha), q, h), truth) for h, (sha, _) in e.items()}
+            if nilai.score(None, truth) is None: self.say(f'round {q}: nothing to judge'); continue
+            board.add(q, scores, {h: x for h, (_, x) in e.items()}, owner); log += [(q, h, s) for h, s in sorted(scores.items())]
+            self.say(f'round {q} settled,', sum(x is not None for v in truth.values() for x in v), 'of', len(SATS) * len(HOURS), 'moments usable')
+        self.pending, self.board, self.r = pending, board, r; self.save(); return log
+
+    async def weights(self, client, lane) -> dict:
+        """uid -> weight. The burned part goes to the owner's uid, whose miner emission the chain burns."""
+        u = await uids(client, self.netuid); owner = u[await owner_of(client, self.netuid)]; p = self.board.pay(lane); w = {owner: 1 - sum(p.values())}
+        for h, s in p.items(): i = u.get(h, owner); w[i] = w.get(i, 0) + s
+        return {i: s for i, s in w.items() if s > 0}
+
+    async def step(self, client):
+        """Judge one finished round if there is any left to do. Returns (round, log, state hash) or None."""
+        last = (bt.timelock.current_round() - 2 * self.grace) // self.every * self.every; prev = last - self.every
+        if self.lost == last or (self.r is not None and self.r >= last): return None
+        best, others = await self.consensus(client, prev)
+        if best and not (self.r == prev and best == digest(self.dump())):
+            self.say('taking over the majority state', best[:12], 'of round', prev, '| own round:', self.r); await self.adopt(client, best)
+        elif self.r is None:
+            if others: return None  # validators exist but no majority is visible yet
+            self.r = last; self.say('first validator, starting empty after round', last); return None
+        elif self.r < prev: last = self.r + self.every; self.say('catching up, round', last)
+        try: log = await self.judge(client, last)
+        except (bt.ChainError, LookupError) as e:
+            if isinstance(e, bt.ChainError) and 'discarded' not in str(e): raise  # else: the node no longer has that block
+            if others: self.lost = last if last > prev else prev + self.every; self.say('that round can no longer be read, waiting for the majority state')
+            else: self.r = prev; self.say('no other validators to ask, skipping to round', prev)
+            return None
+        return last, log, digest(self.dump())

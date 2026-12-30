@@ -1,0 +1,4 @@
+bittensor==11.3.16
+numpy==2.5.1
+scipy==1.18.1
+sgp4==2.27

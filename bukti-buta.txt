@@ -1,0 +1,39 @@
+190 cases, 0 failed []
+REF [[0.085, 1.045, 0.117], [0.08, 1.417, 0.17], [0.099, 1.953, 0.185], [0.139, 5.638, 0.141], [0.261, 12.725, 0.554]] [[0.437, 8.555, 0.256], [0.517, 15.131, 0.383], [0.608, 24.424, 0.375], [1.029, 52.814, 0.355], [2.083, 161.574, 0.676]] [[0.222, 2.635, 0.179], [0.375, 5.297, 0.236], [0.34, 9.601, 0.437], [0.574, 26.504, 0.52], [1.236, 83.063, 0.313]]
+S1 awal    median |error| m at [1, 3, 6, 12, 24] [0.8, 1.2, 1.7, 3.5, 8.5] n 56
+S1 serius  median |error| m at [1, 3, 6, 12, 24] [0.3, 0.4, 0.7, 1.9, 6.8] n 56
+GF awal    median |error| m at [1, 3, 6, 12, 24] [6.4, 10.0, 18.8, 46.2, 155.2] n 46
+GF serius  median |error| m at [1, 3, 6, 12, 24] [2.6, 4.1, 8.5, 23.1, 76.0] n 46
+GF resmi   median |error| m at [1, 3, 6, 12, 24] [11.6, 18.8, 38.7, 90.0, 279.0] n 46
+TS awal    median |error| m at [1, 3, 6, 12, 24] [2.3, 3.6, 3.5, 12.7, 64.2] n 10
+TS serius  median |error| m at [1, 3, 6, 12, 24] [1.2, 2.3, 4.8, 13.2, 41.6] n 10
+TS resmi   median |error| m at [1, 3, 6, 12, 24] [17.0, 24.0, 24.2, 63.6, 144.3] n 10
+GF1
+   1 h: closer than the official GFZ prediction in 60 of 69
+   3 h: closer than the official GFZ prediction in 49 of 61
+   6 h: closer than the official GFZ prediction in 52 of 61
+  12 h: closer than the official GFZ prediction in 48 of 59
+  24 h: closer than the official GFZ prediction in 37 of 46
+TSX
+   1 h: closer than the official GFZ prediction in 34 of 36
+   3 h: closer than the official GFZ prediction in 34 of 36
+   6 h: closer than the official GFZ prediction in 20 of 22
+  12 h: closer than the official GFZ prediction in 19 of 22
+  24 h: closer than the official GFZ prediction in 10 of 10
+rounds 6 {'posisi': {'model': 0.04}, 'yakin': {}}
+rounds 8 {'posisi': {'model': 0.08}, 'yakin': {'model': 0.04}}
+rounds 10 {'posisi': {'model': 0.07}, 'yakin': {'model': 0.05}}
+rounds 14 {'posisi': {'model': 0.18}, 'yakin': {'model': 0.1}}
+rounds 20 {'posisi': {'model': 0.04}, 'yakin': {'model': 0.2}}
+rounds 28 {'posisi': {'model': 0.3}, 'yakin': {'model': 0.29}}
+rounds 28 {'posisi': {'model': 0.28}, 'yakin': {'model': 0.26}}
+rounds 28 {'posisi': {'model': 0.3}, 'yakin': {'model': 0.29}}
+rounds 28 {'posisi': {'model': 0.29}, 'yakin': {'model': 0.3}}
+rounds 28 {'posisi': {'model': 0.26}, 'yakin': {'model': 0.3}}
+rounds 28 {'posisi': {'model': 0.3}, 'yakin': {'model': 0.34}}
+rounds 28 {'posisi': {'model': 0.27}, 'yakin': {'model': 0.37}}
+rounds 28 {'posisi': {'model': 0.24}, 'yakin': {'model': 0.36}}
+rounds 28 {'posisi': {'model': 0.14}, 'yakin': {'model': 0.35}}
+rounds 28 {'posisi': {'model': 0.18}, 'yakin': {'model': 0.39}}
+rounds 28 {'posisi': {'model': 0.22}, 'yakin': {'model': 0.4}}
+mean score {'starter': [0.11, -0.06], 'model': [0.68, 0.37]}

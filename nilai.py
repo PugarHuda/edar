@@ -1,0 +1,102 @@
+"""Edar's rules. No chain, no network: forecasts and true positions go in, pay comes out.
+
+A forecast gives, for every satellite and lead time, a position and how sure the miner is of it (sigma radial, along,
+across). Two lanes look at the same forecast:
+  posisi  how close the position is
+  yakin   how honest the sigmas are: log score of the true position. Collision warnings live or die by this number.
+Both are measured against REF, the typical error of the free starter model, in nats (0.69 = error halved)."""
+import json, math
+from dataclasses import dataclass, field
+
+SATS = ['S1C', 'S1D', 'GF1', 'GF2', 'TSX']
+HOURS = [1, 3, 6, 12, 24]
+LANES = ['posisi', 'yakin']
+MAX_BYTES = 16384
+CLIP = {'posisi': (-2., 3.), 'yakin': (-2., 3.)}   # one lucky or terrible moment cannot decide a round
+MISS = -1.                                          # score of a round without a valid forecast
+WINDOW = 28                                         # rounds that count (two weeks at two a day)
+MIN_N = 6; Z = 2.33                                 # rounds needed at least; 99% one-sided
+FULL = math.log(2)                                  # proven improvement that earns the whole emission
+TAKE = .1                                           # proven lead (10% less error) that takes over the whole share of the best
+# REF[sat][hour] = one-sigma error of the starter model in metres (radial, along, across); see kalibrasi.py
+REF = json.load(open(__file__.replace('nilai.py', 'data/ref.json')))
+
+def pack(r: int, hotkey: str, sat: dict) -> bytes:
+    return json.dumps({'edar': 1, 'round': r, 'hotkey': hotkey, 'sat': sat}, separators=(',', ':')).encode()
+
+def unpack(b: bytes, r: int, hotkey: str):
+    """The forecast {sat: [[x, y, z, s_radial, s_along, s_across] per hour]} or None. The bytes come from a stranger."""
+    try:
+        if len(b) > MAX_BYTES: return None
+        d = json.loads(b)
+        if d['edar'] != 1 or d['round'] != r or d['hotkey'] != hotkey: return None   # a copied file names its real author
+        out = {}
+        for s in SATS:
+            if s not in d['sat']: continue
+            v = [[float(x) for x in row] for row in d['sat'][s]]
+            if len(v) != len(HOURS) or any(len(x) != 6 or not all(map(math.isfinite, x)) or max(map(abs, x)) > 1e8 or min(x[3:]) < .01 for x in v): return None
+            out[s] = v
+        return out or None
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError, OverflowError): return None
+
+def rtn(state, p) -> list:
+    """Error of p along the radial, along-track and cross-track directions of the true state (Earth-fixed)."""
+    r, w = state[:3], 7.292115e-5; v = [state[3] - w * r[1], state[4] + w * r[0], state[5]]; d = [a - b for a, b in zip(p, r)]
+    cross = lambda a, b: [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    unit = lambda a: [x / math.sqrt(sum(y * y for y in a)) for x in a]
+    R = unit(r); C = unit(cross(r, v)); A = cross(C, R); return [sum(x * y for x, y in zip(d, a)) for a in (R, A, C)]
+
+def item(e, sig, ref) -> dict:
+    size = lambda a: math.sqrt(sum(x * x for x in a)) + .1                              # 0.1 m: accuracy of the truth
+    pos = math.log(size(ref) / size(e) / 1.4826)                                        # REF is a sigma; the median error is that much smaller
+    # half of the misfit is what an honest sigma costs on average, so REF used as sigma scores about 0
+    yak = sum(math.log(b / s) + .5 - .5 * min(x * x / s / s, 1e6) for x, s, b in zip(e, sig, ref)) / 3
+    return {l: min(max(v, CLIP[l][0]), CLIP[l][1]) for l, v in zip(LANES, (pos, yak))}
+
+def score(forecast, truth: dict):
+    """{lane: score} of one round. truth[sat][i] = state or None (no data, or the engine ran). None = nothing to judge."""
+    items = [(s, i) for s in SATS for i in range(len(HOURS)) if truth[s][i] is not None]
+    if not items: return None
+    if forecast is None: return {l: MISS for l in LANES}
+    q = [item(rtn(truth[s][i], forecast[s][i][:3]), forecast[s][i][3:], REF[s][i]) if s in forecast else {l: CLIP[l][0] for l in LANES} for s, i in items]
+    return {l: round(sum(x[l] for x in q) / len(q), 6) for l in LANES}
+
+@dataclass
+class Board:
+    since: dict = field(default_factory=dict)       # hotkey -> [first round, lottery ticket]; seniority
+    rounds: list = field(default_factory=list)      # [round, {hotkey: [score per lane]}, [yardstick per lane]], oldest first
+
+    def add(self, r: int, scores: dict, tickets: dict, owner=None):
+        """scores: {hotkey: {lane: x}} of everybody who handed in a valid forecast. An empty round still counts as a miss.
+        The subnet owner hands in the free starter model: the yardstick on days that are easier than REF. Miners
+        have to beat both, so a bad yardstick cannot lower the bar, and a missing one means REF (score 0)."""
+        base = [scores[owner][l] for l in LANES] if owner in scores else [0.] * len(LANES); scores = {h: s for h, s in scores.items() if h != owner}
+        self.rounds = (self.rounds + [[r, {h: [s[l] for l in LANES] for h, s in sorted(scores.items())}, base]])[-WINDOW:]
+        for h in scores: self.since.setdefault(h, [r, tickets[h]])
+        seen = {h for _, s, _ in self.rounds for h in s}; self.since = {h: v for h, v in sorted(self.since.items()) if h in seen}
+
+    def lead(self, h: str, best, k: int) -> float:
+        """How much better h is than `best` (None: than REF and than the yardstick, the
+        smaller of the two), round by round since h joined: the part that is certain at 99%."""
+        val = lambda h, s: s[h][k] if h in s else MISS
+        def sure(bar):
+            d = [val(h, s) - bar(s, b) for r, s, b in self.rounds if r >= self.since[h][0]]; n = len(d)
+            if n < MIN_N: return 0.
+            m = sum(d) / n; return m - Z * math.sqrt(sum((x - m)**2 for x in d) / (n - 1) / n)
+        return sure(lambda s, b: val(best, s)) if best else min(sure(lambda s, b: 0.), sure(lambda s, b: b[k]))
+
+    def ladder(self, lane: str) -> list:
+        """[(hotkey, proven gain)]. In order of seniority everybody is compared with the best so far (at first: the yardstick). Only
+        the certain part of an improvement counts, so luck and copies earn nothing."""
+        k = LANES.index(lane); best = None; out = []
+        for h in sorted(self.since, key=lambda h: (*self.since[h], h)):
+            if (g := self.lead(h, best, k)) > .01: out.append((h, g)); best = h
+        return out
+
+    def pay(self, lane: str) -> dict:
+        """Shares of the emission; what is missing to 1 is burned. The best proven lead over the yardstick fills the pot, so weak miners
+        ahead in the queue cannot shrink it. Half of the pot goes to every proven step in proportion, half to the best miner
+        of today. That half moves over gradually: a newcomer has it in full once it is TAKE better."""
+        L = self.ladder(lane); t = sum(g for _, g in L); pot = min(1., max((self.lead(h, None, LANES.index(lane)) for h, _ in L), default=0.) / FULL); best = {}
+        for h, g in L: f = min(1., g / TAKE) if best else 1.; best = {k: x * (1 - f) for k, x in best.items()}; best[h] = f
+        return {h: float(pot * (g / t + best[h]) / 2) for h, g in L}
