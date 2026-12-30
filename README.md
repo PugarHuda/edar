@@ -122,9 +122,11 @@ whether it does. A CPU is enough.
 
 **Whole subnet on a local chain** (`uji_lokal.py`, log in `bukti-lokal.txt`): six rounds, three settled, three validators. All
 validators had the same state in every round. A copied commitment and a late one were rejected. A killed validator caught up and
-a new one took over the majority state. The better model got all of the pay on
-`posisi` and all that was paid on `yakin` (87%; the other 13% was burned through the owner's account). A miner with the free
-model earned nothing. The chain paid what the rules compute, on both mechanisms. An earlier run with four satellites passed too
+a new one took over the majority state. The chain paid what the rules
+compute, on both mechanisms, and a miner with the free model earned nothing. The better model was paid on `yakin` (44%, the rest was
+burned) but not on `posisi`, although it won all three rounds against the free miner. The cause was the test: at 240 times the speed of life the yardstick saw
+orbits 10 hours fresher than the miners did. Now both get orbits of the same age. The repeat, with miners that learn their uncertainty, ran out of memory
+in round 5 of 6; until then all validators agreed and the better model earned all of `posisi`. A complete repeat is still to be done. An earlier run with four satellites passed too
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),

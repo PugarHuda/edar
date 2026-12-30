@@ -1,220 +1,199 @@
-[   24s] netuid 2
-[   72s] subnet ready, tempo 100
-[  127s] start miner owner --model model_awal --lead 42
-[  127s] start miner ani --model model_awal --lead 42
-[  127s] start miner budi --model model --lead 42
-[  189s] eve copied the sealed commitment of ani
-[  277s] start validator val1
-[  277s] start validator val2
-[  298s] late commit: chain says Success
-[  307s] states {'val1': 'c16eb9a76d37', 'val2': 'c16eb9a76d37'}
-[  307s] round 35070600: 4 commitments, 3 valid forecasts
-[  486s] states {'val1': 'd8df210425aa', 'val2': 'd8df210425aa'}
-[  486s] val2 killed
-[  667s] states {'val1': '0caf6ea75ea2'}
+[   23s] netuid 2
+[   65s] subnet ready, tempo 100
+[  126s] start miner ani --model model_awal --lead 42
+[  126s] start miner budi --model model --lead 42
+[  186s] eve copied the sealed commitment of ani
+[  276s] start validator val1
+[  276s] start validator val2
+[  295s] late commit: chain says Success
+[  305s] states {'val1': '8176e24224ea', 'val2': '8176e24224ea'}
+[  305s] round 35280360: 3 commitments, 2 valid forecasts
+[  485s] states {'val1': 'd7136583b48c', 'val2': 'd7136583b48c'}
+[  485s] val2 killed
+[  667s] states {'val1': '2ccd3a1382d4'}
 [  667s] start validator val2
 [  667s] start validator val3
-[  852s] states {'val1': '57ae169eb43d', 'val2': '57ae169eb43d', 'val3': '57ae169eb43d'}
-[ 1034s] states {'val1': 'f3fb60f75729', 'val2': 'f3fb60f75729', 'val3': 'f3fb60f75729'}
-[ 1213s] states {'val1': '038cb6fd591f', 'val2': '038cb6fd591f', 'val3': '038cb6fd591f'}
-[ 1220s] chain incentive posisi {'budi': '100.0%'} | computed {'budi': '100.0%'}
-[ 1245s] chain incentive yakin {'owner': '13.0%', 'budi': '87.0%'} | computed {'owner': '13.0%', 'budi': '87.0%'}
-[ 1245s] all checks passed
---- owner
-[   60s] round 35070600: committed 6143a27a8f2f for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  172s] round 35070600: file handed out
-[  238s] round 35070660: committed bc4b43b58a85 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  352s] round 35070660: file handed out
-[  417s] round 35070720: committed cb5a469f1460 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  532s] round 35070720: file handed out
-[  596s] round 35070780: committed dfdebea6e518 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  713s] round 35070780: file handed out
-[  778s] round 35070840: committed 26bcbea88201 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  893s] round 35070840: file handed out
-[  968s] round 35070900: committed 0158f33afbb3 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[ 1073s] round 35070900: file handed out
-
+[  894s] states {'val1': '159d96fae87c', 'val2': '159d96fae87c', 'val3': '159d96fae87c'}
+[ 1085s] states {'val1': '5c6cb65d6e52', 'val2': '5c6cb65d6e52', 'val3': '5c6cb65d6e52'}
+[ 1255s] states {'val1': '0b22a60b031f', 'val2': '0b22a60b031f', 'val3': '0b22a60b031f'}
+[ 1262s] chain incentive posisi {'owner': '100.0%'} | computed {'owner': '100.0%'}
+[ 1277s] chain incentive yakin {'owner': '56.2%', 'budi': '43.8%'} | computed {'owner': '56.2%', 'budi': '43.8%'}
+[ 1277s] all checks passed
 --- ani
-[   60s] round 35070600: committed a18e09b42913 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  172s] round 35070600: file handed out
-[  238s] round 35070660: committed 79b60f163686 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  352s] round 35070660: file handed out
-[  417s] round 35070720: committed 4d4611211f6a for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  532s] round 35070720: file handed out
-[  596s] round 35070780: committed 5685eb60362f for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  713s] round 35070780: file handed out
-[  778s] round 35070840: committed 29caacaf4622 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  893s] round 35070840: file handed out
-[  968s] round 35070900: committed f5b10418a04d for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[ 1073s] round 35070900: file handed out
+[   58s] round 35280360: committed d95544311e6d for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  172s] round 35280360: file handed out
+[  242s] round 35280420: committed ab12fee08e83 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  352s] round 35280420: file handed out
+[  422s] round 35280480: committed b76bfd8a0357 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  533s] round 35280480: file handed out
+[  596s] round 35280540: committed 494017b2a50e for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  712s] round 35280540: file handed out
+[  780s] round 35280600: committed cddea1cf1c83 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  892s] round 35280600: file handed out
+[  976s] round 35280660: committed 41f9073a2e9d for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[ 1073s] round 35280660: file handed out
+[ 1145s] round 35280720: committed 625b64dc138c for S1C, S1D, GF1, GF2, TSX; private until entries are closed
 
 --- budi
-[   62s] round 35070600: committed ae4c6d0d7c94 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  173s] round 35070600: file handed out
-[  239s] round 35070660: committed a387ca6cb944 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  353s] round 35070660: file handed out
-[  419s] round 35070720: committed 7bdb9935b274 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  532s] round 35070720: file handed out
-[  599s] round 35070780: committed 33230a288b8a for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  712s] round 35070780: file handed out
-[  781s] round 35070840: committed 05b458ecf1c0 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[  892s] round 35070840: file handed out
-[  965s] round 35070900: committed 82c8fb9114d3 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
-[ 1073s] round 35070900: file handed out
+[   59s] round 35280360: committed 641cf4774de4 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  173s] round 35280360: file handed out
+[  244s] round 35280420: committed 86a16a2586ce for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  353s] round 35280420: file handed out
+[  425s] round 35280480: committed b654f3525dad for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  533s] round 35280480: file handed out
+[  602s] round 35280540: committed 54bd72e83a4d for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  712s] round 35280540: file handed out
+[  785s] round 35280600: committed 5f1cfefa77a5 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[  893s] round 35280600: file handed out
+[  969s] round 35280660: committed 3cf57d7bf717 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
+[ 1073s] round 35280660: file handed out
+[ 1144s] round 35280720: committed d5fd191f7234 for S1C, S1D, GF1, GF2, TSX; private until entries are closed
 
 --- val1
-[    3s] first validator, starting empty after round 35070540
-[   29s] round 35070600: 4 commitments, 3 valid forecasts
-[   29s] round 35070600 state c16eb9a76d37
-[   29s]   pay posisi: all burned
-[   29s]   pay yakin: all burned
-[   33s] state hash ok
-[   35s] weights posisi ok
+[    2s] first validator, starting empty after round 35280300
+[   30s] round 35280360: 3 commitments, 2 valid forecasts
+[   30s] round 35280360 state 8176e24224ea
+[   30s]   pay posisi: all burned
+[   30s]   pay yakin: all burned
+[   32s] state hash ok
+[   34s] weights posisi ok
 [   37s] weights yakin ok
-[  208s] round 35070660: 3 commitments, 3 valid forecasts
-[  208s] round 35070660 state d8df210425aa
+[  208s] round 35280420: 2 commitments, 2 valid forecasts
+[  208s] round 35280420 state d7136583b48c
 [  208s]   pay posisi: all burned
 [  208s]   pay yakin: all burned
-[  210s] state hash ok
+[  211s] state hash ok
 [  213s] weights posisi ok
 [  216s] weights yakin ok
-[  389s] round 35070720: 3 commitments, 3 valid forecasts
-[  389s] round 35070720 state 0caf6ea75ea2
-[  389s]   pay posisi: all burned
-[  389s]   pay yakin: all burned
-[  391s] state hash ok
-[  394s] weights posisi ok
-[  396s] weights yakin ok
-[  569s] round 35070780: 3 commitments, 3 valid forecasts
-[  575s] round 35070600 settled, 24 of 25 moments usable
-[  575s] round 35070780 state 57ae169eb43d
-[  575s]   round 35070600 5DkPHWWU posisi -0.361 yakin -0.028
-[  575s]   round 35070600 5FxFDwrS posisi +0.268 yakin -0.224
-[  575s]   round 35070600 5GbYMhMM posisi -0.361 yakin -0.028
-[  575s]   pay posisi: all burned
-[  575s]   pay yakin: all burned
-[  577s] state hash ok
-[  580s] weights posisi ok
-[  582s] weights yakin ok
-[  749s] round 35070840: 3 commitments, 3 valid forecasts
-[  756s] round 35070660 settled, 22 of 25 moments usable
-[  756s] round 35070840 state f3fb60f75729
-[  756s]   round 35070660 5DkPHWWU posisi -0.323 yakin +0.202
-[  756s]   round 35070660 5FxFDwrS posisi +1.665 yakin +1.538
-[  756s]   round 35070660 5GbYMhMM posisi -0.323 yakin +0.202
-[  756s]   pay posisi: {'5FxFDwrS': 1.0}
-[  756s]   pay yakin: {'5FxFDwrS': 0.49}
-[  758s] state hash ok
-[  760s] weights posisi ok
-[  763s] weights yakin ok
-[  929s] round 35070900: 3 commitments, 3 valid forecasts
-[  935s] round 35070720 settled, 22 of 25 moments usable
-[  935s] round 35070900 state 038cb6fd591f
-[  935s]   round 35070720 5DkPHWWU posisi +0.642 yakin +0.006
-[  935s]   round 35070720 5FxFDwrS posisi +1.364 yakin +1.105
-[  935s]   round 35070720 5GbYMhMM posisi +0.642 yakin +0.006
-[  935s]   pay posisi: {'5FxFDwrS': 1.0}
-[  935s]   pay yakin: {'5FxFDwrS': 0.87}
-[  937s] state hash ok
-[  940s] weights posisi ok
-[  942s] weights yakin ok
+[  390s] round 35280480: 2 commitments, 2 valid forecasts
+[  390s] round 35280480 state 2ccd3a1382d4
+[  390s]   pay posisi: all burned
+[  390s]   pay yakin: all burned
+[  393s] state hash ok
+[  396s] weights posisi ok
+[  398s] weights yakin ok
+[  569s] round 35280540: 2 commitments, 2 valid forecasts
+[  618s] round 35280360 settled, 24 of 25 moments usable
+[  618s] round 35280540 state 159d96fae87c
+[  618s]   round 35280360 5GUN5b9x posisi -0.361 yakin -0.028
+[  618s]   round 35280360 5HWEA7e6 posisi +0.268 yakin -0.224
+[  618s]   pay posisi: all burned
+[  618s]   pay yakin: all burned
+[  620s] state hash ok
+[  623s] weights posisi ok
+[  626s] weights yakin ok
+[  749s] round 35280600: 2 commitments, 2 valid forecasts
+[  808s] round 35280420 settled, 22 of 25 moments usable
+[  808s] round 35280600 state 5c6cb65d6e52
+[  808s]   round 35280420 5GUN5b9x posisi -0.323 yakin +0.202
+[  808s]   round 35280420 5HWEA7e6 posisi +1.665 yakin +1.538
+[  808s]   pay posisi: all burned
+[  808s]   pay yakin: all burned
+[  810s] state hash ok
+[  813s] weights posisi ok
+[  815s] weights yakin ok
+[  930s] round 35280660: 2 commitments, 2 valid forecasts
+[  978s] round 35280480 settled, 22 of 25 moments usable
+[  978s] round 35280660 state 0b22a60b031f
+[  978s]   round 35280480 5GUN5b9x posisi +0.642 yakin +0.006
+[  978s]   round 35280480 5HWEA7e6 posisi +1.364 yakin +1.105
+[  978s]   pay posisi: all burned
+[  978s]   pay yakin: {'5HWEA7e6': 0.438}
+[  981s] state hash ok
+[  983s] weights posisi ok
+[  986s] weights yakin ok
 
 --- val2
-[    3s] first validator, starting empty after round 35070540
-[   29s] round 35070600: 4 commitments, 3 valid forecasts
-[   29s] round 35070600 state c16eb9a76d37
-[   29s]   pay posisi: all burned
-[   29s]   pay yakin: all burned
-[   33s] state hash ok
-[   35s] weights posisi ok
+[    2s] first validator, starting empty after round 35280300
+[   30s] round 35280360: 3 commitments, 2 valid forecasts
+[   30s] round 35280360 state 8176e24224ea
+[   30s]   pay posisi: all burned
+[   30s]   pay yakin: all burned
+[   32s] state hash ok
+[   34s] weights posisi ok
 [   37s] weights yakin ok
-[  208s] round 35070660: 3 commitments, 3 valid forecasts
-[  208s] round 35070660 state d8df210425aa
+[  208s] round 35280420: 2 commitments, 2 valid forecasts
+[  208s] round 35280420 state d7136583b48c
 [  208s]   pay posisi: all burned
 [  208s]   pay yakin: all burned
-[    1s] state restored, round 35070660
-[    4s] round 35070720: 3 commitments, 3 valid forecasts
-[    4s] round 35070720 state 0caf6ea75ea2
-[    4s]   pay posisi: all burned
-[    4s]   pay yakin: all burned
-[    6s] state hash ok
-[    9s] weights posisi ok
-[   12s] weights yakin ok
-[  178s] round 35070780: 3 commitments, 3 valid forecasts
-[  184s] round 35070600 settled, 24 of 25 moments usable
-[  184s] round 35070780 state 57ae169eb43d
-[  184s]   round 35070600 5DkPHWWU posisi -0.361 yakin -0.028
-[  184s]   round 35070600 5FxFDwrS posisi +0.268 yakin -0.224
-[  184s]   round 35070600 5GbYMhMM posisi -0.361 yakin -0.028
-[  184s]   pay posisi: all burned
-[  184s]   pay yakin: all burned
-[  187s] state hash ok
-[  190s] weights posisi ok
-[  192s] weights yakin ok
-[  359s] round 35070840: 3 commitments, 3 valid forecasts
-[  366s] round 35070660 settled, 22 of 25 moments usable
-[  366s] round 35070840 state f3fb60f75729
-[  366s]   round 35070660 5DkPHWWU posisi -0.323 yakin +0.202
-[  366s]   round 35070660 5FxFDwrS posisi +1.665 yakin +1.538
-[  366s]   round 35070660 5GbYMhMM posisi -0.323 yakin +0.202
-[  366s]   pay posisi: {'5FxFDwrS': 1.0}
-[  366s]   pay yakin: {'5FxFDwrS': 0.49}
-[  367s] state hash ok
-[  370s] weights posisi ok
-[  373s] weights yakin ok
-[  539s] round 35070900: 3 commitments, 3 valid forecasts
-[  545s] round 35070720 settled, 22 of 25 moments usable
-[  545s] round 35070900 state 038cb6fd591f
-[  545s]   round 35070720 5DkPHWWU posisi +0.642 yakin +0.006
-[  545s]   round 35070720 5FxFDwrS posisi +1.364 yakin +1.105
-[  545s]   round 35070720 5GbYMhMM posisi +0.642 yakin +0.006
-[  545s]   pay posisi: {'5FxFDwrS': 1.0}
-[  545s]   pay yakin: {'5FxFDwrS': 0.87}
-[  547s] state hash ok
-[  549s] weights posisi ok
-[  552s] weights yakin ok
+[    0s] address already published
+[    0s] state restored, round 35280420
+[    1s] round 35280480: 2 commitments, 2 valid forecasts
+[    1s] round 35280480 state 2ccd3a1382d4
+[    1s]   pay posisi: all burned
+[    1s]   pay yakin: all burned
+[    3s] state hash ok
+[    6s] weights posisi ok
+[    8s] weights yakin ok
+[  178s] round 35280540: 2 commitments, 2 valid forecasts
+[  227s] round 35280360 settled, 24 of 25 moments usable
+[  227s] round 35280540 state 159d96fae87c
+[  227s]   round 35280360 5GUN5b9x posisi -0.361 yakin -0.028
+[  227s]   round 35280360 5HWEA7e6 posisi +0.268 yakin -0.224
+[  227s]   pay posisi: all burned
+[  227s]   pay yakin: all burned
+[  229s] state hash ok
+[  232s] weights posisi ok
+[  304s] weights yakin ok
+[  358s] round 35280600: 2 commitments, 2 valid forecasts
+[  417s] round 35280420 settled, 22 of 25 moments usable
+[  417s] round 35280600 state 5c6cb65d6e52
+[  417s]   round 35280420 5GUN5b9x posisi -0.323 yakin +0.202
+[  417s]   round 35280420 5HWEA7e6 posisi +1.665 yakin +1.538
+[  417s]   pay posisi: all burned
+[  417s]   pay yakin: all burned
+[  419s] state hash ok
+[  421s] weights posisi ok
+[  424s] weights yakin ok
+[  538s] round 35280660: 2 commitments, 2 valid forecasts
+[  587s] round 35280480 settled, 22 of 25 moments usable
+[  587s] round 35280660 state 0b22a60b031f
+[  587s]   round 35280480 5GUN5b9x posisi +0.642 yakin +0.006
+[  587s]   round 35280480 5HWEA7e6 posisi +1.364 yakin +1.105
+[  587s]   pay posisi: all burned
+[  587s]   pay yakin: {'5HWEA7e6': 0.438}
+[  589s] state hash ok
+[  592s] weights posisi ok
+[  595s] weights yakin ok
 
 --- val3
-[    4s] taking over the majority state d8df210425aa of round 35070660 | own round: None
-[    4s] round 35070720: 3 commitments, 3 valid forecasts
-[    4s] round 35070720 state 0caf6ea75ea2
-[    4s]   pay posisi: all burned
-[    4s]   pay yakin: all burned
+[    3s] taking over the majority state d7136583b48c of round 35280420 | own round: None
+[    3s] round 35280480: 2 commitments, 2 valid forecasts
+[    3s] round 35280480 state 2ccd3a1382d4
+[    3s]   pay posisi: all burned
+[    3s]   pay yakin: all burned
 [    6s] state hash ok
-[    9s] weights posisi ok
-[   12s] weights yakin ok
-[  178s] round 35070780: 3 commitments, 3 valid forecasts
-[  184s] round 35070600 settled, 24 of 25 moments usable
-[  184s] round 35070780 state 57ae169eb43d
-[  184s]   round 35070600 5DkPHWWU posisi -0.361 yakin -0.028
-[  184s]   round 35070600 5FxFDwrS posisi +0.268 yakin -0.224
-[  184s]   round 35070600 5GbYMhMM posisi -0.361 yakin -0.028
-[  184s]   pay posisi: all burned
-[  184s]   pay yakin: all burned
-[  187s] state hash ok
-[  190s] weights posisi ok
-[  192s] weights yakin ok
-[  359s] round 35070840: 3 commitments, 3 valid forecasts
-[  365s] round 35070660 settled, 22 of 25 moments usable
-[  365s] round 35070840 state f3fb60f75729
-[  365s]   round 35070660 5DkPHWWU posisi -0.323 yakin +0.202
-[  365s]   round 35070660 5FxFDwrS posisi +1.665 yakin +1.538
-[  365s]   round 35070660 5GbYMhMM posisi -0.323 yakin +0.202
-[  365s]   pay posisi: {'5FxFDwrS': 1.0}
-[  365s]   pay yakin: {'5FxFDwrS': 0.49}
-[  367s] state hash ok
-[  370s] weights posisi ok
-[  373s] weights yakin ok
-[  539s] round 35070900: 3 commitments, 3 valid forecasts
-[  545s] round 35070720 settled, 22 of 25 moments usable
-[  545s] round 35070900 state 038cb6fd591f
-[  545s]   round 35070720 5DkPHWWU posisi +0.642 yakin +0.006
-[  545s]   round 35070720 5FxFDwrS posisi +1.364 yakin +1.105
-[  545s]   round 35070720 5GbYMhMM posisi +0.642 yakin +0.006
-[  545s]   pay posisi: {'5FxFDwrS': 1.0}
-[  545s]   pay yakin: {'5FxFDwrS': 0.87}
-[  547s] state hash ok
-[  549s] weights posisi ok
-[  552s] weights yakin ok
+[    8s] weights posisi ok
+[   11s] weights yakin ok
+[  177s] round 35280540: 2 commitments, 2 valid forecasts
+[  227s] round 35280360 settled, 24 of 25 moments usable
+[  227s] round 35280540 state 159d96fae87c
+[  227s]   round 35280360 5GUN5b9x posisi -0.361 yakin -0.028
+[  227s]   round 35280360 5HWEA7e6 posisi +0.268 yakin -0.224
+[  227s]   pay posisi: all burned
+[  227s]   pay yakin: all burned
+[  229s] state hash ok
+[  232s] weights posisi ok
+[  234s] weights yakin ok
+[  358s] round 35280600: 2 commitments, 2 valid forecasts
+[  417s] round 35280420 settled, 22 of 25 moments usable
+[  417s] round 35280600 state 5c6cb65d6e52
+[  417s]   round 35280420 5GUN5b9x posisi -0.323 yakin +0.202
+[  417s]   round 35280420 5HWEA7e6 posisi +1.665 yakin +1.538
+[  417s]   pay posisi: all burned
+[  417s]   pay yakin: all burned
+[  419s] state hash ok
+[  421s] weights posisi ok
+[  424s] weights yakin ok
+[  538s] round 35280660: 2 commitments, 2 valid forecasts
+[  587s] round 35280480 settled, 22 of 25 moments usable
+[  587s] round 35280660 state 0b22a60b031f
+[  587s]   round 35280480 5GUN5b9x posisi +0.642 yakin +0.006
+[  587s]   round 35280480 5HWEA7e6 posisi +1.364 yakin +1.105
+[  587s]   pay posisi: all burned
+[  587s]   pay yakin: {'5HWEA7e6': 0.438}
+[  589s] state hash ok
+[  592s] weights posisi ok
+[  595s] weights yakin ok
 
-exit 0
+

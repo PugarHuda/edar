@@ -8,8 +8,8 @@ import bittensor as bt
 from bittensor.keyfiles import Keypair
 import langit, nilai, rantai as R
 # This tests the plumbing, not the models. Three settled rounds must be enough to pay somebody, and at this speed the
-# newest orbits are 10 h old, so the reference is made 5 times wider than the real one.
-EASY = 'import nilai; nilai.MIN_N = 2; nilai.Z = .3; nilai.REF = {s: [[5 * x for x in r] for r in v] for s, v in nilai.REF.items()}'; exec(EASY)
+# newest orbits are 10 h old, so the reference is made 5 times wider than the real one, and the yardstick gets orbits of the same age (156 s x 240).
+EASY = 'import nilai, ramal; ramal.AGE = 37440; nilai.MIN_N = 2; nilai.Z = .3; nilai.REF = {s: [[5 * x for x in r] for r in v] for s, v in nilai.REF.items()}'; exec(EASY)
 H = pathlib.Path(__file__).parent; T0 = time.time(); TAG = str(int(T0)); G, EVERY = 5, 60; TMP = pathlib.Path(tempfile.mkdtemp(prefix='edar-')); P = {}
 def say(*a): print(f'[{time.time() - T0:5.0f}s]', *a, flush=True)
 def uri(n): return f'//Edar{TAG}{n}'
