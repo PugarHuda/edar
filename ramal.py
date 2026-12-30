@@ -29,6 +29,15 @@ def forecast(now, t0, name='model_awal') -> dict:
         out[s] = [[*(round(float(v), 3) for v in x), *g] for x, g in zip(p, sig[s])]
     return out
 
+def yardstick(t0) -> dict:
+    """The free model with REF as sigma, from the files that were out 10 minutes before t0: the same for everybody, also later."""
+    import model_awal, nilai
+    out = {}
+    for s in L.SATS:
+        try: out[s] = [[*map(float, x), *g] for x, g in zip(positions(s, t0 - 600, t0, model_awal)[0], nilai.REF[s])]
+        except LookupError: pass    # no data at that time: the same for everybody. Anything else, like a broken download: try again, never guess
+    return out
+
 if __name__ == '__main__':
     now = L.from_unix(time.time()); t0 = np.ceil(now / 60) * 60
     for s, rows in forecast(now, t0).items():

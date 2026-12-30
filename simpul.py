@@ -60,15 +60,15 @@ async def main(a):
     else: w = bt.Wallet(a.wallet, a.hotkey)
     async with bt.Subtensor(a.network) as c:
         await start(c, a, w)
-        await asyncio.gather(*(f(c, a, w) for f in ([validator] if a.cmd == 'validator' else []) + ([miner] if a.model else [])))
+        await {'validator': validator, 'miner': miner}[a.cmd](c, a, w)
 
 if __name__ == '__main__':
     P = argparse.ArgumentParser(description=__doc__); sub = P.add_subparsers(dest='cmd', required=True)
     for n in ('validator', 'miner'):
         p = sub.add_parser(n)
-        # the chain gives the owner's hotkey the weight of the root validators, so it has to validate as well as hand in the yardstick
-        p.add_argument('--model', default='model_awal' if n == 'miner' else None, help='python module with tebak(t, x, sat, T), see model_awal.py' if n == 'miner' else 'subnet owner: also hand in the yardstick, model_awal')
-        p.add_argument('--lead', type=int, default=100, help='start this many drand rounds before the deadline')
+        if n == 'miner':
+            p.add_argument('--model', default='model_awal', help='python module with tebak(t, x, sat, T), see model_awal.py')
+            p.add_argument('--lead', type=int, default=100, help='start this many drand rounds before the deadline')
         p.add_argument('--netuid', type=int, required=True); p.add_argument('--network', default='test'); p.add_argument('--uri')
         p.add_argument('--wallet', default='default'); p.add_argument('--hotkey', default='default')
         p.add_argument('--ip', required=True, help='public address of this machine'); p.add_argument('--port', type=int, default=8091)

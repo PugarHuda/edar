@@ -13,7 +13,7 @@ After a round each validator commits the hash of its state, timelocked to the ne
 offline or disagrees, takes over the state backed by more than half of the validator stake."""
 import asyncio, copy, hashlib, ipaddress, json, math, os, time
 import bittensor as bt
-import langit, nilai
+import langit, nilai, ramal
 from gudang import Store, download
 from nilai import HOURS, LANES, MAX_BYTES, SATS, Board
 
@@ -165,7 +165,9 @@ class Validator:
             truth = dict(zip(SATS, await asyncio.gather(*(asyncio.to_thread(langit.truth, s, t0, t, due(q, g)) for s in SATS)))); e = pending.pop(q)
             scores = {h: nilai.score(nilai.unpack(self.store.get(sha), q, h), truth) for h, (sha, _) in e.items()}
             if nilai.score(None, truth) is None: self.say(f'round {q}: nothing to judge'); continue
-            board.add(q, scores, {h: x for h, (_, x) in e.items()}, owner); log += [(q, h, s) for h, s in sorted(scores.items())]
+            # the free model as yardstick, computed here so that nobody has to trust the owner for it. Computers differ by about 1e-7: rounded
+            bar = {l: round(x, 3) for l, x in nilai.score(await asyncio.to_thread(ramal.yardstick, t0), truth).items()}
+            board.add(q, scores, {h: x for h, (_, x) in e.items()}, owner, bar); log += [(q, h, s) for h, s in sorted(scores.items())]
             self.say(f'round {q} settled,', sum(x is not None for v in truth.values() for x in v), 'of', len(SATS) * len(HOURS), 'moments usable')
         self.pending, self.board, self.r = pending, board, r; self.save(); return log
 

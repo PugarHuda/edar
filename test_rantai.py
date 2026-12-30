@@ -35,7 +35,7 @@ R.bt.timelock.current_round = lambda: 1145; got = []
 async def adopt(_, sha): got.append(sha)
 v.adopt = adopt; c = chain({'a': (5, True, [st('x', 1000)])}); run(v.step(c)); assert got == ['x']       # next round: majority visible
 # one round: collect the new forecasts, settle the one whose satellites have arrived
-import langit, nilai
+import langit, nilai, ramal
 S0 = [6.8e6, 1e5, 2e5, 100., 5000., 5500.]; rows = [[*S0[:3], 1, 1, 1]] * 5; old, new = 14400 * 10, 14400 * 13; asked = []
 R.bt.timelock.reveal_time = lambda r: NS(timestamp=lambda: 1.767e9 + 1e6 + 3 * r)
 async def pulse(*_): return b's'
@@ -48,12 +48,15 @@ async def opened(*_): return {'ani': R.digest(good), 'copy': R.digest(good), 'bu
 async def owner_of(*_): return 'own'
 R.pulse, R.block_at, R.uids, R.axons, R.opened, R.owner_of = pulse, block_at, uids, axons, opened, owner_of
 def truth(s, t0, t, now): asked.append((s, t0, now)); return [S0] * 4 + [None]
-langit.truth = truth; first = nilai.pack(old, 'budi', {s: rows for s in nilai.SATS}); v.pending = {old: {'budi': [v.store.put(first), 'aa']}, new - 14400: {}}
+langit.truth = truth; bars = []; free = {s: [[x + 9 for x in S0[:3]] + g for g in nilai.REF[s]] for s in nilai.SATS}
+def yard(t0): bars.append(t0); return free
+ramal.yardstick = yard; first = nilai.pack(old, 'budi', {s: rows for s in nilai.SATS}); v.pending = {old: {'budi': [v.store.put(first), 'aa']}, new - 14400: {}}
 class C:
     async def at(self, b): return None
 log = run(v.judge(C(), new)); assert set(v.pending) == {new - 14400, new} and list(v.pending[new]) == ['ani']       # copy and junk are out
 assert [x[:2] for x in log] == [(old, 'budi')] and log[0][2] == nilai.score({x: rows for x in nilai.SATS}, {x: [S0] * 4 + [None] for x in nilai.SATS}) and log[0][2]['posisi'] > 1.5 and v.board.rounds[0][0] == old and v.r == new
 assert all(t0 == R.start(old, 20) and now == R.due(old, 20) <= R.start(new, 20) for _, t0, now in asked) and len(asked) == len(nilai.SATS)
+assert bars == [R.start(old, 20)] and v.board.rounds[0][2] == [round(nilai.score(free, {x: [S0] * 4 + [None] for x in nilai.SATS})[l], 3) for l in nilai.LANES]   # own yardstick, nobody handed it in
 before = v.dump()
 def boom(*_): raise OSError('no network')
 langit.truth = boom; v.pending[old] = {}; keep = v.dump()

@@ -90,7 +90,7 @@ async def main():
         if 'bayar' in sys.argv: await pay_only(c, netuid, who, W); return say('all checks passed (pay only)')
         R.SKY = [R.when(r1 + 2 * G) / 1000, langit.sec('20261116T030000'), 12 * 3600 / (3 * EVERY)]; os.environ['EDAR_SKY'] = ','.join(map(str, R.SKY))
         await until(r1 - EVERY + 2 * G + 1)  # start inside a clean round
-        mine('owner', netuid, 'model_awal'); mine('ani', netuid, 'model_awal'); mine('budi', netuid, 'model')  # the owner hands in the yardstick
+        mine('ani', netuid, 'model_awal'); mine('budi', netuid, 'model')
         while 'committed' not in (TMP/'ani.log').read_text():
             if bt.timelock.current_round() >= r1 - 4: raise SystemExit('ani was too slow')
             await asyncio.sleep(.5)
@@ -105,7 +105,7 @@ async def main():
         except Exception as e: late = repr(e)
         say('late commit: chain says', str(late)[:60])
         r = [r1 + i * EVERY for i in range(6)]; await wait(r[0], 'val1', 'val2'); t = (TMP/'val1.log').read_text(); say(re.search(rf'round {r1}: .*', t)[0])
-        assert f'round {r1}: 4 commitments, 3 valid forecasts' in t   # owner, ani, budi and the copy; the late one is not even counted
+        assert f'round {r1}: 3 commitments, 2 valid forecasts' in t   # ani, budi and the copy; the late one is not even counted
         await wait(r[1], 'val1', 'val2'); P['val2'].kill(); P['val2'].wait(); say('val2 killed')
         await wait(r[2], 'val1'); run('validator', 'val2', netuid); run('validator', 'val3', netuid)
         for x in r[3:]: await wait(x, 'val1', 'val2', 'val3')

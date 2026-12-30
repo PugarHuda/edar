@@ -78,14 +78,15 @@ A forecast has 5 satellites x 5 lead times (1, 3, 6, 12, 24 h), each a position 
 | 1 `yakin` | Is the stated uncertainty honest? | log score of the true position |
 
 **Pay.** Miners are ordered by seniority. Each is compared, round by round over two weeks, with the best before it. The first
-one has to beat two bars: the fixed reference, and a live yardstick, because the subnet owner hands in the free starter model
-every round and is never paid for it. Only improvement that is proven at 99% counts. The best proven lead fills the pot, the
+one has to beat two bars: the fixed reference, and a live yardstick, the free starter model, which every validator
+computes itself from the files that were public at the start of the round. Nobody has to trust the owner for it. Only improvement that is proven at 99% counts. The best proven lead fills the pot, the
 rest is burned. Half of the pot goes to every proven step in proportion, half to the best miner of today; that half moves over
 gradually and is complete at a proven lead of 0.1 (10% less error). So a clearly better newcomer earns more than all others
 together, being a hair better is no jackpot, a weak miner ahead in the queue cannot shrink the pot, and the free model earns
 nothing even on easy days. The last two came from the blind test: before, a copy of the starter model earned about 5% there and
 cut the total pay from 0.86 to 0.32. Twenty clones of a good
-miner earn next to nothing, and a miner that stops handing in stops earning. In simulation, 200 accounts
+miner earn next to nothing, splitting a good model over ten accounts pays less than one account (`serangan.py`, played on the real errors of
+December), and a miner that stops handing in stops earning. In simulation, 200 accounts
 with random forecasts as good as the starter model collect about 4% of the emission together. The idea of
 seniority plus paying only the added value is also used by TaoTell in this hackathon; ours differs in the 99% proof.
 
@@ -109,8 +110,7 @@ A validator that was offline, is new, or disagrees takes over the state backed b
     python simpul.py miner     --netuid N --ip YOUR_IP --folder m [--model model_awal]
     python simpul.py validator --netuid N --ip YOUR_IP --folder v
 
-The subnet owner runs its validator with `--model model_awal`, which also hands in the yardstick. It has to validate: the chain gives the
-owner's hotkey the weight of the root validators, and stake that stays silent would block the majority state.
+The subnet owner has to validate as well: the chain gives the owner's hotkey the weight of the root validators, and stake that stays silent would block the majority state.
 
 **Check a result without trusting us:** `python hasil.py periksa ROUND` scores the published forecasts of a round again from the
 public orbit files, and prints the hash each miner committed on chain.
@@ -151,7 +151,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
 - **`yakin` is uneven.** The better model earned nothing there in November and about 0.4 of the pay in December.
 - **Pay starts late.** On real data the better model needed about 20 rounds (10 days) before its lead was proven.
-- **The owner's yardstick** needs an honest owner to stay online. If it is missing or bad, the fixed reference still holds.
+- **The yardstick is computed by every validator.** Windows and Linux gave the same forecast to within a micrometre on ten real cases; the score is
+  rounded to 3 decimals. If two validators still fall on different sides of a rounding step, the smaller one takes over the majority state.
 - **Starlink is not scored.** On 23-24 Dec 2026 we compared the operator's own forecasts of 150 random Starlink satellites with its
   next two files (300 comparisons, 8 and 16 h ahead). The typical along-track error was 7-10 times smaller than the stated sigma
   suggests, the cross-track error 1.6-2.2 times larger. One fixed factor per axis repairs most of that, so there is little left to

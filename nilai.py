@@ -66,11 +66,12 @@ class Board:
     since: dict = field(default_factory=dict)       # hotkey -> [first round, lottery ticket]; seniority
     rounds: list = field(default_factory=list)      # [round, {hotkey: [score per lane]}, [yardstick per lane]], oldest first
 
-    def add(self, r: int, scores: dict, tickets: dict, owner=None):
+    def add(self, r: int, scores: dict, tickets: dict, owner=None, base=None):
         """scores: {hotkey: {lane: x}} of everybody who handed in a valid forecast. An empty round still counts as a miss.
-        The subnet owner hands in the free starter model: the yardstick on days that are easier than REF. Miners
+        base {lane: x}: what the free starter model scored, the yardstick on days that are easier than REF; every validator computes
+        it itself. Simulations let a player `owner` hand it in instead. Miners
         have to beat both, so a bad yardstick cannot lower the bar, and a missing one means REF (score 0)."""
-        base = [scores[owner][l] for l in LANES] if owner in scores else [0.] * len(LANES); scores = {h: s for h, s in scores.items() if h != owner}
+        base = base or scores.get(owner); base = [base[l] for l in LANES] if base else [0.] * len(LANES); scores = {h: s for h, s in scores.items() if h != owner}
         self.rounds = (self.rounds + [[r, {h: [s[l] for l in LANES] for h, s in sorted(scores.items())}, base]])[-WINDOW:]
         for h in scores: self.since.setdefault(h, [r, tickets[h]])
         seen = {h for _, s, _ in self.rounds for h in s}; self.since = {h: v for h, v in sorted(self.since.items()) if h in seen}

@@ -3,7 +3,7 @@ python hasil.py ekspor FOLDER_OF_A_VALIDATOR NETUID   -> data/testnet/papan.json
 python hasil.py periksa [ROUND]                       scores the published forecasts again, from the public orbit files"""
 import hashlib, json, math, pathlib, sys
 import langit as L
-import nilai
+import nilai, ramal
 from nilai import HOURS, LANES, SATS, Board, unpack
 from tabrakan import DRAND, GRACE
 D = pathlib.Path(__file__).parent/'data/testnet'; LAG = 8 * 3600                       # as in rantai.py
@@ -32,13 +32,14 @@ def export(folder, netuid, truth=L.truth):
                pay={l: B.pay(l) for l in LANES}, need=nilai.MIN_N)
     (D/'papan.json').write_text(json.dumps(out)); print(len(out['rounds']), 'settled rounds,', len(out['waiting']), 'waiting')
 
-def check(only=None, truth=L.truth):
-    """Number of scores that differ from the published ones."""
+def check(only=None, truth=L.truth, bar=ramal.yardstick):
+    """Number of scores that differ from the published ones, the yardstick included."""
     bad = n = 0
     for x in json.loads((D/'papan.json').read_text())['rounds']:
         r = x['round']
         if only and r != only: continue
         T = truths(r, truth); f = json.loads((D/f'ronde/{r}.json').read_text())
+        y = nilai.score(bar(start(r)), T); ok = all(abs(y[l] - v) < 2e-3 for l, v in zip(LANES, x['yardstick'])); bad += not ok; n += 1; print(r, 'yardstick', 'same' if ok else 'DIFFERENT', y)
         for h, s in x['scores'].items():
             q = nilai.score(unpack(f[h].encode(), r, h), T) if h in f else None; ok = q is not None and all(abs(q[l] - v) < 1e-4 for l, v in zip(LANES, s)); bad += not ok; n += 1
             print(r, h[:8], 'same' if ok else 'DIFFERENT', q, '| sha256 on chain should be', hashlib.sha256(f.get(h, '').encode()).hexdigest())
