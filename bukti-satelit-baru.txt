@@ -1,0 +1,12 @@
+cosmic2 L76: 1210 arcs, two arcs at the same moment differ by 0.058 m (median)
+cosmic2 L77: 1193 arcs, two arcs at the same moment differ by 0.060 m (median)
+cosmic2 L80: 1201 arcs, two arcs at the same moment differ by 0.055 m (median)
+cosmic2 L81: 1218 arcs, two arcs at the same moment differ by 0.055 m (median)
+paz L66: 257 arcs, two arcs at the same moment differ by 0.044 m (median)
+paz L66 23 Dec left out: too little data since the last hole
+cosmic2 L76 25 Dec left out: too little data since the last hole
+ 1 h ahead, 28 forecasts: typical miss 3.4 m free model, 2.3 m better model (33% less), better in 20
+ 3 h ahead, 27 forecasts: typical miss 6.0 m free model, 4.1 m better model (32% less), better in 17
+ 6 h ahead, 28 forecasts: typical miss 10.0 m free model, 7.4 m better model (26% less), better in 19
+12 h ahead, 27 forecasts: typical miss 23.3 m free model, 17.7 m better model (24% less), better in 17
+24 h ahead, 27 forecasts: typical miss 58.8 m free model, 57.4 m better model (2% less), better in 16

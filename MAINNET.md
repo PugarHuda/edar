@@ -33,7 +33,12 @@ If step 3 or 4 fails, we do not register. The report card and the checker stay o
 ## Scaling
 - **More satellites.** A satellite can only be scored where a precise orbit is published. An operator that shares its measured orbit can add its own:
   that is also the product. Starlink is left out because its only public reference is its own later files.
-- **GPS is the next candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is
+- **Five more satellites are ready to be added.** Four COSMIC-2 satellites (about 580 km up) and PAZ have public orbits every morning, without an
+  account. Two arcs at the same moment differ by 4 to 6 cm; both come from the same centre, so that shows consistency, not the full error. On six
+  days of December our better model missed by 24 to 33% less than the free one up to 12 h ahead, and by about the same at 24 h
+  (`satelit_baru.py`, `bukti-satelit-baru.txt`). So there is something to win. The price is speed: files come once a day, so a round settles after
+  about two days instead of 32 hours. We add them after the first rounds have settled, and check the terms of use of the data before mainnet.
+- **GPS is a later candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is
   not scored yet: the forecasts are already good to centimetres, so we first have to check that there is room to win.
 - **More miners.** 128 places. A forecast is about 3 KB, so the load on validators grows slowly.
 - **More validators.** They need no trust in us: same public files, same rules, same state hash.

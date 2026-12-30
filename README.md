@@ -137,6 +137,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `simpul.py` | miner and validator |
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
+| `satelit_baru.py` | test of five more satellites: precise enough, and is there room to win? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
@@ -145,7 +146,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 
 ## Known gaps
 
-- **Five satellites.** TanDEM-X, next to TerraSAR-X, is left out: it fired its engine nearly every day of the week we checked. Forecasts are only scored where precise public orbits exist. Debris is screened with catalogue
+- **Five satellites.** Five more are tested and ready to be added, see `MAINNET.md`. TanDEM-X, next to TerraSAR-X, is left out: it fired its engine nearly every day of the week we checked. Forecasts are only scored where precise public orbits exist. Debris is screened with catalogue
   positions, which are off by about 1 km (measured on our own satellites; debris can be worse). Dead satellites are only partly listed.
 - **Burns cannot be predicted**, so forecasts hold only while the engine is off. Pushes below 1 mm/s stay unnoticed.
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
