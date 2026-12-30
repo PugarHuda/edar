@@ -3,6 +3,8 @@
 **A Bittensor subnet that predicts where satellites will be, and how sure we can be of it.**
 (*Edar*: Indonesian root of "to orbit".)
 
+**Check your own orbit files, in your browser:** https://pugarhuda.github.io/edar/periksa.html
+
 **Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test) ·
 **Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html ·
 **Testnet NetUID: 823** (registered 30 Dec 2026) · **Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md)
@@ -123,7 +125,7 @@ model earned nothing. The chain paid what the rules compute, on both mechanisms.
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
 `test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py` (report card),
-`test_hasil.py` (published results), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_hasil.py` (published results), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -134,6 +136,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
 | `rapor.py`, `rapor.html` | daily report card on Starlink's stated uncertainty |
+| `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
 | `latihan.py` | practice for miners |
 | `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |

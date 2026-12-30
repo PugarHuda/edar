@@ -1,0 +1,19 @@
+// Run: node test_periksa.js
+const assert = require('assert'), P = require('./periksa.js'), fs = require('fs'); let seed = 1; const u = () => (seed = seed * 16807 % 2147483647) / 2147483647, g = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u())
+assert.equal(P.T('2026-12-23T08:15:00'), P.T('2026-357T08:15:00')); assert(isNaN(P.T('x')))
+const n = 1.1e-3, orb = t => { const a = n * t, i = 1.2, r = 6870, c = Math.cos(a), s = Math.sin(a); return [r * c, r * s * Math.cos(i), r * s * Math.sin(i), -r * n * s, r * n * c * Math.cos(i), r * n * c * Math.sin(i)] }
+const iso = t => new Date(Date.UTC(2026, 11, 23) + t * 1000).toISOString().slice(0, 19)
+function file(id, off, cov, frame = 'GCRF', cf = 'RTN') { // off: [radial, along, across] in metres; cov: 3x3 in km²
+  let o = `CCSDS_OEM_VERS = 2.0\nMETA_START\nOBJECT_ID = ${id}\nREF_FRAME = ${frame}\nTIME_SYSTEM = UTC\nMETA_STOP\n`
+  for (let t = 0; t <= 5400; t += 60) { const s = orb(t), A = P.rtn(s, 'GCRF'); o += iso(t) + ' ' + s.map((x, i) => (i < 3 ? x + A.reduce((q, a, k) => q + a[i] * off[k] / 1000, 0) : x).toFixed(9)).join(' ') + '\n' }
+  if (cov) { const c = cov(P.rtn(orb(3630), 'GCRF')); o += `COVARIANCE_START\nEPOCH = ${iso(3630)}\nCOV_REF_FRAME = ${cf}\n${c[0][0]}\n${c[1][0]} ${c[1][1]}\n${c[2][0]} ${c[2][1]} ${c[2][2]}\n0 0 0 1\n0 0 0 0 1\n0 0 0 0 0 1\nCOVARIANCE_STOP\n` } return o }
+const S = [5, 80, 3], diag = () => S.map((s, i) => S.map((_, j) => i === j ? (s / 1000) ** 2 : 0)), truth = P.parse('truth', file('A', [0, 0, 0]))
+// known error, covariance between the grid points; also when it is given along x, y, z instead of along the orbit
+const turned = A => [0, 1, 2].map(i => [0, 1, 2].map(j => A.reduce((q, a, k) => q + a[i] * a[j] * (S[k] / 1000) ** 2, 0)))
+for (const [c, f] of [[diag, 'RTN'], [turned, 'GCRF']]) { const r = P.compare(P.parse('f', file('A', [1, -20, 7], c, 'GCRF', f)), truth).rows; assert.equal(r.length, 1); [1, -20, 7].forEach((x, k) => { assert(Math.abs(r[0].e[k] - x) < .01, r[0].e); assert(Math.abs(r[0].s[k] - S[k]) < .01) }) }
+// sigma along track 4 times too wide, across 2 times too narrow
+const F = []; for (let i = 0; i < 300; i++) F.push(...P.parse('f' + i, file('A', [5 * g(), 20 * g(), 6 * g()], diag))); const s = P.summary(P.compare(F, truth).rows)[0]; assert.equal(s.files, 300); [1, .25, 2].forEach((x, k) => assert(Math.abs(s.ratio[k] / x - 1) < .2, s.ratio))
+// what cannot be judged is said, not guessed
+assert(/another frame/.test(P.compare(P.parse('f', file('A', S, diag, 'ITRF2020')), truth).notes[0])); assert(/No reference/.test(P.compare(P.parse('f', file('B', S, diag)), truth).notes[0])); assert(/no uncertainty/.test(P.compare(P.parse('f', file('A', S)), truth).notes[0])); assert(/not supported/.test(P.compare(P.parse('f', file('A', S, diag, 'GCRF', 'TNW')), truth).notes[0])); assert.throws(() => P.parse('x', 'hello'))
+assert.equal(P.compare(P.parse('f', file('A', S, diag).replace('META_STOP', 'START_TIME = 2026-12-22T22:00:00\nMETA_STOP')), truth).rows[0].h, 3 + 30 / 3600)   // hours count from START_TIME
+console.log('ok')
