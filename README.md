@@ -3,6 +3,8 @@
 **A Bittensor subnet that predicts where satellites will be, and how sure we can be of it.**
 (*Edar*: Indonesian root of "to orbit".)
 
+**Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test)
+
 Operators move satellites out of the way of predicted collisions. Most warnings are false, because the predicted positions
 are uncertain and the stated uncertainty is often wrong. The main unknown is the drag of the upper atmosphere, which changes
 from day to day. Nobody can look up tomorrow's drag, so this never becomes a solved task: there is always something to win.
