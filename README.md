@@ -133,7 +133,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `rapor.py`, `rapor.html` | daily report card on Starlink's stated uncertainty |
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
 | `latihan.py` | practice for miners |
-| `kalibrasi.py`, `ringkas.py` | backtest and blind test |
+| `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |
 
 ## Known gaps
 
@@ -151,6 +151,10 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   (`bukti-starlink.txt`). The daily report card (`rapor.py`) continues this measurement; it does not touch the pay.
 - **Tried and dropped:** paying for a mix of forecasts (on real data the mix was worse than the best one alone), and space
   weather as a signal for the sigmas (rank correlation at most 0.3).
+- **Why not CRPS for `yakin`?** We compared it on the November and December errors (`banding_skor.py`), after having seen them. Both catch
+  a dishonest sigma. The log score separates a miner that claims a third of its true sigma more clearly (t = 10.5 and 9.9 against 7.2 and
+  4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of
+  CRPS would even have rewarded being too sure.
 - **Seniority.** An early miner that has been overtaken keeps part of the other half of the pot, also when it improves only
   with ideas that others publish.
 - `data/tabel*.npz` (Earth rotation, tides) end in February 2027. `buat_tabel.py` renews them from public
