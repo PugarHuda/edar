@@ -1,0 +1,18 @@
+name: a new miner
+# The commands of MINER.md on an empty machine: does a stranger get from zero to a practice score?
+on: {workflow_dispatch: {}, schedule: [{cron: '40 5 * * 1'}]}
+permissions: {contents: read}
+jobs:
+  practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: git clone https://github.com/PugarHuda/edar
+      - run: python -m venv venv && . venv/bin/activate && pip install -q -r requirements.txt
+        working-directory: edar
+      - run: . venv/bin/activate && cp model_awal.py mymodel.py && time python latihan.py mymodel 6
+        working-directory: edar
+      - run: . venv/bin/activate && btcli tx burned-register --help | head -20 && python simpul.py miner --help
+        working-directory: edar
