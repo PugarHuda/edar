@@ -94,7 +94,7 @@ def track(sat: str, a: float, b: float, now: float):
     if not T: return np.zeros(0), np.zeros((0, 6)), np.zeros(0, int)
     return np.concatenate(T), np.concatenate(X), np.array(N)
 
-_G = np.load(pathlib.Path(__file__).parent/'data/tabel.npz')
+_G = dict(np.load(pathlib.Path(__file__).parent/'data/tabel.npz'))  # read now: forked processes share the open file
 def pull(x: np.ndarray, L=50) -> np.ndarray:
     """Acceleration in the rotating Earth-fixed frame: gravity to degree L plus frame terms."""
     from model import grav

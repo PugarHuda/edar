@@ -1,7 +1,7 @@
 name: model arena
 # Open a pull request that adds models/yourname.py: it is scored on the last 10 rounds, by the rules of the subnet. No wallet, no public address.
 # Code of strangers: read-only token, no secrets, throwaway machine.
-on: {pull_request: {paths: ['models/**']}, push: {paths: ['models/**', .github/workflows/models.yml]}, workflow_dispatch: {}}
+on: {pull_request: {paths: ['models/**']}, push: {paths: ['models/**', .github/workflows/models.yml, latihan.py, langit.py, model.py, model_awal.py]}, workflow_dispatch: {}}
 permissions: {contents: read}
 jobs:
   score:

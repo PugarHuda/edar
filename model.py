@@ -3,8 +3,8 @@ pada busur terakhir. Lintasan diselesaikan sekaligus (kolokasi Cowell simetris, 
 import os,numpy as np
 from scipy.linalg import solve_banded
 from scipy.interpolate import CubicSpline
-Z=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data','tabel.npz'))
-Z2=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data','tabel2.npz')); 
+Z=dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data','tabel.npz')))
+Z2=dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data','tabel2.npz'))); 
 GM,RE,WE=3.986004415e14,6378136.46,7.292115146706979e-5
 GMS,GML,CL=1.32712440018e20,4.902800066e12,299792458.
 H=60.; J=5; DEG=80; HZ=2880  # menit ke depan
