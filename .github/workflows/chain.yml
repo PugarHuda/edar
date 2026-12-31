@@ -1,5 +1,5 @@
 name: whole subnet on a local chain
-# Three validators and three miners as real processes, on the official Subtensor image of the testnet. About 30 minutes.
+# Three validators and three miners as real processes, on the official Subtensor image. About 30 minutes.
 on:
   push: {paths: [nilai.py, rantai.py, simpul.py, ramal.py, langit.py, jujur.py, uji_lokal.py, requirements.txt, .github/workflows/chain.yml]}
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: start the chain
         run: |
-          docker run -d --name chain --network host ghcr.io/opentensor/subtensor-localnet:testnet@sha256:bb0125679d6fe7bb14f8fe9d7b3a2731f38a26bfa3a1d40894bbafc8f3deeb28
+          docker run -d --name chain --network host ghcr.io/opentensor/subtensor-localnet:devnet-ready@sha256:592aa28d528ebadba5f83807d0d38e29fa954dd91ac3e180b48259d64a654e8f
           for i in $(seq 90); do (echo > /dev/tcp/127.0.0.1/9944) 2>/dev/null && break; sleep 1; done; sleep 10
       - name: six rounds
         shell: bash
