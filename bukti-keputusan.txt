@@ -1,0 +1,15 @@
+the other satellite is known to 20 m                        moves per real hit   hits missed   moves at the same safety
+official GFZ prediction, with its typical error of November                112          1.2%                        116
+free starter model, fixed sigma                                             50          0.8%                         41
+better model, fixed sigma                                                   42          0.2%                         27
+better model, learned sigma (what our miner hands in)                       45          0.0%                         25
+  the same, but it claims a third of that sigma                             26          2.1%                         33
+  the same, but it claims three times that sigma                           103          0.0%                         50
+the other satellite is known to 100 m                       moves per real hit   hits missed   moves at the same safety
+official GFZ prediction, with its typical error of November                443          1.8%                        508
+free starter model, fixed sigma                                            309          1.2%                        324
+better model, fixed sigma                                                  296          0.5%                        260
+better model, learned sigma (what our miner hands in)                      301          0.5%                        261
+  the same, but it claims a third of that sigma                            272          0.9%                        266
+  the same, but it claims three times that sigma                           429          0.4%                        348
+137 forecasts x 8 directions x 200 hits

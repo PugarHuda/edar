@@ -31,9 +31,18 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
 - "Proven at 99%" was really 96.6% after six rounds (found 31 Dec). Now it is 99% at every number of rounds.
 
 **Known to be open**
+- **Staggered accounts pay a little for real skill.** We let dice invent attacks (`cari_serangan.py`, log in `bukti-arena.txt`). 100 without skill earned exactly 0. Of 200 that
+  owned a part of our better model, 4 earned 0.02 to 0.035 of the pot more than one honest account would, mostly by starting accounts on different days, so that bad first rounds are left behind.
+- **A middling miner that was there first can hold back a better one.** The newcomer is only paid for what it is proven to add. In the December season an account half way between
+  the free and our better model, ten rounds ahead, cut the position pay of the better one from 0.04 to under 0.01 for the rest of the season.
 - A *validator* that serves a late file to only some of the others can still split them, as long as neither side holds more than half of the stake.
 - Whoever holds more than half of the validator stake decides the state. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.
 
-**Try it.** The rules are one file without network or chain, `nilai.py`. `test_nilai.py` shows how to play a whole season in a few lines.
-Open an issue with a failing test. We will name you here. There is no cash prize.
+**Try it: the arena.** Write a file with one function that says, round by round, what each of your accounts hands in. It plays the season of
+December against the real errors, in seconds, without a wallet:
+
+    python arena.py arena/contoh.py          # an example: 100 accounts, losers are replaced by fresh ones
+
+`python arena.py` lists the settings. Open a pull request that adds your file to `arena/`: GitHub plays it and shows the table on the page of the check.
+If it wins, we fix the rule and name you here. There is no cash prize. The arena covers the pay rules (`nilai.py`); for holes in the validator, open an issue.

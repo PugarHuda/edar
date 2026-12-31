@@ -27,7 +27,8 @@ from day to day. Nobody can look up tomorrow's drag, so this never becomes a sol
 | Claim | Check | Needs |
 |---|---|---|
 | The better model beats the free one and the official prediction | `python latihan.py model` replays the last days | 5 minutes, no wallet |
-| Attacks do not pay | `python serangan.py` plays whole seasons of them on real errors; [BREAK.md](BREAK.md) lists what we found and fixed | seconds |
+| Attacks do not pay | `python serangan.py` plays whole seasons of them on real errors; write your own for the [arena](BREAK.md): `python arena.py arena/contoh.py` | seconds |
+| A better, honest forecast saves an operator manoeuvres | `python keputusan.py` | seconds |
 | The whole subnet runs and the chain pays what the rules say | [public runs](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) of six rounds on a local chain | a click |
 | Published testnet scores are right | `python hasil.py periksa ROUND` scores a round again from public orbits | after the first settled round |
 | Others are too sure of their forecasts | the [report card](https://pugarhuda.github.io/edar/rapor.html), new numbers every day; [your own files](https://pugarhuda.github.io/edar/periksa.html) | a click |
@@ -61,6 +62,23 @@ uses only data from after the last engine burn. That fixed errors of hundreds of
 worse on Sentinel-1 and left GRACE-FO unchanged. So the starter rows and the pay figures are not blind; the better model
 changed in one line only, which makes it treat TerraSAR-X like GRACE-FO. The hashes in `data/beku.sha256` are those of the first
 run, so the files changed since no longer match them. Logs: `bukti-buta.txt`, and `bukti-buta-4-satelit.txt` for the first run.
+
+## What it is worth to an operator
+
+An operator moves a satellite when the computed chance of a hit is too high. We took the real errors of the blind test, 12 and 24 hours ahead, and let made-up
+satellites cross from every side (`keputusan.py`, log in `bukti-keputusan.txt`). Limit 1 in 10,000, GRACE-FO and TerraSAR-X:
+
+| Forecast | Moves per hit that would really have happened | Hits nobody was warned of |
+|---|---|---|
+| Official GFZ prediction, with its typical error as uncertainty | 112 | 1.2% |
+| Free starter model | 50 | 0.8% |
+| Better model with learned uncertainty | **45** | **0.0%** |
+| The same, claiming a third of its uncertainty | 26 | 2.1% |
+| The same, claiming three times its uncertainty | 103 | 0.0% |
+
+So being three times too careful more than doubles the manoeuvres, and being three times too sure lets hits through. This assumes the other satellite is known to 20 m.
+If it is only known to 100 m, the gain shrinks: 301 moves instead of 443. The passes are made up, only the errors are real, and GFZ makes its prediction for laser
+stations, not for this. The learned uncertainty was thought of after December.
 
 ## What it is good for: close approaches
 
@@ -161,6 +179,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts; test in `bukti-jujur.txt` |
 | `latihan.py` | practice for miners |
+| `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |
+| `hoki.py`, `keputusan.py` | how strict the 99% proof is; what a better forecast saves an operator |
 | `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |
 
 ## Known gaps

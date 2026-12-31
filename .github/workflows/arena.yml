@@ -1,0 +1,15 @@
+name: arena
+# Plays every attack in arena/ against the pay rules. Code of strangers: read-only token, no secrets, throwaway machine.
+on: {pull_request: {paths: ['arena/**']}, push: {paths: ['arena/**', arena.py, nilai.py, serangan.py, .github/workflows/arena.yml]}, workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy==2.5.1
+      - run: python -B arena.py arena/*.py | tee -a "$GITHUB_STEP_SUMMARY"

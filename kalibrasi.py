@@ -1,7 +1,7 @@
 """Backtest under real publication times: starter model, better model and the official GFZ prediction. -> data/kalibrasi.jsonl"""
 import json,sys,warnings,numpy as np
 from concurrent.futures import ProcessPoolExecutor as P
-import hasil,langit as L,ramal,model,model_awal
+import hasil, langit as L,ramal,model,model_awal
 warnings.filterwarnings('ignore')
 def rtn(y,p):
     r,v=y[:3],y[3:]+np.cross(L.W,y[:3]); R=r/np.linalg.norm(r); N=np.cross(r,v); N/=np.linalg.norm(N); return (np.array([R,np.cross(N,R),N])@(p-r)).round(3).tolist()

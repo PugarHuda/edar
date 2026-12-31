@@ -1,0 +1,12 @@
+100 random attacks without any skill | 0 beat the arena | most earned 0.000
+  attack 99: +0.000 against the best single account, 0.000 of the pot
+  attack 98: +0.000 against the best single account, 0.000 of the pot
+  attack 97: +0.000 against the best single account, 0.000 of the pot
+  attack 96: +0.000 against the best single account, 0.000 of the pot
+  attack 95: +0.000 against the best single account, 0.000 of the pot
+200 random attacks with part of our better model | 4 beat the arena | most earned 0.236
+  attack 103: +0.035 against the best single account, 0.095 of the pot
+  attack 157: +0.031 against the best single account, 0.072 of the pot
+  attack 189: +0.025 against the best single account, 0.159 of the pot
+  attack 182: +0.022 against the best single account, 0.033 of the pot
+  attack 27: +0.017 against the best single account, 0.060 of the pot

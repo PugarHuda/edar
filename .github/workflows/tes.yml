@@ -21,3 +21,5 @@ jobs:
         run: python -B jujur.py | diff --strip-trailing-cr - bukti-jujur.txt
       - name: the proof is as strict as we say
         run: python -B hoki.py | diff --strip-trailing-cr - bukti-hoki.txt
+      - name: the value for an operator is what we say
+        run: python -B keputusan.py | diff --strip-trailing-cr - bukti-keputusan.txt
