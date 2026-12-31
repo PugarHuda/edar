@@ -14,6 +14,8 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Claim a huge or tiny sigma | The log score is best for the true sigma | `test_nilai.py` |
 | Earn once, then stop | A missed round scores -1 | `test_nilai.py` |
 | A hostile file server: wrong bytes, redirects, endless data, addresses in the home network | Size and time limits, hash check, no redirects, public addresses only | `test_gudang.py` |
+| Serve the file to some validators only, at the last second, so that they disagree | In the second half of the hand-in time only validators are asked, so a late file still spreads | `test_rantai.py` |
+| 100 accounts with servers that hang, to keep others out | One download slot for every uid | `test_rantai.py` |
 | A lying minority validator | The state needs more than half of the validator stake | `test_rantai.py` |
 
 **A whole season of each attack, on real data.** `python serangan.py` replays the 38 rounds of 2-21 December with the errors that two real models
@@ -24,8 +26,11 @@ pot, and cost the honest miner at most 0.02 of it. Log: `bukti-serangan.txt`. It
 - A copy of the starter model earned about 5% in the blind test and cut the total pay from 0.86 to 0.32. Now it earns nothing.
 - With `--local`, any stranger could make a validator call devices in its home network. Now only its own address is allowed.
 - A dishonest owner could hand in a bad yardstick, and the free model would have earned a little on easy days. Now the owner has no say in it.
+- A miner could split the validators by serving its file to one of them at the last second (found 31 Dec, never seen in use). With no majority of
+  stake on one side they would have disagreed for weeks. 100 hanging servers could keep an honest file out. Both have a test that failed before.
 
 **Known to be open**
+- A *validator* that serves a late file to only some of the others can still split them, as long as neither side holds more than half of the stake.
 - Whoever holds more than half of the validator stake decides the state. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.
 
