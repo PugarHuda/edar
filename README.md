@@ -5,10 +5,12 @@
 **A Bittensor subnet that predicts where satellites will be, and how sure we can be of it.**
 (*Edar*: Indonesian root of "to orbit".)
 
+**Judges:** [three minutes, one proof per criterion](JUDGES.md) · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PugarHuda/edar/blob/main/periksa.ipynb)
+
 **Check your own orbit files, in your browser:** https://pugarhuda.github.io/edar/periksa.html
 
 **Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test) ·
-**Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html ·
+**Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html · **Promise against reality:** https://pugarhuda.github.io/edar/sasaran.html ·
 **Testnet NetUID: 823** (registered 30 Dec 2026) · **Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md) · **Dataset:** [Hugging Face](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts) ·
 **Plan and costs:** [MAINNET.md](MAINNET.md)
 
@@ -215,6 +217,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts, and widens it in a storm; test in `bukti-jujur.txt` |
 | `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
 | `absen.py` | what a missed round costs, and why not more |
+| `sasaran.py`, `sasaran.html` | picture of the stated uncertainty against where the satellites were |
+| `periksa.ipynb` | the checks for judges, in Google Colab |
 | `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |
 | `hoki.py`, `keputusan.py` | how strict the 99% proof is; what a better forecast saves an operator |
 | `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |

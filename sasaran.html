@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edar: promise against reality</title>
+<style>
+:root{color-scheme:light;--sky:#dfe9f1;--sheet:#f7fafc;--ink:#10253a;--soft:#4b6176;--line:#b9cad8;--blue:#257de0}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 24px 72px}h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;font-weight:600;letter-spacing:-.015em;margin:0 0 14px;max-width:24ch;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-width:66ch;margin:0 0 14px}a{color:inherit}.name{font-size:21px;font-weight:600;margin-bottom:34px}.name a{text-decoration:none}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}button,select{font:inherit;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:3px;background:none;color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}.sheet{background:var(--sheet);border-radius:3px;padding:18px;overflow-x:auto}.two h3{font-size:20px;margin:0 0 4px;font-weight:600}.two p{margin:0 0 8px;min-height:3.1em}
+svg{display:block;width:100%;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}circle.d{fill:var(--blue);stroke:var(--sheet);stroke-width:1.5}circle.far{fill:var(--sheet);stroke:var(--blue);stroke-width:2.5}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:8px 12px;border-radius:3px;font-size:15px;line-height:1.4;max-width:260px}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left;padding-left:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:640px){main{padding:20px 16px 56px}.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="name"><a href="halaman.html">Edar</a></div>
+<h1>Did the satellite end up where the forecast promised?</h1>
+<p>Every dot is one satellite at one moment. The centre is where the forecast put it, and the two circles are the uncertainty that came with it. If that uncertainty is honest, half of the dots lie inside the small circle and 95% inside the large one.</p>
+<div class="pick" id="pick" role="group" aria-label="Which forecasts"></div>
+<p id="what" style="margin-top:18px" aria-live="polite"></p>
+<div class="two" id="two"></div>
+<div class="sheet" style="margin-top:20px"><table><thead><tr><th>Forecast</th><th>Moments</th><th>In the small circle (should be 50%)</th><th>In the large circle (should be 95%)</th><th>Typical miss</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>How to read it</h2>
+<p>Left and right is behind and ahead along the orbit, up and down is sideways. Distances are counted in stated uncertainties, so a forecast cannot look good by being vague: that makes the dots bunch in the middle, and the score goes down as well. Dots that fall off the picture stand on its edge as open rings.</p>
+<p>In the past seasons the better model states what it would state today: learned from its own misses that were known by then, and wider when a storm has begun. The strength of that storm rule was chosen on the January storm, so only the July storm is a test of it. The numbers come from <a href="https://github.com/PugarHuda/edar/blob/main/sasaran.py">sasaran.py</a>, the live rounds from the <a href="papan.html">testnet results</a>.</p>
+</main><div id="tip" hidden></div><script>
+const $=i=>document.getElementById(i),el=(n,a={},t)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e},h=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e}
+// rows hold forecast minus truth; the picture shows truth seen from the forecast, so both signs turn
+const EDGE=5,R=200,HALF=1.177,MOST=2.448,NAME={S1C:'Sentinel-1C',S1D:'Sentinel-1D',GF1:'GRACE-FO 1',GF2:'GRACE-FO 2',TSX:'TerraSAR-X'}
+const len=x=>Math.hypot(x[0],x[1]),share=(q,r)=>Math.round(100*q.filter(x=>len(x)<r).length/q.length)+'%',med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2}
+function target(q,name){const s=el('svg',{viewBox:'-215 -210 430 445',role:'img','aria-label':`${name}: ${share(q,HALF)} of the dots in the small circle, ${share(q,MOST)} in the large one`})
+ s.append(el('line',{x1:-R,x2:R,y1:0,y2:0,stroke:'#dbe5ed'}),el('line',{y1:-R,y2:R,x1:0,x2:0,stroke:'#dbe5ed'}))
+ for(const r of[MOST,HALF])s.append(el('circle',{r:r/EDGE*R,fill:'#10253a','fill-opacity':.05,stroke:'#10253a','stroke-width':1.5}))
+ for(const x of q){const l=len(x),k=l>EDGE?EDGE/l:1,c=el('circle',{cx:-x[0]*k/EDGE*R,cy:x[1]*k/EDGE*R,r:l>EDGE?5:4.5,class:l>EDGE?'far':'d'});c.dataset.t=`${x[3]?NAME[x[3]]+', ':''}${x[2]} h ahead. ${x[4]!=null?'Missed by '+(x[4]<10?x[4].toFixed(1):Math.round(x[4]))+' m, ':''}${l.toFixed(1)} times the stated uncertainty`;s.append(c)}
+ s.append(el('text',{x:-R,y:226},'← behind the forecast'),el('text',{x:R,y:226,'text-anchor':'end'},'ahead of it →'),el('text',{y:MOST/EDGE*R+20,'text-anchor':'middle'},'95% should be inside'));return s}
+function show(set){$('what').textContent=set.text;$('two').replaceChildren(...set.who.map(([n,q])=>{const d=h('div',null,'sheet'),far=q.filter(x=>len(x)>EDGE).length;d.append(h('h3',n),h('p',`${share(q,MOST)} inside the large circle.${far?` ${far} of ${q.length} fell off the picture.`:''}`),target(q,n));return d}))
+ $('rows').replaceChildren(...set.who.map(([n,q])=>{const r=h('tr');for(const v of[n,q.length,share(q,HALF),share(q,MOST),q[0][4]!=null?med(q.map(x=>x[4])).toFixed(1)+' m':'-'])r.append(h('td',v));return r}))}
+$('two').addEventListener('pointermove',e=>{const t=e.target.dataset?.t;$('tip').hidden=!t;if(t){$('tip').textContent=t;$('tip').style.left=Math.min(e.clientX+14,innerWidth-270)+'px';$('tip').style.top=e.clientY+14+'px'}});$('two').addEventListener('pointerleave',()=>$('tip').hidden=true)
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
+Promise.all([get('data/sasaran.json'),get('data/testnet/papan.json')]).then(([p,t])=>{const S=[]
+ if(p)S.push({label:'Three quiet weeks',text:'2 to 21 December 2026, the blind test. The better model was a little too careful: more dots than needed are inside.',who:[['Our better model',p.december.better],['Free starter model',p.december.free]]},
+  {label:'Two solar storms',text:'19 to 21 January and 4 July 2026, GRACE-FO and TerraSAR-X. The storm thickens the upper air, and satellites come early, or late when the forecast had expected more of the storm. The stated uncertainty breaks. This is where miners have most to win.',who:[['Our better model',p.storm.better],['Free starter model',p.storm.free]]})
+ const M={};for(const m of Object.values(t?.misfit||{}))for(const[w,v]of Object.entries(m))(M[w]??=[]).push(...v.map(x=>[x[1],x[2],x[6],null,Math.hypot(x[0]*x[3],x[1]*x[4],x[2]*x[5])]))
+ const n=Object.keys(t?.misfit||{}).length,W=Object.entries(M).filter(([w,v])=>v.length).sort((a,b)=>(a[0]=='free')-(b[0]=='free'));if(n&&W.length)S.unshift({label:'Testnet, live',text:`Every moment of ${n} settled round${n==1?'':'s'} of subnet ${t.netuid}. These forecasts were sealed on chain before the satellites got there.`,who:W.map(([w,v])=>[w=='free'?'Free starter model':'Miner '+w.slice(0,6)+'…'+w.slice(-4),v])})
+ if(!S.length){$('what').textContent='The numbers could not be loaded. Try again in a minute.';return}
+ S.forEach((s,i)=>{const b=h('button',s.label);b.type='button';b.onclick=()=>{for(const x of $('pick').children)x.setAttribute('aria-pressed',x==b);show(s)};$('pick').append(b);if(location.hash=='#storm'?s.label=='Two solar storms':!i)b.click()})})
+</script></body></html>

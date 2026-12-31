@@ -1,0 +1,24 @@
+# Edar in three minutes, for judges
+
+Track 1. Miners predict where five real satellites will be and how sure they are. Public orbits, published later by others, decide who was right.
+Every line below has one claim, what stands behind it, and what is still missing.
+
+**No installation:** [run the checks in Google Colab](https://colab.research.google.com/github/PugarHuda/edar/blob/main/periksa.ipynb) (free Google account; about three minutes).
+
+| Criterion | Our case in one line | Proof |
+|---|---|---|
+| Incentive design, 30 | Only a lead over the free model that is proven at 99% is paid. The rest is burned. | [What people can try, and what it earned](BREAK.md). Attack it yourself with four lines of Python: `python arena.py arena/contoh.py` |
+| Technical execution, 25 | The subnet runs on testnet (NetUID 823), and a watchdog on GitHub scores every settled round again from public files. | [Live results](https://pugarhuda.github.io/edar/papan.html), [watchdog](https://github.com/PugarHuda/edar/actions/workflows/awasi.yml), [six rounds with six processes on a local chain](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) |
+| Market, 15 | Published uncertainty is often wrong. In 57 GPS forecasts of December 2026 the true error was 2.3 to 3.2 times the stated one. | [Daily report card](https://pugarhuda.github.io/edar/rapor.html), [what a wrong uncertainty costs in manoeuvres](README.md#what-it-is-worth-to-an-operator) |
+| Bittensor fit, 10 | Nobody can look up tomorrow's air drag, so the task stays open. Entries are sealed on chain before the satellites get there. | [Chain features we use](README.md#bittensor-primitives) |
+| Scalability, 10 | A CPU is enough for miners and validators, and all data is free. | [Costs, and what limits the number of satellites](MAINNET.md) |
+| Go to market, 10 | Operators can check their own forecasts today, in the browser; the files do not leave their computer. | [The checker](https://pugarhuda.github.io/edar/periksa.html), [steps, each with a condition to stop](MAINNET.md#steps-each-with-a-condition) |
+
+**One picture:** [where the satellites really were, against what the forecast promised](https://pugarhuda.github.io/edar/sasaran.html#storm), in calm weeks and in two solar storms.
+
+## What is not there yet
+- No operator has agreed to pay, and no price has been tested.
+- The miner and both validators on testnet are ours. A miner by somebody else is welcome: [MINER.md](MINER.md).
+- Five satellites. Five more were measured and would not help at our round length yet.
+- The first testnet rounds settle on 1 January 2027. What we expect of them was [written down before](bukti-janji.txt), and a miss will be shown as a miss.
+- More in [Known gaps](README.md#known-gaps).
