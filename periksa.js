@@ -72,4 +72,18 @@ function summary(rows) { // ratio = true size of the error / stated size. Every 
     const per = f => median(Object.values(by).map(rs => median(rs.map(f))))
     return { from: a, to: b, files: Object.keys(by).length, points: q.length, miss: per(r => Math.sqrt(dot(r.e, r.e))), sigma: [0, 1, 2].map(k => per(r => r.s[k])), ratio: [0, 1, 2].map(k => 1.4826 * per(r => Math.abs(r.e[k] / r.s[k]))) } }).filter(Boolean)
 }
-if (typeof module !== 'undefined') module.exports = { T, parse, at, rtn, compare, summary }
+function cost(rows, { size = 20, other = 20, limit = 1e-4, fix = [1, 1, 1] } = {}) { // -> {moves per real hit, share of the hits missed}; as in keputusan.py
+  // Another satellite, known to `other` metres, crosses from every side, equally likely at every distance. Every file counts the same.
+  let seed = 7; const u = () => (seed = seed * 16807 % 2147483647) / 2147483647, by = {}; for (const r of rows) (by[r.file] ??= []).push(r)
+  let moves = 0, missed = 0
+  for (const q of Object.values(by)) for (const r of q) for (let k = 0; k < 4; k++) {
+    const c = Math.cos(k * Math.PI / 4), z = Math.sin(k * Math.PI / 4), s = r.s.map((x, i) => (x * fix[i]) ** 2), w = 1 / q.length / 4
+    const v = [s[0], c * c * s[1] + z * z * s[2]].map(x => x + other ** 2 + size ** 2 / 4), e = [r.e[0], c * r.e[1] + z * r.e[2]], S = Math.sqrt(v[0] * v[1]), edge = Math.max(0, 2 * Math.log(size ** 2 / (2 * S * limit)))
+    moves += w * S * edge / size ** 2
+    for (let j = 0; j < 25; j++) { // passes that would really hit
+      const a = size * Math.sqrt(u()), b = 2 * Math.PI * u(), n = other * Math.sqrt(-2 * Math.log(u())), m = 2 * Math.PI * u()
+      missed += w / 25 * ((a * Math.cos(b) - e[0] + n * Math.cos(m)) ** 2 / v[0] + (a * Math.sin(b) - e[1] + n * Math.sin(m)) ** 2 / v[1] >= edge) }
+  }
+  const n = Object.keys(by).length; return { moves: moves / n, missed: Math.min(1, +(missed / n).toFixed(9)) }
+}
+if (typeof module !== 'undefined') module.exports = { T, parse, at, rtn, compare, summary, cost, BINS }

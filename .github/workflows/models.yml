@@ -1,0 +1,22 @@
+name: model arena
+# Open a pull request that adds models/yourname.py: it is scored on the last 10 rounds, by the rules of the subnet. No wallet, no public address.
+# Code of strangers: read-only token, no secrets, throwaway machine.
+on: {pull_request: {paths: ['models/**']}, push: {paths: ['models/**', .github/workflows/models.yml]}, workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy==2.5.1 scipy==1.18.1
+      - env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          files=$( [ -n "$BASE" ] && git diff --name-only --diff-filter=AM "$BASE"...HEAD -- 'models/*.py' || ls models/*.py )
+          for f in $files; do
+            n=$(basename "$f" .py); [[ $n =~ ^[A-Za-z0-9_]+$ ]] || { echo "bad name: $f"; exit 1; }
+            { echo "### $n"; echo '```'; python -B latihan.py "models.$n" 10 | tr '\r' '\n' | grep -v '^[0-9]*/[0-9]*$'; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          done

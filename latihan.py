@@ -38,7 +38,7 @@ def main(name, n):
     B = play(rounds); print('round   position (you, free)   honesty (you, free)')
     for r, s, b in B.rounds: print(f"{r:5}   {s['you'][0]:8.2f} {b[0]:6.2f}   {s['you'][1]:10.2f} {b[1]:6.2f}")
     for k, l in enumerate(LANES): print(f"{l}: proven lead {B.lead('you', None, k):.2f}, would earn {100 * B.pay(l).get('you', 0):.0f}% of this mechanism") if B.rounds else None
-    if len(B.rounds) < 20: print('Few rounds: 0% can also mean "not proven yet". Our better model needed about 20.')
+    if len(B.rounds) < 20: print('Few rounds: 0% can also mean "not proven yet". On old data our better model needed 11 to 15.')
 
 if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)

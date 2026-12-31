@@ -16,4 +16,9 @@ const F = []; for (let i = 0; i < 300; i++) F.push(...P.parse('f' + i, file('A',
 // what cannot be judged is said, not guessed
 assert(/another frame/.test(P.compare(P.parse('f', file('A', S, diag, 'ITRF2020')), truth).notes[0])); assert(/No reference/.test(P.compare(P.parse('f', file('B', S, diag)), truth).notes[0])); assert(/no uncertainty/.test(P.compare(P.parse('f', file('A', S)), truth).notes[0])); assert(/not supported/.test(P.compare(P.parse('f', file('A', S, diag, 'GCRF', 'TNW')), truth).notes[0])); assert.throws(() => P.parse('x', 'hello'))
 assert.equal(P.compare(P.parse('f', file('A', S, diag).replace('META_STOP', 'START_TIME = 2026-12-22T22:00:00\nMETA_STOP')), truth).rows[0].h, 3 + 30 / 3600)   // hours count from START_TIME
+// what a wrong sigma costs: the same numbers as the formula in biaya_salah.py (true size 100 m, bukti-biaya.txt)
+const Q = k => Array.from({ length: 1500 }, (_, i) => ({ file: 'f' + i, e: [100 * g(), 100 * g(), 100 * g()], s: [100 * k, 100 * k, 100 * k] })), W = k => P.cost(Q(k), { other: 0 }), H = W(1)
+assert(Math.abs(W(1 / 3).missed - .435) < .03, W(1 / 3)); assert(H.missed < .015, H); assert(Math.abs(W(3).moves / H.moves - 5.3) < .3, [W(3), H])
+assert(Math.abs(P.cost(Q(1 / 3), { other: 0, fix: [3, 3, 3] }).moves / H.moves - 1) < .01)
+assert.deepEqual(P.cost(Q(300), { other: 0 }), { moves: 0, missed: 1 })                    // so unsure that no pass ever looks dangerous
 console.log('ok')

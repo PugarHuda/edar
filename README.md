@@ -31,7 +31,7 @@ from day to day. Nobody can look up tomorrow's drag, so this never becomes a sol
 | A better, honest forecast saves an operator manoeuvres | `python keputusan.py` | seconds |
 | The whole subnet runs and the chain pays what the rules say | [public runs](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) of six rounds on a local chain | a click |
 | Published testnet scores are right | `python hasil.py periksa ROUND` scores a round again from public orbits | after the first settled round |
-| Others are too sure of their forecasts | the [report card](https://pugarhuda.github.io/edar/rapor.html), new numbers every day; [your own files](https://pugarhuda.github.io/edar/periksa.html) | a click |
+| Others are too sure of their forecasts | the [report card](https://pugarhuda.github.io/edar/rapor.html), new numbers every day; [your own files](https://pugarhuda.github.io/edar/periksa.html), and what a wrong uncertainty costs in manoeuvres | a click |
 
 ## Does it work?
 
@@ -178,7 +178,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts; test in `bukti-jujur.txt` |
-| `latihan.py` | practice for miners |
+| `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
 | `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |
 | `hoki.py`, `keputusan.py` | how strict the 99% proof is; what a better forecast saves an operator |
 | `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |

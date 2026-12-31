@@ -35,6 +35,8 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
   owned a part of our better model, 4 earned 0.02 to 0.035 of the pot more than one honest account would, mostly by starting accounts on different days, so that bad first rounds are left behind.
 - **A middling miner that was there first can hold back a better one.** The newcomer is only paid for what it is proven to add. In the December season an account half way between
   the free and our better model, ten rounds ahead, cut the position pay of the better one from 0.04 to under 0.01 for the rest of the season.
+  We tried to let the best-of-today half move over on weaker proof. That raised it to 0.01 at most without opening a door, and with still weaker proof 20 lucky
+  clones took up to 0.03 from the honest miner. So we left the rule as it is.
 - A *validator* that serves a late file to only some of the others can still split them, as long as neither side holds more than half of the stake.
 - Whoever holds more than half of the validator stake decides the state. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.

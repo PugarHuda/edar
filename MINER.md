@@ -17,6 +17,10 @@ Every Monday an empty machine runs these commands with 6 rounds. On 30 Dec 2026 
 Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
 Either way the miner corrects them with its own settled misses (`jujur.py`). That alone does not get the free model paid.
 
+**No wallet, no public address? Use the model arena.** Open a pull request that adds `models/yourname.py` (start from
+[models/contoh.py](models/contoh.py)). GitHub scores it on the last 10 rounds and shows the table on the page of the check. It is practice: those days are
+over, so a model could look the answer up, and we read the code before we believe a score. Only the subnet itself asks for days that nobody knows yet.
+
 **Then join.** You need a testnet wallet with a little test TAO, and a machine with a **public IP and one open TCP port**: the validators
 download your forecast from it. NetUID **823**.
 
