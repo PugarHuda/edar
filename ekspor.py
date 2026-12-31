@@ -1,9 +1,11 @@
 """Forecast in the format operators already read (CCSDS Orbit Ephemeris Message, 502.0-B): python ekspor.py [folder of a validator] -> data/oem/
-One file per satellite: a position and velocity every minute for 24 h, and the uncertainty at the five lead times."""
+One file per satellite: a position and velocity every minute for 24 h, and the uncertainty at the five lead times.
+After tabrakan.py also data/cdm/: every close approach in its list as a collision warning (CDM), the format operators get from others."""
 import json, math, pathlib, sys, time
 import numpy as np
 import langit as L, ramal, tabrakan
 IDS = dict(S1C='2024-235A', S1D='2025-251A', GF1='2018-047A', GF2='2018-047B', TSX='2007-026A')
+NUMBER = dict(S1C=62261, S1D=66315, GF1=43476, GF2=43477, TSX=31698)
 NAMES = dict(S1C='SENTINEL-1C', S1D='SENTINEL-1D', GF1='GRACE-FO 1', GF2='GRACE-FO 2', TSX='TERRASAR-X')
 
 def oem(s, now, t0, rows=None, start=None) -> str:
@@ -20,7 +22,25 @@ def oem(s, now, t0, rows=None, start=None) -> str:
     out += ['COVARIANCE_STOP']
     return '\n'.join(out) + '\n'
 
+AX = ('R', 'T', 'N', 'RDOT', 'TDOT', 'NDOT'); SPEED = 1.1e-3         # rad/s in low orbit
+def cdm(x, now) -> str:
+    """One close approach of tabrakan.py as a CCSDS Conjunction Data Message (508.0-B), the format in which operators get their warnings."""
+    f = lambda t: L.stamp(t, '%Y-%m-%dT%H:%M:%S.%f')[:-3]; a, b = map(np.array, x['state']); F = tabrakan.frame(a[None])[0]; d, v = F @ (b[:3] - a[:3]), F @ (b[3:] - a[3:])
+    out = ['CCSDS_CDM_VERS = 1.0', f'CREATION_DATE = {f(now)}', 'ORIGINATOR = EDAR', f"MESSAGE_ID = EDAR_{x['sat']}_{x['id'][0]}_{L.stamp(x['tca'], '%Y%m%dT%H%M%S')}", f'COMMENT combined radius {tabrakan.HBR:.0f} m, assumed', f"TCA = {f(x['tca'])}", f"MISS_DISTANCE = {np.linalg.norm(d):.1f} [m]", f'RELATIVE_SPEED = {np.linalg.norm(v):.1f} [m/s]']
+    out += [f'RELATIVE_POSITION_{k} = {y:.1f} [m]' for k, y in zip('RTN', d)] + [f'RELATIVE_VELOCITY_{k} = {y:.1f} [m/s]' for k, y in zip('RTN', v)] + [f"COLLISION_PROBABILITY = {x['chance']:.6e}", 'COLLISION_PROBABILITY_METHOD = FOSTER-1992']
+    star = x['source'] != 'catalogue'
+    for i, (name, num, des, s, sg, src, how, move) in enumerate(((NAMES[x['sat']], NUMBER[x['sat']], IDS[x['sat']], a, x['ours'], 'EDAR FORECAST', 'CALCULATED', 'YES'), (x['other'], *x['id'], b, x['theirs'], 'OPERATOR FILE' if star else 'GP ELEMENTS', 'CALCULATED' if star else 'DEFAULT', 'YES' if star else 'N/A'))):
+        out += [f'OBJECT = OBJECT{i + 1}', f'OBJECT_DESIGNATOR = {num}', 'CATALOG_NAME = SATCAT', f'OBJECT_NAME = {name}', f'INTERNATIONAL_DESIGNATOR = {des}', f'EPHEMERIS_NAME = {src}', f'COVARIANCE_METHOD = {how}', f'MANEUVERABLE = {move}', 'REF_FRAME = GCRF']
+        out += [f'{k} = {y / 1e3:.6f} [km]' for k, y in zip('XYZ', s[:3])] + [f'{k}_DOT = {y / 1e3:.9f} [km/s]' for k, y in zip('XYZ', s[3:])]
+        r, t, n = (max(y, .1) for y in sg); q = [r, t, n, SPEED * t, SPEED * r, SPEED * n]                               # velocity: the same rough floor as in the OEM
+        out += [f"C{AX[j]}_{AX[k]} = {q[j]**2 if j == k else 0:.6e} [{('m**2', 'm**2/s', 'm**2/s**2')[(j > 2) + (k > 2)]}]" for j in range(6) for k in range(j + 1)]
+    return '\n'.join(out) + '\n'
+
 if __name__ == '__main__':
     now = L.from_unix(time.time()); t0 = math.ceil(now / 60) * 60.; b = tabrakan.best(sys.argv[1]) if len(sys.argv) > 1 else None
     D = pathlib.Path(__file__).parent/'data/oem'; D.mkdir(exist_ok=True)
     for s in L.SATS: (D/f'{s}.oem').write_text(oem(s, now, t0, b and b[1].get(s), b and b[0])); print(D/f'{s}.oem')
+    P = pathlib.Path(__file__).parent/'data/tabrakan.json'; P = [x for x in json.loads(P.read_text())['close'] if 'state' in x] if P.exists() else []; C = D.parent/'cdm'; C.mkdir(exist_ok=True)
+    for f in C.glob('*.cdm'): f.unlink()                             # yesterday's list
+    for x in P: (C/f"{x['sat']}_{x['id'][0]}_{L.stamp(x['tca'], '%Y%m%dT%H%M%S')}.cdm").write_text(cdm(x, now))
+    print(len(P), 'close approaches in', C)

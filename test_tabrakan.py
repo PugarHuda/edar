@@ -18,4 +18,11 @@ for q in range(8): B.add(q, {h: {'posisi': v + .01 * (-1)**q, 'yakin': 0.} for h
 fc = lambda h, r: S.put(nilai.pack(r, h, {'GF1': rows})); d = {'round': 200, 'pending': {'100': {'ani': [fc('ani', 100), 'x'], 'budi': [fc('budi', 100), 'x']}, '200': {'ani': [fc('ani', 200), 'x']}}, 'since': B.since, 'rounds': B.rounds}
 def head(): (S.dir/'HEAD').write_text(S.put(json.dumps(d).encode())); return K.best(S.dir)
 assert head()[2] == 'ani'; d['pending']['200']['budi'] = [fc('budi', 200), 'x']; b = head(); assert b[2] == 'budi' and b[1]['GF1'] == rows and b[0] % 60 == 0; d['rounds'] = []; assert head() is None
+# a pass in the format of collision warnings (CCSDS CDM): what was put in comes out, and the covariance can be used
+import ekspor
+A = [7e6, 0, 0, 0, 7500., 0]; B_ = [7e6 + 300, 40., -20., 0, 0, 7500.]; x = dict(sat='GF1', other='COSMOS 1 DEB', id=[12345, '1990-001B'], source='catalogue', tca=L.sec('20261231T100000') + .5, miss=303, speed=10607, chance=2.5e-4, state=[A, B_], ours=[.2, 2., .2], theirs=[200., 1000., 200.])
+c = ekspor.cdm(x, L.sec('20261231T080000')); k = [l.split(' = ') for l in c.splitlines() if ' = ' in l]; first = {a: b for a, b in reversed(k)}; last = dict(k)
+assert first['TCA'] == '2026-12-31T10:00:00.500' and first['OBJECT_DESIGNATOR'] == '43476' and last['OBJECT_DESIGNATOR'] == '12345' and first['COLLISION_PROBABILITY'] == '2.500000e-04' and last['COVARIANCE_METHOD'] == 'DEFAULT'
+assert float(first['X'].split()[0]) == 7000 and [round(float(first[f'RELATIVE_POSITION_{a}'].split()[0])) for a in 'RTN'] == [300, 40, -20] and float(last['CT_T'].split()[0]) == 1e6
+n = [a for a, _ in k]; E = [f'C{a}_{b}' for i, a in enumerate(ekspor.AX) for b in ekspor.AX[:i + 1]]; assert all(n.count(e) == 2 for e in E) and len(E) == 21
 print('ok')

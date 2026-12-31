@@ -27,5 +27,7 @@ jobs:
         run: python -B keputusan.py | diff --strip-trailing-cr - bukti-keputusan.txt
       - name: the storm test gives the published result
         run: python -B badai.py | diff --strip-trailing-cr - bukti-badai.txt
+      - name: storm forecasts give the published result
+        run: python -B prakiraan.py | diff --strip-trailing-cr - bukti-prakiraan.txt
       - name: the test of more satellites gives the published result
         run: python -B jadwal.py | diff --strip-trailing-cr - bukti-jadwal.txt

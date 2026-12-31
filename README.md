@@ -118,7 +118,7 @@ stations, not for this. The learned uncertainty was thought of after December.
 `tabrakan.py` flies our satellites through 31,000 catalogued objects, including debris, and lists what comes within 5 km in the
 next 24 hours, with the chance of a hit. For Starlink it reads the operator's own prediction and uncertainty. On 23 Dec 2026 it
 found all 15 approaches that CelesTrak SOCRATES lists for our satellites, within about a second (`bukti-tabrakan.txt`).
-`ekspor.py` writes forecasts as CCSDS OEM files, `halaman.py` makes a demo page. With the folder of a validator, both the list
+`ekspor.py` writes forecasts as CCSDS OEM files and every close approach as a CDM, the format in which operators get their warnings; `halaman.py` makes a demo page. With the folder of a validator, both the list
 and the export use the newest forecast of the best miner; without it they use our own model.
 
 ## A round
@@ -240,7 +240,9 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   compete on, and the truth would come from the operator itself. It covers one day, and 24 h ahead was not measured
   (`bukti-starlink.txt`). The daily report card (`rapor.py`) continues this measurement; it does not touch the pay.
 - **Tried and dropped:** paying for a mix of forecasts (on real data the mix was worse than the best one alone), and space
-  weather as a signal for the sigmas in the calm autumn (rank correlation at most 0.3). In storms it does help, see above.
+  weather as a signal for the sigmas in the calm autumn (rank correlation at most 0.3). In storms it does help, see above. A *forecast* of the storm
+  (NOAA, as issued at the time) did not help: honesty rose by 0.01 to 0.04 in January and fell in July, November and December
+  (`prakiraan.py`, `bukti-prakiraan.txt`).
 - **Why not CRPS for `yakin`?** We compared it on the November and December errors (`banding_skor.py`), after having seen them. Both catch
   a dishonest sigma. The log score separates a miner that claims a third of its true sigma more clearly (t = 10.5 and 9.9 against 7.2 and
   4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of
