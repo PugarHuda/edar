@@ -21,6 +21,8 @@ jobs:
         run: python -B janji.py | diff --strip-trailing-cr - bukti-janji.txt
       - name: the price of a missed round is what we say
         run: python -B absen.py | diff --strip-trailing-cr - bukti-absen.txt
+      - name: the picture of promise against reality has the published numbers
+        run: python -B sasaran.py && git diff --exit-code data/sasaran.json
       - name: learned uncertainty gives the published result
         run: python -B jujur.py | diff --strip-trailing-cr - bukti-jujur.txt
       - name: the proof is as strict as we say
