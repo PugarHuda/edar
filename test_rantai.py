@@ -54,10 +54,19 @@ ramal.yardstick = yard; first = nilai.pack(old, 'budi', {s: rows for s in nilai.
 class C:
     async def at(self, b): return self
     async def query(self, *_): return []
+    async def query_map(self, item, _): return list(REG.items()) if item == R.S.BlockAtRegistration else []
+REG = {1: 900, 2: 7, 3: 7}
 log = run(v.judge(C(), new)); assert set(v.pending) == {new - 14400, new} and list(v.pending[new]) == ['ani']       # copy and junk are out
 assert [x[:2] for x in log] == [(old, 'budi')] and log[0][2] == nilai.score({x: rows for x in nilai.SATS}, {x: [S0] * 4 + [None] for x in nilai.SATS}) and log[0][2]['posisi'] > 1.5 and v.board.rounds[0][0] == old and v.r == new
 assert all(t0 == R.start(old, 20) and now == R.due(old, 20) <= R.start(new, 20) for _, t0, now in asked) and len(asked) == len(nilai.SATS)
 assert bars == [R.start(old, 20)] and v.board.rounds[0][2] == [round(nilai.score(free, {x: [S0] * 4 + [None] for x in nilai.SATS})[l], 3) for l in nilai.LANES]   # own yardstick, nobody handed it in
+# several miners start in the same round: who registered first goes first. A lottery per account would give more chances to more accounts
+async def three(*_): return {h: v.store.put(nilai.pack(new, h, {s: rows for s in nilai.SATS})) for h in ('ani', 'budi', 'copy')}
+for word in (b's', b't', b'u', b'v'):
+    async def pulse(*_, word=word): return word
+    v2 = R.Validator(1, v.store.dir, 'me', 14400, say=lambda *a: 0); v2.pending = {}; v2.r = new - 14400; R.pulse, R.opened = pulse, three; run(v2.judge(C(), new))
+    t = {h: x[1] for h, x in v2.pending[new].items()}; assert max(t['budi'], t['copy']) < t['ani'], t
+R.opened = opened
 before = v.dump()
 def boom(*_): raise OSError('no network')
 langit.truth = boom; v.pending[old] = {}; keep = v.dump()

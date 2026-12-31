@@ -142,7 +142,7 @@ A forecast has 5 satellites x 5 lead times (1, 3, 6, 12, 24 h), each a position 
 | 0 `posisi` | How close is the position? | log of the error ratio |
 | 1 `yakin` | Is the stated uncertainty honest? | log score of the true position |
 
-**Pay.** Miners are ordered by seniority. Each is compared, round by round over two weeks, with the best before it. The first
+**Pay.** Miners are ordered by seniority: the first round they took part in, then who registered first. Each is compared, round by round over two weeks, with the best before it. The first
 one has to beat two bars: the fixed reference, and a live yardstick, the free starter model, which every validator
 computes itself from the files that were public at the start of the round. Nobody has to trust the owner for it. Only improvement that is proven at 99% counts. The best proven lead fills the pot, the
 rest is burned. Half of the pot goes to every proven step in proportion, half to the best miner of today; that half moves over
@@ -219,6 +219,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts, and widens it in a storm; test in `bukti-jujur.txt` |
 | `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
 | `absen.py` | what a missed round costs, and why not more |
+| `antre.py` | why more accounts in the same round bring nothing |
 | `sasaran.py`, `sasaran.html` | picture of the stated uncertainty against where the satellites were |
 | `periksa.ipynb` | the checks for judges, in Google Colab |
 | `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |

@@ -38,7 +38,7 @@ download your forecast from it. NetUID **823**.
 - Nothing is paid before 6 settled rounds, and only a lead that is proven at 99% counts. On old data our better model got there after 11 to 15 rounds, about a week.
 - Handing in the free model earns nothing. A missed round counts as a bit worse than the free model: one power cut costs about a quarter of the pay, not two weeks of proof.
   Who is missing in the newest round is not paid in that round, and a miner that stops loses its place.
-- Seniority counts: whoever is first with an improvement is paid for it.
+- Seniority counts: whoever is first with an improvement is paid for it. Among miners that start in the same round, the one that registered first counts as first.
 
 Results are on the [testnet page](https://pugarhuda.github.io/edar/papan.html). Problems: open an issue on GitHub.
 

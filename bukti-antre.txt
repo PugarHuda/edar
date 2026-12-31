@@ -1,0 +1,12 @@
+the same forecast
+accounts of the owner   lottery (old)   registered after the honest miner   registered before
+1                                 50%                                  0%                100%
+2                                 67%                                  0%                100%
+4                                 80%                                  0%                100%
+8                                 89%                                  0%                100%
+a little noise added
+accounts of the owner   lottery (old)   registered after the honest miner   registered before
+1                                 50%                                  0%                100%
+2                                 67%                                  0%                100%
+4                                 80%                                  0%                100%
+8                                 89%                                  0%                100%

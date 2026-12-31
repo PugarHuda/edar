@@ -35,7 +35,7 @@ def compare(c, D=D):
         say(ok, f'{r} state is ' + ('' if ok else 'NOT ') + 'the one signed by a majority of the validator stake'); pays.append({l: B.pay(l) for l in nilai.LANES})
         if ok: ok = all(page.get(q, [s, y]) == [s, y] for q, s, y in d['rounds']); say(ok, f'{r} scores on the page ' + ('are' if ok else 'are NOT') + ' those of the state')
     B = nilai.Board(); states = sorted((D/'state').glob('*.json')); since = json.loads(states[-1].read_bytes())['since'] if states else {}
-    for x in P['rounds']:                                                               # seniority of accounts newer than the newest open state: first round, ticket unknown
+    for x in P['rounds']:                                                               # seniority of accounts newer than the newest open state: first round, place inside it unknown
         for h in x['scores']: B.since.setdefault(h, since.get(h, [x['round'], '']))
         B.rounds.append([x['round'], x['scores'], x['yardstick']])
     ok = all(same(B.pay(l), P['pay'][l], 1e-6) for l in nilai.LANES); say(ok, 'pay on the page ' + ('follows' if ok else 'does NOT follow') + ' from the scores')

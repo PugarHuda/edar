@@ -9,6 +9,7 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Hand in the free model | It is the yardstick; every validator computes it itself | `test_nilai.py`, `test_rantai.py` |
 | Hand in the free model with better sigmas, learned from its misses | Earned nothing in December | `jujur.py` |
 | Hold a good model back and release it in ten small steps | In one season on real errors: 0.10 to 0.13 of the pot, against 0.13 to 0.19 for one account | `serangan.py` |
+| Several accounts that start in the same round, for more places in the queue | Who registered first goes first; more accounts add nothing | `antre.py`, `test_rantai.py` |
 | 20 clones of a good miner | Each is only paid for what it adds to the one before | `test_nilai.py` |
 | Many random accounts hoping for luck | The lead must be proven at 99%. In a simulation 200 accounts got 3.8% together | `hoki.py`, `test_nilai.py` |
 | Claim a huge or tiny sigma | The log score is best for the true sigma | `test_nilai.py` |
@@ -33,6 +34,10 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
 - A miner could split the validators by serving its file to one of them at the last second (found 31 Dec, never seen in use). With no majority of
   stake on one side they would have disagreed for weeks. 100 hanging servers could keep an honest file out. Both have a test that failed before.
 - "Proven at 99%" was really 96.6% after six rounds (found 31 Dec). Now it is 99% at every number of rounds.
+
+- Accounts that start in the same round were ordered by a lottery, one ticket per account. An owner with the same model as an honest miner got 50% of the pay with one
+  account, 80% with four (found 31 Dec by another team, which read the code; we get the same numbers in `antre.py`). Our own arena missed it because it always put the attacker first.
+  Now the account that registered first goes first. The price: registering early is worth more.
 
 **Known to be open**
 - **Staggered accounts pay a little for real skill.** We let dice invent attacks (`cari_serangan.py`, log in `bukti-arena.txt`). 100 without skill earned exactly 0. Of 200 that

@@ -105,7 +105,7 @@ class Validator:
             try: self.load(self.store.get(self.head.read_text()) or b''); say('state restored, round', self.r)
             except (ValueError, LookupError) as e: say('own state is damaged, will ask the others:', e)
 
-    # State: small canonical JSON. pending = {round: {hotkey: [sha256 of the forecast, lottery ticket]}}
+    # State: small canonical JSON. pending = {round: {hotkey: [sha256 of the forecast, place in the queue: block of registration, then a lottery]}}
     def dump(self) -> bytes:
         return json.dumps({'round': self.r, 'pending': {str(r): self.pending[r] for r in sorted(self.pending)}, 'since': self.board.since, 'rounds': self.board.rounds}, separators=(',', ':'), sort_keys=True).encode()
     def load(self, b: bytes):
@@ -166,8 +166,9 @@ class Validator:
         g = self.grace; seed = await pulse(client, r + 2 * g); view = await client.at(await block_at(client, when(r + 2 * g))); u = await uids(view, self.netuid)
         entries = await opened(client, view, self.netuid, r, g, u); owner = await owner_of(view, self.netuid)
         got = await self.collect(client, view, r, entries, u); pending = copy.deepcopy(self.pending); board = copy.deepcopy(self.board); log = []
-        # the pulse decides seniority inside a round: identical for all validators, impossible to buy
-        pending[r] = {h: [sha, digest(seed + h.encode())[:16]] for h, sha in entries.items() if h in got and nilai.unpack(got[h], r, h)}
+        # Seniority inside a round: who registered first. A lottery alone gave an owner of four accounts four tickets (antre.py); now the pulse only orders one block
+        reg = {int(i): int(b) for i, b in await view.query_map(S.BlockAtRegistration, [self.netuid])}
+        pending[r] = {h: [sha, f'{reg[u[h]]:010d} {digest(seed + h.encode())[:16]}'] for h, sha in entries.items() if h in got and nilai.unpack(got[h], r, h)}
         self.say(f'round {r}: {len(entries)} commitments, {len(pending[r])} valid forecasts')
         for q in sorted(pending):
             if due(q, g) > start(r, g): continue

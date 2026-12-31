@@ -65,7 +65,7 @@ def score(forecast, truth: dict):
 
 @dataclass
 class Board:
-    since: dict = field(default_factory=dict)       # hotkey -> [first round, lottery ticket]; seniority
+    since: dict = field(default_factory=dict)       # hotkey -> [first round, block of registration and lottery ticket]; seniority
     rounds: list = field(default_factory=list)      # [round, {hotkey: [score per lane]}, [yardstick per lane]], oldest first
 
     def add(self, r: int, scores: dict, tickets: dict, owner=None, base=None):
