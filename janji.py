@@ -1,0 +1,43 @@
+"""What we expect of our own miner on the testnet, written down before the first round was settled.
+python janji.py        the expectation, from the seasons of November and December 2026 (seconds; log in bukti-janji.txt)
+python janji.py cek    the same numbers from the live rounds, next to the published expectation
+Every stretch of 24 rounds in those seasons is played with the real pay rules, against the free starter model, each time from an empty table. The range is the lowest and the
+highest result of these stretches. They overlap and come from two calm months only, so a storm, an outage or plain luck can still lead outside. A miss will be shown as a miss."""
+import json, re, sys
+import numpy as np
+import jujur, langit as L, nilai as N
+LENGTH = 24; FILE = 'bukti-janji.txt'
+NAMES = ['position: mean lead over the free model (nats)', 'position: rounds better than the free model', 'position: paid for the first time in round', 'position: share of the pot after 24 rounds',
+         'honesty: mean score', 'honesty: share of the pot after 24 rounds']
+
+def result(o) -> list:
+    """o: [({lane: score of the miner}, {lane: score of the yardstick})] per round -> the numbers of NAMES. First pay 'later' = LENGTH + 1"""
+    B = N.Board(); first = LENGTH + 1
+    for k, (m, y) in enumerate(o):
+        B.add(k, {} if m is None else {'m': m}, {'m': ''}, None, y)
+        if first > LENGTH and B.pay('posisi').get('m', 0) > 0: first = k + 1
+    m = [a or {l: N.MISS for l in N.LANES} for a, _ in o]; d = [a['posisi'] - y['posisi'] for a, (_, y) in zip(m, o)]
+    return [float(np.mean(d)), sum(x > 0 for x in d), first, B.pay('posisi').get('m', 0.), float(np.mean([a['yakin'] for a in m])), B.pay('yakin').get('m', 0.)]
+
+def season(name, past, prior) -> list:
+    ap = [(L.sec(d + 'T000000') + 10800 * (i + 1), v) for d, x in json.load(open('data/ap.json')).items() for i, v in enumerate(x) if v >= 0]
+    R = [json.loads(l) for l in open(f'data/{name}.jsonl')]; A = past + jujur.backtest(f'{name}.jsonl'); out = []
+    for t in sorted({r['t0'] for r in R}):
+        q = [r for r in R if r['t0'] == t and r.get('serius')]; S = jujur.sigmas([h for h in A if h['t0'] <= t - 32 * 3600], t - 1800, prior, ap=ap); z = []
+        for who, sig in (('serius', S), ('awal', N.REF)): x = [N.item(r[who][i], sig[r['sat']][i], N.REF[r['sat']][i]) for r in q for i in range(5) if r['serius'][i] and r[who][i]]; z.append({l: sum(v[l] for v in x) / len(x) for l in N.LANES} if x else None)
+        if z[0]: out.append(z)
+    return out
+
+def show(v, k): return 'later' if k == 2 and v > LENGTH else f'{v:.0f}' if k in (1, 2) else f'{v:.2f}'
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['cek']:
+        d = json.load(open('data/testnet/papan.json')); R = d['rounds'][:LENGTH]; h = max({h for x in R for h in x['scores']}, key=lambda h: sum(h in x['scores'] for x in R), default=None); print(len(R), 'of', LENGTH, 'rounds settled')
+        if len(R) < N.MIN_N: sys.exit(f'too early: at least {N.MIN_N} rounds are needed')
+        q = result([(dict(zip(N.LANES, x['scores'][h])) if h in x['scores'] else None, dict(zip(N.LANES, x['yardstick']))) for x in R]); told = re.findall(r'(\S+) to (\S+)\s*$', open(FILE).read(), re.M)
+        for k, (n, v, (a, b)) in enumerate(zip(NAMES, q, told)):
+            f = lambda x: LENGTH + 1 if x == 'later' else float(x); say = '' if len(R) < LENGTH else 'as expected' if f(a) - .005 <= v <= f(b) + .005 else 'OUTSIDE'; print(f'{n:50}{show(v, k):>7}   expected {a} to {b}   {say}')
+        sys.exit()
+    half = {s: [[x / 2 for x in r] for r in v] for s, v in N.REF.items()}; S = [season('kalibrasi', [], half), season('buta', jujur.backtest('kalibrasi.jsonl'), json.load(open('data/sigma_model.json')))]
+    Q = np.array([result(o[i:i + LENGTH]) for o in S for i in range(len(o) - LENGTH + 1)]); print(f'our miner after the first {LENGTH} testnet rounds, from {len(Q)} stretches of past rounds\n{"":50} median   lowest to highest')
+    for k, n in enumerate(NAMES): print(f'{n:50}{show(np.median(Q[:, k]), k):>7}   {show(Q[:, k].min(), k)} to {show(Q[:, k].max(), k)}')

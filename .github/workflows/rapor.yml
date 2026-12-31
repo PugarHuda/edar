@@ -16,7 +16,7 @@ jobs:
       - run: python test_rapor.py && python test_gps.py
       - run: python rapor.py
       - if: always()
-        run: python gps.py
+        run: python gps.py || (sleep 120; python gps.py)
       - if: always()
         run: |
           git config user.name 'github-actions[bot]'

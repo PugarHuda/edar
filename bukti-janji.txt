@@ -1,0 +1,8 @@
+our miner after the first 24 testnet rounds, from 24 stretches of past rounds
+                                                   median   lowest to highest
+position: mean lead over the free model (nats)       0.45   0.32 to 0.54
+position: rounds better than the free model            15   14 to 17
+position: paid for the first time in round             15   6 to 23
+position: share of the pot after 24 rounds           0.10   0.00 to 0.24
+honesty: mean score                                  0.32   -0.08 to 0.49
+honesty: share of the pot after 24 rounds            0.31   0.00 to 0.47

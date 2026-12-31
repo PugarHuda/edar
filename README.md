@@ -228,6 +228,9 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   average in December. The miner now learns its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
   November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free
   model with learned sigmas still earns nothing.
+- **What we expect of the testnet was written down before the first round was settled** (`janji.py`, `bukti-janji.txt`; the commit shows when): over the
+  first 24 rounds our miner leads the free model by 0.32 to 0.54 on position, is first paid for it between round 6 and round 23, and ends with 0 to 0.24 of
+  that pot and 0 to 0.47 of the honesty pot. `python janji.py cek` puts the live numbers next to it. A miss will be shown as a miss.
 - **Pay starts late.** On real data the better model was first paid for its position after 15 rounds in November and 11 in December (6 to 8 days), and the pay came and went until about round 20.
 - **The yardstick is computed by every validator.** Windows and Linux gave the same forecast to within a micrometre on ten real cases; the score is
   rounded to 3 decimals. If two validators still fall on different sides of a rounding step, the smaller one takes over the majority state.
