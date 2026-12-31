@@ -13,8 +13,8 @@ def start(r): return math.ceil(L.from_unix(DRAND + 3 * (r + 2 * GRACE - 1)) / 60
 
 def truths(r, truth): t0 = start(r); return {s: truth(s, t0, [h * 3600 for h in HOURS], t0 + max(HOURS) * 3600 + LAG) for s in SATS}
 def misfit(f, T):
-    """error / stated sigma, for every moment and axis: [[radial, along, across], ...]"""
-    return [[round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
+    """error / stated sigma and that sigma in metres, for every moment: [[radial, along, across, s_radial, s_along, s_across, hours ahead], ...]"""
+    return [[*(round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])), *(round(x, 2) for x in f[s][i][3:]), HOURS[i]] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
 
 def newest(sat, now):
     """(folder, name) of the official GFZ prediction (CPF, made for laser stations) that was out at `now`, or None."""
@@ -53,7 +53,7 @@ def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official):
         if str(r) in M: continue
         try:
             T = truths(r, truth); t0 = start(r); q = {h: unpack(b.encode(), r, h) for h, b in f.items()}
-            M[str(r)] = misses({**q, 'free': bar(t0), 'official': {s: gfz(s, t0 - ramal.AGE, t0) for s in SATS}}, T); Z[str(r)] = {h: misfit(v, T) for h, v in q.items()}
+            free = bar(t0); M[str(r)] = misses({**q, 'free': free, 'official': {s: gfz(s, t0 - ramal.AGE, t0) for s in SATS}}, T); Z[str(r)] = {h: misfit(v, T) for h, v in {**q, 'free': free}.items()}
         except Exception as e: print('round not measured yet:', r, repr(e)[:100])
     out = dict(misfit=Z, miss=M, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
                pay={l: B.pay(l) for l in LANES}, need=nilai.MIN_N)

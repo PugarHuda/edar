@@ -18,7 +18,7 @@ assert not list((H.D/'state').iterdir())                                        
 new = S.put(json.dumps(dict(round=R1 + 14400, pending={}, since=B.since, rounds=B.rounds)).encode()); (S.dir/'HEAD').write_text(new)
 H.export(S.dir, 7, truth, bar, gfz); assert [(p.name, p.read_bytes()) for p in (H.D/'state').iterdir()] == [(f'{R1}.json', S.get(sha))]; (S.dir/'HEAD').write_text(sha)
 H.export(S.dir, 7, None, None, None)                                                    # a settled round is measured once
-z = json.loads((H.D/'papan.json').read_text())['misfit'][str(R0)]; assert len(z['ani']) == 25 and all(abs(abs(x[0]) - .2) < .01 for x in z['ani'][:5]), z['ani'][:5]   # 1 m off along x at a stated 5 m
+z = json.loads((H.D/'papan.json').read_text())['misfit'][str(R0)]; assert set(z) == {'ani', 'budi', 'free'} and z['ani'][1][3:] == [5., 50., 5., 3] and len(z['ani']) == 25 and all(abs(abs(x[0]) - .2) < .01 for x in z['ani'][:5]), z['ani'][:5]   # 1 m off along x at a stated 5 m
 assert H.check(truth=truth, bar=bar) == 0
 assert sorted(p.name for p in (H.D/'ronde').iterdir()) == [f'{R0}.json', f'{R1}.json']
 assert json.loads((H.D/f'ronde/{R1}.json').read_text()) == {'ani': late.decode()}      # out before the answer exists, and only the file that was committed on chain
