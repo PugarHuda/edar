@@ -1,0 +1,12 @@
+five more satellites, live clock: median miss in metres
+                                  forecasts      1 h      3 h      6 h     12 h     24 h
+round of 03:05, data 27 h old free       88       85       98      124      194      366
+round of 03:05, data 27 h old better     88       69       80       99      138      285
+round of 15:05, data 15 h old free       89       24       30       44       77      193
+round of 15:05, data 15 h old better     89       17       21       31       56      136
+
+how clearly a round shows that the better model is better (position)
+                                  rounds   mean gain   spread   t after 10 rounds
+five satellites of today              38        0.56     0.71         2.5
+the five new ones                     38        0.24     0.56         1.3
+all ten                               38        0.37     0.47         2.5

@@ -1,5 +1,5 @@
 name: extra satellites on the live clock
-on: {push: {branches: [satelit-baru], paths: [jadwal.py]}, workflow_dispatch: {}}
+on: {workflow_dispatch: {}}
 permissions: {contents: read}
 jobs:
   run:

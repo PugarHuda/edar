@@ -33,13 +33,13 @@ If step 3 or 4 fails, we do not register. The report card and the checker stay o
 ## Scaling
 - **More satellites.** A satellite can only be scored where a precise orbit is published. An operator that shares its measured orbit can add its own:
   that is also the product. Starlink is left out because its only public reference is its own later files.
-- **Five more satellites are ready to be added.** Four COSMIC-2 satellites (about 580 km up) and PAZ have public orbits every morning, without an
-  account. Two arcs at the same moment differ by 4 to 6 cm; both come from the same centre, so that shows consistency, not the full error. On six
-  days of December our better model missed by 24 to 33% less than the free one up to 12 h ahead, and by about the same at 24 h
-  (`satelit_baru.py`, `bukti-satelit-baru.txt`). So there is something to win. The price is speed: files come once a day, so a round settles after
-  about two days instead of 32 hours. We add them after the first rounds have settled. The general
-  [terms of UCAR's data repositories](https://www.ucar.edu/terms-of-use/data) are CC BY 4.0, so commercial use with credit is allowed; before mainnet
-  we ask UCAR to confirm that for these files.
+- **Five more satellites are tested, and not added.** Four COSMIC-2 satellites (about 580 km up) and PAZ have public orbits every morning, without an account; two arcs at the
+  same moment differ by 4 to 6 cm (`satelit_baru.py`). Our first test started from data 5 hours old, and there our better model missed by 24 to 33% less up to 12 h ahead. But our rounds
+  start at 03:05 and 15:05 UTC and the files come out around 05:00, so on the live clock the data are 27 or 15 hours old. We measured that on the 38 rounds of the blind test
+  (`jadwal.py`, `bukti-jadwal.txt`): the better model still wins, with an 18 to 30% smaller typical miss at every lead time, but a round with ten satellites proves it no faster than one with five
+  (t = 2.5 after ten rounds for both), and the average gain, which sets the pay, falls from 0.56 to 0.37. Rounds would also settle after two days instead of 32 hours. So more satellites
+  help only if their orbits come out quickly, or if the rounds start just after the files. The general
+  [terms of UCAR's data repositories](https://www.ucar.edu/terms-of-use/data) are CC BY 4.0, so commercial use with credit is allowed.
 - **GPS is a later candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is
   not scored yet: the forecasts are already good to centimetres, so we first have to check that there is room to win.
 - **More miners.** 128 places. A forecast is about 3 KB, so the load on validators grows slowly.
