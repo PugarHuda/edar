@@ -6,7 +6,7 @@ from scipy.interpolate import CubicSpline
 Z=dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data','tabel.npz')))
 GM,RE,WE=3.986004415e14,6378136.46,7.292115146706979e-5
 GMS,GML,CL=1.32712440018e20,4.902800066e12,299792458.
-H=60.; J=5; DEG=80; BUSUR=2.0; MIN=200  # menit
+H=60.; J=5; DEG=80; BUSUR=2.0; MIN=200; HZ=2880  # menit
 _e=Z['eop']; _u=_e[:,3].copy(); EOP=CubicSpline(_e[:,0],np.c_[_e[:,1:3],_u]); XYS=CubicSpline(Z['h'],Z['xys']); SUN=CubicSpline(Z['h'],Z['sun']); MOON=CubicSpline(Z['h'],Z['moon'])
 def rot(t):
     """R(t): GCRS -> ITRF"""
@@ -116,7 +116,7 @@ def tebak(t,x,sat,T):
         if tebak.info['res']<1: break
     return r
 def _tebak(t,x,T,m):
-    g=t[-1]+60.*np.arange(-m+1,2881); M=Model(g); xk=np.einsum('nji,nj->ni',M.R,awal(t,x,T,m)); obs=xk[:m].copy()
+    g=t[-1]+60.*np.arange(-m+1,HZ+1); M=Model(g); xk=np.einsum('nji,nj->ni',M.R,awal(t,x,T,m)); obs=xk[:m].copy()
     for it in range(4):
         x0,D=M.selesai(xk); A=D[:m].reshape(3*m,-1); b=(obs-x0[:m]).ravel(); p=A.shape[1]
         # x(0),x(1) sbg parameter -> koordinat (posisi, kecepatan*H) agar terkondisi baik
