@@ -141,7 +141,8 @@ class Validator:
         return (best if best and 2 * votes[best] > total else None), others
 
     async def adopt(self, client, sha: str):
-        ax = list((await axons(client, self.netuid)).values()); b = await self.fetch(sha, ax, 4 << 20)
+        vals = {n.hotkey for n in (await client.subnets.metagraph(netuid=self.netuid)).neurons if n.validator_permit}  # they come first: servers of miners may hang
+        ax = [a for h, a in sorted((await axons(client, self.netuid)).items(), key=lambda x: x[0] not in vals)]; b = await self.fetch(sha, ax, 4 << 20)
         if not b: raise LookupError(f'nobody serves state {sha}')
         for e in json.loads(b)['pending'].values():
             for x, _ in e.values(): await self.fetch(x, ax)

@@ -89,4 +89,9 @@ def crowd():
     R.download, R.axons = download, ax
     return run(v.collect(None, C(), 7, {h: R.digest(f) if h == 'ani' else R.digest(h.encode()) for h in hks}, hks)), time.time() - T
 got, took = crowd(); assert got == {'ani': b'honest'} and took < 4, took
+# a new validator asks the other validators first: hanging servers of miners must not delay it
+v, w = val(), val('new'); v.r = 7; v.pending = {7: {'ani': [v.store.put(b'file'), 'aa']}}; v.save(); asked = []
+def download(ip, p, x, cap, sec, me): asked.append(p); return v.store.get(x) if p == 101 else None
+async def ax(*_): return {f'slow{i}': ('1.1.1.1', i + 1) for i in range(100)} | {'a': ('1.1.1.1', 101)}
+R.download, R.axons = download, ax; run(w.adopt(chain({'slow1': (0, False, None), 'a': (5, True, [])}), R.digest(v.dump()))); assert w.dump() == v.dump() and asked == [101, 101], asked
 print('ok')

@@ -15,7 +15,7 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Earn once, then stop | A missed round scores -1 | `test_nilai.py` |
 | A hostile file server: wrong bytes, redirects, endless data, addresses in the home network | Size and time limits, hash check, no redirects, public addresses only | `test_gudang.py` |
 | Serve the file to some validators only, at the last second, so that they disagree | In the second half of the hand-in time only validators are asked, so a late file still spreads | `test_rantai.py` |
-| 100 accounts with servers that hang, to keep others out | One download slot for every uid | `test_rantai.py` |
+| 100 accounts with servers that hang, to keep others out or to stall a new validator | One download slot for every uid; a new validator asks the other validators first | `test_rantai.py` |
 | A lying minority validator | The state needs more than half of the validator stake | `test_rantai.py` |
 
 **A whole season of each attack, on real data.** `python serangan.py` replays the 38 rounds of 2-21 December with the errors that two real models
