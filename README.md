@@ -22,6 +22,16 @@ Operators move satellites out of the way of predicted collisions. Most warnings 
 are uncertain and the stated uncertainty is often wrong. The main unknown is the drag of the upper atmosphere, which changes
 from day to day. Nobody can look up tomorrow's drag, so this never becomes a solved task: there is always something to win.
 
+## Check it yourself
+
+| Claim | Check | Needs |
+|---|---|---|
+| The better model beats the free one and the official prediction | `python latihan.py model` replays the last days | 5 minutes, no wallet |
+| Attacks do not pay | `python serangan.py` plays whole seasons of them on real errors; [BREAK.md](BREAK.md) lists what we found and fixed | seconds |
+| The whole subnet runs and the chain pays what the rules say | [public runs](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) of six rounds on a local chain | a click |
+| Published testnet scores are right | `python hasil.py periksa ROUND` scores a round again from public orbits | after the first settled round |
+| Others are too sure of their forecasts | the [report card](https://pugarhuda.github.io/edar/rapor.html), new numbers every day; [your own files](https://pugarhuda.github.io/edar/periksa.html) | a click |
+
 ## Does it work?
 
 **Blind test, 2 - 21 Dec 2026.** Models, reference and sigmas were frozen (hashes in `data/beku.sha256`) before anything from this
@@ -185,4 +195,5 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **The local chain is a rehearsal.** It ran six rounds with real miners and real orbit files of November, 240 times faster than
   life and with an easier pay threshold (2 rounds, a reference 5 times wider), so it proves the machinery, not the models.
 - No customer has been interviewed yet. The public testnet subnet (NetUID 823) was registered on 30 Dec 2026; until a round shows up on the
-  [results page](https://pugarhuda.github.io/edar/papan.html), nothing has been settled there. All nodes on it are ours so far.
+  [results page](https://pugarhuda.github.io/edar/papan.html), nothing has been settled there. All nodes on it are ours so far. They run on a home PC
+  without a public address: outside miners can take part, because validators fetch the files from them, but an outside validator cannot fetch ours yet.
