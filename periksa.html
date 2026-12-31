@@ -8,7 +8,7 @@ h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-widt
 .sheet{background:var(--sheet);border-radius:3px;padding:18px;margin-top:26px;overflow-x:auto}svg{display:block;width:100%;min-width:560px;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}.v{fill:var(--ink);font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
 .drops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:26px}.drop{display:block;background:var(--sheet);border:2px dashed var(--line);border-radius:3px;padding:20px;cursor:pointer}.drop:hover,.drop.over{border-color:var(--ink)}.drop:focus-within{outline:2px solid var(--ink);outline-offset:2px}
-.drop b{display:block;font-size:19px;margin-bottom:6px}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop .got{margin-top:10px;font-weight:600;overflow-wrap:anywhere}button{font:inherit;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:10px 18px;cursor:pointer;margin:20px 12px 0 0}button.plain{background:none;color:var(--ink);text-decoration:underline;padding:10px 0}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}#notes{padding-left:20px}.set{margin-top:16px}.set input{font:inherit;width:6.5em;padding:2px 6px;border:1px solid var(--soft);border-radius:3px;background:var(--sheet);color:var(--ink)}.set input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}@media(max-width:700px){.drops{grid-template-columns:1fr}}
+.drop b{display:block;font-size:19px;margin-bottom:6px}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop .got{margin-top:10px;font-weight:600;overflow-wrap:anywhere}button{font:inherit;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:10px 18px;cursor:pointer;margin:20px 12px 0 0}button.plain{background:none;color:var(--ink);text-decoration:underline;padding:10px 0}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.sha{font-family:Consolas,monospace;font-size:13px;overflow-wrap:anywhere}#notes{padding-left:20px}.set{margin-top:16px}.set input{font:inherit;width:6.5em;padding:2px 6px;border:1px solid var(--soft);border-radius:3px;background:var(--sheet);color:var(--ink)}.set input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}@media(max-width:700px){.drops{grid-template-columns:1fr}}
 </style></head><body><main>
 <div class="name"><a href="halaman.html">Edar</a></div>
 <h1>Can you trust the uncertainty in your own orbit files?</h1>
@@ -22,12 +22,16 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 <div class="sheet"><table><thead><tr><th>Uncertainty</th><th>Moves for every real hit</th><th>Real hits without a warning</th></tr></thead><tbody id="crows"></tbody></table></div>
 <p class="set">Move above a chance of 1 in <input id="cL" type="number" value="10000" min="10" step="any" aria-label="Limit: 1 in this many">, combined radius of both satellites <input id="cA" type="number" value="20" min="0.1" step="any" aria-label="Combined radius in metres"> m, the other one known to <input id="cO" type="number" value="20" min="0" step="any" aria-label="Uncertainty of the other satellite in metres"> m.</p>
 <p class="soft">Your errors are real, the passes are made up: another satellite crosses from every side, equally likely at every distance. The repair is tested on the files it was made from, so expect a little less on new ones.</p></div><ul id="notes"></ul></div>
+<div id="seal" hidden><h2>Prove that you did not pick the good days</h2>
+<p>Anyone can show the forecasts that went well. Publish the fingerprint (SHA-256) of every forecast while the satellite is still on its way. Later you show the files, and whoever drops them here sees the same fingerprints. A fingerprint tells nobody what is in the file, but it does show that you made one.</p>
+<div class="sheet"><table><thead><tr><th>Forecast</th><th>Fingerprint</th></tr></thead><tbody id="shas"></tbody></table></div>
+<p class="set"><a id="issue" target="_blank" rel="noopener">Publish the fingerprints on GitHub</a> (opens a public issue under your own account; you can still read and change it before you send it. The file names are not included.)</p></div>
 <h2>What to keep in mind</h2>
 <p>Use at least 20 forecast files from different days. With fewer, chance decides. Leave out days with an engine burn, unless the forecast knew about it.</p>
 <p>The reference must be clearly better than the forecast: a measured orbit is. A newer forecast only counts here in its first hour. Both files need the same frame and time system.</p>
 <p>The calculation is in <a href="https://github.com/PugarHuda/edar/blob/main/periksa.js">periksa.js</a>. The same test, every day on Starlink: <a href="rapor.html">report card</a>. Something missing for your files? <a href="https://github.com/PugarHuda/edar/issues">Tell us</a>, but do not attach files that are not public.</p>
 </main><script src="periksa.js"></script><script>
-const $=i=>document.getElementById(i),S={F:[],G:[]},E={F:[],G:[]}
+const $=i=>document.getElementById(i),S={F:[],G:[]},E={F:[],G:[]},H=new Map()
 const say=r=>r<.8?`${(1/r).toFixed(1)} times too wide`:r>1.25?`${r.toFixed(1)} times too narrow`:'about right'
 let last=null
 function costs(rows,b){if(b)last=[rows.filter(r=>r.h>=b.from&&r.h<b.to),b];const o={limit:1/$('cL').valueAsNumber,size:$('cA').valueAsNumber,other:$('cO').valueAsNumber};if(!last||!(o.limit>0&&o.limit<1&&o.size>0&&o.other>=0))return
@@ -45,10 +49,13 @@ function show(demo){
  const row=b=>{const r=document.createElement('tr');for(const v of[b.to>1e6?`over ${b.from}`:`${b.from} to ${Math.round(b.to)}`,b.files,b.miss<10?b.miss.toFixed(1)+' m':Math.round(b.miss)+' m',...b.ratio.map(x=>x.toFixed(2))]){const d=document.createElement('td');d.textContent=v;r.append(d)}return r}
  $('rows').replaceChildren(...B.map(row));const N=[...bad,...c.notes];$('notes').replaceChildren(...(N.length>12?[...N.slice(0,12),`and ${N.length-12} more`]:N).map(n=>{const l=document.createElement('li');l.textContent=n;return l}))
 }
-async function add(k,files){for(const f of files){try{if(f.size>50e6)throw Error(`${f.name} is larger than 50 MB`);S[k].push(...parse(f.name,await f.text()))}catch(e){E[k].push(e.message)}}show()}
+async function sha(b){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function seals(){$('seal').hidden=!H.size;$('shas').replaceChildren(...[...H].map(([h,n])=>{const r=document.createElement('tr');for(const v of[n,h]){const d=document.createElement('td');d.textContent=v;r.append(d)}r.lastChild.className='sha';return r}))
+ const L=[...H.keys()],M=L.slice(0,60);$('issue').href='https://github.com/PugarHuda/edar/issues/new?title='+encodeURIComponent('Sealed forecasts: '+M.length)+'&body='+encodeURIComponent('SHA-256 of orbit forecasts, published before the outcome is known:\n\n'+M.join('\n')+(L.length>60?`\n\nThe first 60 of ${L.length}.`:''))}
+async function add(k,files){for(const f of files){try{if(f.size>50e6)throw Error(`${f.name} is larger than 50 MB`);const b=await f.arrayBuffer();S[k].push(...parse(f.name,new TextDecoder().decode(b)));if(k=='F'){H.set(await sha(b),f.name);seals()}}catch(e){E[k].push(e.message)}}show()}
 for(const k of 'FG'){const d=$('d'+k);$('i'+k).onchange=e=>{add(k,[...e.target.files]);e.target.value=''};d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');add(k,[...e.dataTransfer.files])}}
 for(const i of['cL','cA','cO'])$(i).oninput=()=>costs()
-const reset=()=>{for(const k of 'FG'){S[k]=[];E[k]=[]}show()};$('clear').onclick=reset
+const reset=()=>{H.clear();seals();for(const k of 'FG'){S[k]=[];E[k]=[]}show()};$('clear').onclick=reset
 $('demo').onclick=async()=>{reset();try{const j=await(await fetch('data/contoh.json')).json();for(const[k,o]of[['F',j.forecast],['G',j.truth]])for(const[n,t]of Object.entries(o))S[k].push(...parse(n,t));show(true)}catch{E.F.push('The example could not be loaded.');show()}}
 if(location.hash==='#demo')$('demo').click()
 </script></body></html>

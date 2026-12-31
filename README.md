@@ -32,6 +32,7 @@ from day to day. Nobody can look up tomorrow's drag, so this never becomes a sol
 | The whole subnet runs and the chain pays what the rules say | [public runs](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) of six rounds on a local chain | a click |
 | Published testnet scores are right | `python hasil.py periksa ROUND` scores a round again from public orbits | after the first settled round |
 | We cannot quietly change a result | the [watchdog](https://github.com/PugarHuda/edar/actions/workflows/awasi.yml) runs on GitHub after every result: it scores the forecasts again and compares files, validator states, pay and weights with the chain. `python awasi.py` does it on your computer | a click |
+| The orbits we score against are right | `python laser.py` compares them with laser stations | 4 minutes, no account |
 | Others are too sure of their forecasts | the [report card](https://pugarhuda.github.io/edar/rapor.html), new numbers every day; [your own files](https://pugarhuda.github.io/edar/periksa.html), and what a wrong uncertainty costs in manoeuvres | a click |
 
 ## Does it work?
@@ -63,6 +64,21 @@ uses only data from after the last engine burn. That fixed errors of hundreds of
 worse on Sentinel-1 and left GRACE-FO unchanged. So the starter rows and the pay figures are not blind; the better model
 changed in one line only, which makes it treat TerraSAR-X like GRACE-FO. The hashes in `data/beku.sha256` are those of the first
 run, so the files changed since no longer match them. Logs: `bukti-buta.txt`, and `bukti-buta-4-satelit.txt` for the first run.
+
+## Who checks the truth?
+
+We score against orbits from GFZ. Laser stations around the world, run by others, measure the distance to the same satellites with light. `python laser.py` compares
+every public laser distance of 2-21 December with the distance to our truth (log in `bukti-laser.txt`):
+
+| Satellite | Laser distances | Stations | Typical difference | After fitting where the reflector sits |
+|---|---|---|---|---|
+| GRACE-FO 1 | 1318 | 19 | 0.32 m | 0.04 m |
+| GRACE-FO 2 | 1070 | 15 | 0.44 m | 0.05 m |
+| TerraSAR-X | 1100 | 16 | 0.98 m | 0.06 m |
+
+The reflector is not at the centre of the satellite, which explains most of the first difference; the fit uses three numbers per satellite. For the two GRACE-FO satellites, which fly
+facing each other, it finds the same place mirrored. We left out 68 TerraSAR-X distances from eight passes that were 15 to 440 m off: every one of them fits TanDEM-X, the twin that flies next to it,
+within 5 m, so the station had hit the wrong satellite. A laser sees an error only along its line of sight, and it does not track Sentinel-1.
 
 ## What it is worth to an operator
 
@@ -122,7 +138,7 @@ with random forecasts as good as the starter model collect about 4% of the emiss
 seniority plus paying only the added value is also used by TaoTell in this hackathon; ours differs in the 99% proof.
 
 **Truth without a judge.** Sentinel-1 orbits (ESA, out within about half an hour) and GRACE-FO orbits (GFZ, about 1.5 h) are
-public, need no account and agree with the final orbits to 3-6 cm and 5-44 cm (one day checked). Engine burns are found in
+public, need no account and agree with the final orbits to 3-6 cm and 5-44 cm (one day checked). Laser stations, run by others, confirm the GFZ orbits, see below. Engine burns are found in
 the truth itself: a speed change above 1 mm/s in a minute that gravity does not explain. No announcement or vote is needed.
 
 ## Bittensor primitives
@@ -163,7 +179,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
 `test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
-`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -176,8 +192,9 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `biaya_salah.py` | what a wrong uncertainty costs an operator, in a simple model |
 | `satelit_baru.py` | test of five more satellites: precise enough, and is there room to win? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts |
-| `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |
+| `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data. The page also makes fingerprints of forecasts, to publish before the outcome is known |
 | `hasil.py`, `papan.html`, `awasi.py` | published testnet results, the recheck, and the comparison with the chain |
+| `laser.py` | the truth against laser distances measured from the ground |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts; test in `bukti-jujur.txt` |
 | `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
 | `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |

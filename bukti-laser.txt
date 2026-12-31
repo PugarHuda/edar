@@ -1,0 +1,6 @@
+20261202 to 20261221: laser distance minus distance to our truth
+      distances  stations   typical (median)   within 1 m   within 2 m   typical, reflector fitted
+GF1        1318        19             0.32 m       100.0%       100.0%                      0.04 m   reflector at [-0.24, 0.58, -0.37] m (up, along, sideways)
+GF2        1070        15             0.44 m        99.9%       100.0%                      0.05 m   reflector at [-0.2, -0.61, 0.32] m (up, along, sideways)
+TSX        1100        16             0.98 m        50.8%        99.4%                      0.06 m   reflector at [-0.92, -1.42, 0.18] m (up, along, sideways)
+      left out: 68 distances of 8 passes that hit the twin TanDEM-X; 0 unexplained

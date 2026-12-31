@@ -18,6 +18,9 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | 100 accounts with servers that hang, to keep others out or to stall a new validator | One download slot for every uid; a new validator asks the other validators first | `test_rantai.py` |
 | A lying minority validator | The state needs more than half of the validator stake | `test_rantai.py` |
 
+**What we publish is watched as well.** After every result GitHub compares our files with the chain (`awasi.py`). On 31 December we changed one digit of a published forecast on a
+test branch: the watchdog [turned red](https://github.com/PugarHuda/edar/actions/runs/52900014010).
+
 **A whole season of each attack, on real data.** `python serangan.py` replays the 38 rounds of 2-21 December with the errors that two real models
 made. Free models, 100 lucky accounts (five seasons), 20 clones, false sigmas, skipped rounds and skipped satellites earned 0 to 0.01 of the
 pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It is one month and one pair of models, so not a proof.
@@ -37,6 +40,8 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
   the free and our better model, ten rounds ahead, cut the position pay of the better one from 0.04 to under 0.01 for the rest of the season.
   We tried to let the best-of-today half move over on weaker proof. That raised it to 0.01 at most without opening a door, and with still weaker proof 20 lucky
   clones took up to 0.03 from the honest miner. So we left the rule as it is.
+  We also tried a yardstick that rises: an open model half way to our better one replaces the free model. That removes the middling account, but the pot is measured from the
+  yardstick, so in the same season the position pay of the better newcomer fell from 0.04 to 0. Dropped too.
 - A *validator* that serves a late file to only some of the others can still split them, as long as neither side holds more than half of the stake.
 - Whoever holds more than half of the validator stake decides the state. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.
