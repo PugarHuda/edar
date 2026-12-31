@@ -9,7 +9,7 @@
 
 **Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test) ·
 **Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html ·
-**Testnet NetUID: 823** (registered 30 Dec 2026) · **Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md) ·
+**Testnet NetUID: 823** (registered 30 Dec 2026) · **Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md) · **Dataset:** [Hugging Face](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts) ·
 **Plan and costs:** [MAINNET.md](MAINNET.md)
 
 Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
