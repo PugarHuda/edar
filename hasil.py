@@ -1,5 +1,6 @@
 """Results of the subnet, in a form that anyone can check without a wallet, a node or our word.
-python hasil.py ekspor FOLDER_OF_A_VALIDATOR NETUID   -> data/testnet/papan.json and the forecasts of every settled round
+python hasil.py ekspor FOLDER_OF_A_VALIDATOR NETUID   -> data/testnet/papan.json and the forecasts of every round,
+                                                         also of rounds that nobody can know the answer to yet
 python hasil.py periksa [ROUND]                       scores the published forecasts again, from the public orbit files"""
 import hashlib, json, math, pathlib, sys
 import langit as L
@@ -16,16 +17,16 @@ def misfit(f, T):
 
 def export(folder, netuid, truth=L.truth):
     from gudang import Store
-    S = Store(folder); d = json.loads(S.get((S.dir/'HEAD').read_text())); B = Board(d['since'], d['rounds']); done = {r for r, *_ in B.rounds}; F = {}
+    S = Store(folder); d = json.loads(S.get((S.dir/'HEAD').read_text())); B = Board(d['since'], d['rounds']); done = {r for r, *_ in B.rounds}; wait = {int(r): {h: v[0] for h, v in e.items()} for r, e in d['pending'].items()}; F = {}
     for p in S.dir.iterdir():
         b = S.get(p.name)
         try: j = json.loads(b or b''); r, h = j['round'], j['hotkey']
         except (ValueError, KeyError, TypeError): continue          # state files and strangers' junk
-        if j.get('edar') == 1 and r in done and unpack(b, r, h): F.setdefault(r, {})[h] = b.decode()
+        if j.get('edar') == 1 and (r in done or wait.get(r, {}).get(h) == p.name) and unpack(b, r, h): F.setdefault(r, {})[h] = b.decode()
     (D/'ronde').mkdir(parents=True, exist_ok=True)
     for r, f in F.items(): (D/f'ronde/{r}.json').write_text(json.dumps(f, sort_keys=True))
     old = json.loads((D/'papan.json').read_text()).get('misfit', {}) if (D/'papan.json').exists() else {}; Z = {}
-    for r, f in F.items():                                          # shown on the page only; the scores never depend on this
+    for r, f in ((r, f) for r, f in F.items() if r in done):        # shown on the page only; the scores never depend on this
         try: Z[str(r)] = old.get(str(r)) or (lambda T: {h: misfit(unpack(b.encode(), r, h), T) for h, b in f.items()})(truths(r, truth))
         except Exception as e: print('no misfit for round', r, repr(e)[:100])
     out = dict(misfit=Z, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],

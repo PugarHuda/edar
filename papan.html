@@ -10,6 +10,8 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 </style></head><body><main>
 <div class="name"><a href="halaman.html">Edar</a></div>
 <h1 id="head">Testnet results</h1><p id="lead">Loading.</p>
+<div id="open" hidden><h2>Sealed and waiting</h2><p>The hash of each forecast was on chain before the forecast starts. The files follow within about an hour, while most of the flight is still ahead, and the repository shows when. (The first one, round 35280000, was published 11 hours after its start.)</p>
+<div class="sheet"><table><thead><tr><th>Round</th><th>Forecast starts (UTC)</th><th>Result expected (UTC)</th><th>Forecasts</th></tr></thead><tbody id="wait"></tbody></table></div></div>
 <div id="live" hidden>
 <h2>Miners</h2><p>Average score over the settled rounds, relative to the free starter model: 0 is equal to it, 0.69 means half the error. Pay is the share of each mechanism's emission; what nobody has proven is burned.</p>
 <div class="sheet"><table><thead><tr><th>Miner</th><th>Rounds</th><th>Position</th><th>Honesty</th><th>Pay, position</th><th>Pay, honesty</th></tr></thead><tbody id="miners"></tbody></table></div>
@@ -24,6 +26,9 @@ fetch('data/testnet/papan.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;re
  const R=d.rounds,M={};$('head').textContent=`Testnet subnet ${d.netuid}: ${R.length} settled round${R.length==1?'':'s'}`
  for(const r of R)for(const[h,s]of Object.entries(r.scores))(M[h]??=[]).push(s)
  $('lead').textContent=`${d.waiting.length} more round${d.waiting.length==1?' is':'s are'} waiting for the satellites to arrive. A miner needs at least ${d.need} rounds before anything counts as proven.`
+ // drand clock of the round, plus three rounds of 12 h: the first one that starts after the last orbit files are out
+ const at=(r,h)=>new Date((1692803367+3*(r+39)+h*3600)*1000).toISOString().slice(0,16).replace('T',' ')
+ if(d.waiting.length){$('open').hidden=false;for(const r of d.waiting){const t=td([r,at(r,0),at(r,36),'']),a=document.createElement('a');a.textContent='open file';a.href='https://github.com/PugarHuda/edar/commits/main/data/testnet/ronde/'+r+'.json';t.lastChild.append(a);$('wait').append(t)}}
  if(!R.length)return;$('live').hidden=false;const avg=(a,k)=>(a.reduce((t,x)=>t+x[k],0)/a.length).toFixed(2),pct=(l,h)=>(100*(d.pay[l][h]||0)).toFixed(1)+'%'
  $('miners').append(...Object.entries(M).sort((a,b)=>avg(b[1],0)-avg(a[1],0)).map(([h,a])=>td([h.slice(0,6)+'…'+h.slice(-4),a.length,avg(a,0),avg(a,1),pct('posisi',h),pct('yakin',h)])))
  const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2},Z={};for(const m of Object.values(d.misfit||{}))for(const[h,v]of Object.entries(m))(Z[h]??=[]).push(...v)
