@@ -19,3 +19,5 @@ jobs:
         run: python -B serangan.py | diff --strip-trailing-cr - bukti-serangan.txt
       - name: learned uncertainty gives the published result
         run: python -B jujur.py | diff --strip-trailing-cr - bukti-jujur.txt
+      - name: the proof is as strict as we say
+        run: python -B hoki.py | diff --strip-trailing-cr - bukti-hoki.txt

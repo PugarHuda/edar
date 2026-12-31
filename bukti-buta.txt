@@ -20,20 +20,20 @@ TSX
    6 h: closer than the official GFZ prediction in 20 of 22
   12 h: closer than the official GFZ prediction in 19 of 22
   24 h: closer than the official GFZ prediction in 10 of 10
-rounds 6 {'posisi': {'model': 0.04}, 'yakin': {}}
-rounds 8 {'posisi': {'model': 0.08}, 'yakin': {'model': 0.04}}
-rounds 10 {'posisi': {'model': 0.07}, 'yakin': {'model': 0.05}}
-rounds 14 {'posisi': {'model': 0.18}, 'yakin': {'model': 0.1}}
-rounds 20 {'posisi': {'model': 0.04}, 'yakin': {'model': 0.2}}
-rounds 28 {'posisi': {'model': 0.3}, 'yakin': {'model': 0.29}}
-rounds 28 {'posisi': {'model': 0.28}, 'yakin': {'model': 0.26}}
-rounds 28 {'posisi': {'model': 0.3}, 'yakin': {'model': 0.29}}
-rounds 28 {'posisi': {'model': 0.29}, 'yakin': {'model': 0.3}}
-rounds 28 {'posisi': {'model': 0.26}, 'yakin': {'model': 0.3}}
-rounds 28 {'posisi': {'model': 0.3}, 'yakin': {'model': 0.34}}
-rounds 28 {'posisi': {'model': 0.27}, 'yakin': {'model': 0.37}}
+rounds 6 {'posisi': {}, 'yakin': {}}
+rounds 8 {'posisi': {}, 'yakin': {}}
+rounds 10 {'posisi': {}, 'yakin': {}}
+rounds 14 {'posisi': {'model': 0.12}, 'yakin': {'model': 0.07}}
+rounds 20 {'posisi': {}, 'yakin': {'model': 0.18}}
+rounds 28 {'posisi': {'model': 0.27}, 'yakin': {'model': 0.28}}
+rounds 28 {'posisi': {'model': 0.26}, 'yakin': {'model': 0.25}}
+rounds 28 {'posisi': {'model': 0.27}, 'yakin': {'model': 0.28}}
+rounds 28 {'posisi': {'model': 0.27}, 'yakin': {'model': 0.29}}
+rounds 28 {'posisi': {'model': 0.23}, 'yakin': {'model': 0.29}}
+rounds 28 {'posisi': {'model': 0.27}, 'yakin': {'model': 0.33}}
 rounds 28 {'posisi': {'model': 0.24}, 'yakin': {'model': 0.36}}
-rounds 28 {'posisi': {'model': 0.14}, 'yakin': {'model': 0.35}}
-rounds 28 {'posisi': {'model': 0.18}, 'yakin': {'model': 0.39}}
-rounds 28 {'posisi': {'model': 0.22}, 'yakin': {'model': 0.4}}
+rounds 28 {'posisi': {'model': 0.21}, 'yakin': {'model': 0.35}}
+rounds 28 {'posisi': {'model': 0.11}, 'yakin': {'model': 0.34}}
+rounds 28 {'posisi': {'model': 0.15}, 'yakin': {'model': 0.38}}
+rounds 28 {'posisi': {'model': 0.19}, 'yakin': {'model': 0.39}}
 mean score {'starter': [0.11, -0.06], 'model': [0.68, 0.37]}

@@ -169,11 +169,11 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   positions, which are off by about 1 km (measured on our own satellites; debris can be worse). Dead satellites are only partly listed.
 - **Burns cannot be predicted**, so forecasts hold only while the engine is off. Pushes below 1 mm/s stay unnoticed.
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
-- **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.21 of the pot on
-  average in December. The miner now learns its sigmas from its own settled forecasts (`jujur.py`): 0.30 in December, with settings chosen on
+- **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.19 of the pot on
+  average in December. The miner now learns its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
   November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free
   model with learned sigmas still earns nothing.
-- **Pay starts late.** On real data the better model needed about 20 rounds (10 days) before its lead was proven.
+- **Pay starts late.** On real data the better model was first paid for its position after 15 rounds in November and 11 in December (6 to 8 days), and the pay came and went until about round 20.
 - **The yardstick is computed by every validator.** Windows and Linux gave the same forecast to within a micrometre on ten real cases; the score is
   rounded to 3 decimals. If two validators still fall on different sides of a rounding step, the smaller one takes over the majority state.
 - **Starlink is not scored.** On 23-24 Dec 2026 we compared the operator's own forecasts of 150 random Starlink satellites with its
@@ -187,6 +187,10 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   a dishonest sigma. The log score separates a miner that claims a third of its true sigma more clearly (t = 10.5 and 9.9 against 7.2 and
   4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of
   CRPS would even have rewarded being too sure.
+- **What "proven at 99%" means.** Each look at the board has a 1% chance to call pure luck proven; until 31 Dec 2026 our formula gave 3.4% after six rounds, because
+  it ignored that a spread seen in six rounds is itself a guess. The board is looked at every round, so over 60 rounds a miner without skill still has an 11% chance to be paid
+  something at some point. What counts is how much: 200 such accounts together got 3.8% of the pot. A rule that is safe over a whole season exists, but it
+  cut the pay of the better model from 0.13 to 0.02, so we did not take it (`hoki.py`, `bukti-hoki.txt`).
 - **Seniority.** An early miner that has been overtaken keeps part of the other half of the pot, also when it improves only
   with ideas that others publish.
 - `data/tabel*.npz` (Earth rotation, tides) end in February 2027. `buat_tabel.py` renews them from public

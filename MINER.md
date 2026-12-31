@@ -25,7 +25,7 @@ download your forecast from it. NetUID **823**.
 
 **What to expect**
 - Two rounds a day. A round settles about 32 hours after it starts.
-- Nothing is paid before 6 settled rounds, and only a lead that is proven at 99% counts. With our better model that took about 10 days.
+- Nothing is paid before 6 settled rounds, and only a lead that is proven at 99% counts. On old data our better model got there after 11 to 15 rounds, about a week.
 - Handing in the free model earns nothing. A missed round costs score, and a miner that stops loses its place.
 - Seniority counts: whoever is first with an improvement is paid for it.
 

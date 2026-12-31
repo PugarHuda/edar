@@ -38,4 +38,11 @@ print(f'20 equal clones: seen in {hit}/40 runs; pay of the original {g:.2f} vs {
 assert 'gone' not in play({'gone': 1.}, stop={'gone': 14}).pay('posisi')                    # who stops, stops earning
 assert 'gone' not in play({'gone': 1., 'x': .1}, n=60, stop={'gone': 10}).since              # and loses seniority
 lucky = sum(bool(play({'starter': 0.}, n=28, common=0, seed=s).pay('posisi')) for s in range(300)); print('lucky starter paid in', lucky, 'of 300'); assert lucky <= 9
+# "proven at 99%" has to hold with six rounds as well: a miner as good as the yardstick passes in about 1 of 100 seasons
+def lucky(n, seasons=4000):
+    g = random.Random(5); k = 0
+    for _ in range(seasons):
+        b = N.Board({'x': [0, '']}, [[r, {'x': [g.gauss(0, 1), 0]}, [0., 0.]] for r in range(n)]); k += b.lead('x', None, 0) > 0
+    return k / seasons
+assert all(lucky(n) < .0145 for n in (6, 10, 28)), [lucky(n) for n in (6, 10, 28)]
 print('ok')
