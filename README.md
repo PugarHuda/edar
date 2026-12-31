@@ -65,6 +65,22 @@ worse on Sentinel-1 and left GRACE-FO unchanged. So the starter rows and the pay
 changed in one line only, which makes it treat TerraSAR-X like GRACE-FO. The hashes in `data/beku.sha256` are those of the first
 run, so the files changed since no longer match them. Logs: `bukti-buta.txt`, and `bukti-buta-4-satelit.txt` for the first run.
 
+## And in a solar storm?
+
+The weeks of the blind test were calm. `badai.py` flies the same models through the two strongest storms of 2026 for which we found orbits, 19-21 January and 4 July (log in `bukti-badai.txt`).
+Median distance in metres for GRACE-FO and TerraSAR-X, moments that fall in the storm:
+
+| Lead time | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| Official GFZ prediction | 22.7 | 52.4 | 137 | 498 | 1661 |
+| Free starter model | 41.0 | 64.7 | 135 | 401 | 597 |
+| Better model | 12.8 | 29.2 | 82 | 322 | 622 |
+
+The better model stays ahead of the official prediction, but at 24 hours it is no better than the free one, and **its stated uncertainty was 7 to 13 times too small**. That is what the second
+mechanism punishes. The strength of a storm is public within the hour, so our miner now widens its sigma by it. The one number in that rule was chosen on January. In July it raised the honesty score from
+-0.48 to -0.32, and it did no harm in the calm months. It is still below zero: how sure to be in a storm is wide open, and it is where a miner can win.
+This is not a blind test, the models were made later, and it is two storms and 98 moments.
+
 ## Who checks the truth?
 
 We score against orbits from GFZ. Laser stations around the world, run by others, measure the distance to the same satellites with light. `python laser.py` compares
@@ -179,7 +195,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
 `test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
-`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -195,7 +211,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data. The page also makes fingerprints of forecasts, to publish before the outcome is known |
 | `hasil.py`, `papan.html`, `awasi.py` | published testnet results, the recheck, and the comparison with the chain |
 | `laser.py` | the truth against laser distances measured from the ground |
-| `jujur.py` | the miner learns its uncertainty from its own settled forecasts; test in `bukti-jujur.txt` |
+| `badai.py` | the forecasts and their uncertainty in two solar storms |
+| `jujur.py` | the miner learns its uncertainty from its own settled forecasts, and widens it in a storm; test in `bukti-jujur.txt` |
 | `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
 | `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |
 | `hoki.py`, `keputusan.py` | how strict the 99% proof is; what a better forecast saves an operator |
@@ -220,7 +237,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   compete on, and the truth would come from the operator itself. It covers one day, and 24 h ahead was not measured
   (`bukti-starlink.txt`). The daily report card (`rapor.py`) continues this measurement; it does not touch the pay.
 - **Tried and dropped:** paying for a mix of forecasts (on real data the mix was worse than the best one alone), and space
-  weather as a signal for the sigmas (rank correlation at most 0.3).
+  weather as a signal for the sigmas in the calm autumn (rank correlation at most 0.3). In storms it does help, see above.
 - **Why not CRPS for `yakin`?** We compared it on the November and December errors (`banding_skor.py`), after having seen them. Both catch
   a dishonest sigma. The log score separates a miner that claims a third of its true sigma more clearly (t = 10.5 and 9.9 against 7.2 and
   4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of

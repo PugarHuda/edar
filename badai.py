@@ -3,7 +3,9 @@ python badai.py hitung   makes that file again from public orbits (about 10 minu
 November and December 2026 were calm (daily Ap at most 20 up to 23 December), so the blind test says nothing about storms. Here the same frozen models fly through the two
 strongest storms of 2026 for which orbits are archived: 19-21 January (Ap 73, 144, 72) and 4 July (Ap 73); Ap from GFZ Potsdam. Two forecasts a day, files as they were out then.
 Not a blind test: the models were made later. Their table of the slow changes of gravity starts in September 2026, so January uses the same season a year
-later and July the nearest date. The calm days of the same weeks have that handicap too, so compare storm with calm."""
+later and July the nearest date. The calm days of the same weeks have that handicap too, so compare storm with calm. Sentinel-1 orbits of those weeks are no longer archived.
+The last table asks whether a miner can know better. The strength of a storm is public within the hour (ap, GFZ Potsdam, CC BY 4.0; data/ap.json), and jujur.py widens the sigma up and along
+the track by (strongest ap of the last 24 hours) / 15. The 15 was chosen on January; July, November and December had no say in it. The number is the score of the honesty mechanism."""
 import json, sys
 import numpy as np
 import langit as L, nilai
@@ -38,6 +40,15 @@ def table(R):
             out.append((when, name, sum(map(len, E)), [np.median(x) if x else np.nan for x in E], [1.4826 * np.median(x) if x else np.nan for x in Q]))
     return out
 
+def honesty(days, ap, learn):
+    """Mean score per round of the better model; every forecast knows only what was out by then."""
+    import jujur
+    SG = json.load(open('data/sigma_model.json')); H = [dict(sat=r['sat'], t0=r['t0'], e=r['serius']) for r in days if r.get('serius')]; out = []
+    for t in sorted({h['t0'] for h in H}):
+        S = jujur.sigmas([h for h in H if learn and h['t0'] <= t - 32 * 3600], t - 1800, SG, ap=ap); z = [nilai.item(h['e'][i], S[h['sat']][i], nilai.REF[h['sat']][i])['yakin'] for h in H if h['t0'] == t for i in range(5) if h['e'][i]]
+        if z: out.append(np.mean(z))
+    return np.mean(out)
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['hitung']:
         from concurrent.futures import ProcessPoolExecutor
@@ -45,7 +56,10 @@ if __name__ == '__main__':
         with ProcessPoolExecutor(4) as ex, open(FILE, 'w') as f:
             for r in ex.map(one, A): f.write(json.dumps(r) + '\n'); f.flush()
     R = [json.loads(l) for l in open(FILE)]
-    for title, S in (('all five satellites', L.SATS), ('GRACE-FO and TerraSAR-X, which also have an official prediction', L.DIR)):
-        T = table([r for r in R if r['sat'] in S]); print(f"\n{title}\n{'':32}moments   median distance in m after" + ''.join(f'{h:6} h' for h in nilai.HOURS) + '   error / stated sigma, along the track')
-        for when, name, n, e, q in T:
-            if name[0] != 'o' or S is L.DIR: print(f'{when:6}{name:26}{n:7}{"":29}' + ''.join(f'{x:8.1f}' for x in e) + ('   ' + ''.join(f'{x:6.1f}' for x in q) if name[0] != 'o' else ''))
+    T = table([r for r in R if r['sat'] in L.DIR]); print(f"GRACE-FO and TerraSAR-X\n{'':32}moments   median distance in m after" + ''.join(f'{h:6} h' for h in nilai.HOURS) + '   error / stated sigma, along the track')
+    for when, name, n, e, q in T:
+        print(f'{when:6}{name:26}{n:7}{"":29}' + ''.join(f'{x:8.1f}' for x in e) + ('   ' + ''.join(f'{x:6.1f}' for x in q) if name[0] != 'o' else ''))
+    ap = [(L.sec(d + 'T000000') + 10800 * (i + 1), v) for d, x in json.load(open('data/ap.json')).items() for i, v in enumerate(x) if v >= 0]; read = lambda f: [json.loads(l) for l in open(f'data/{f}.jsonl')]
+    print(f"\n{'honesty score of the better model':42}fixed   + storm   learned   + storm")
+    for name, D in (('January 2026, storm (chose the 15)', [r for r in R if r['t0'] < 60 * 86400]), ('July 2026, storm', [r for r in R if r['t0'] > 60 * 86400]), ('November 2026, calm', read('kalibrasi')), ('December 2026, calm', read('buta'))):
+        print(f'{name:42}' + ''.join(f'{honesty(D, a, l):+6.2f}    ' for l in (0, 1) for a in ((), ap)))

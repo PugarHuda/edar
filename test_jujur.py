@@ -8,6 +8,10 @@ assert J.sigmas([], 0, prior) == prior                                          
 S = J.sigmas(hist([3, 30, .3]), 0, prior); assert np.allclose(np.mean(S['S1C'], 0), [3, 30, .5], rtol=.25) and S['S1D'] == S['S1C'] and S['TSX'] == prior['TSX']
 assert J.sigmas([dict(sat='TSX', t0=0, e=[[1e9] * 3] + [None] * 4)], 0, prior)['TSX'][0][0] < 3 and J.sigmas([dict(sat='TSX', t0=0, e=[None] * 5)], 0, prior) == prior   # one disaster; no data
 assert J.sigmas(hist([3, 30, 3]) , 400 * day, prior)['S1C'][0][1] < 10.1                        # old misses fade
+# a solar storm that is already known: wider up and along the track, not sideways; misses made in a storm do not make the calm days after it wide
+ap = [(-3600, 150.), (-20 * day, 60.), (-20 * day + 3600, 9.)]; assert J.storm(ap, 0) == 10 and J.storm(ap, 2 * day) == 1 and J.storm([], 0) == 1 and J.storm(ap, -7200) == 1
+assert J.sigmas([], 0, prior, ap=ap)['GF1'][0] == [10., 100., 1.]
+h = [dict(sat='GF1', t0=-20 * day + 60, e=[[4., 40., 1.]] * 5)] * 40; assert np.allclose(J.sigmas(h, 2 * day, prior, ap=ap)['GF1'], [[1, 10, 1]] * 5) and J.sigmas(h, 2 * day, prior)['GF1'][0][1] > 25
 # learn: measures own settled forecasts once, leaves the rest alone, survives a broken line
 s = Store(tempfile.mkdtemp()); x = [7e6, 0, 0, 0, 5000., 5500.]; row = [[7e6 + 5, 0, 0, 1, 1, 1]] * 5; start = lambda r: r; T = lambda *a: [x] * 4 + [None]
 for r, h in ((10, 'me'), (20, 'me'), (10, 'other'), (10**6, 'me')): s.put(N.pack(r, h, {'GF1': row}))

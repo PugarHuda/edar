@@ -2,21 +2,27 @@
 python jujur.py     the test: settings chosen on November, scored once on December (log in bukti-jujur.txt)
 
 The stated sigma is the root mean square of the miner's own recent misses, per kind of satellite, lead time and direction. Old misses fade,
-one huge miss is cut off, and a prior of a few forecasts keeps it steady at the start."""
+one huge miss is cut off, and a prior of a few forecasts keeps it steady at the start.
+In a solar storm the air gets denser: then the stated sigma is widened up and along the track, by the strength of the storm that is known when the forecast is made (test: badai.py)."""
 import itertools, json, math, pathlib
 import nilai as N
 D = pathlib.Path(__file__).parent/'data'; LOG = 'misses.jsonl'
 KIND = dict(S1C='S1', S1D='S1', GF1='GF', GF2='GF', TSX='TSX')       # twins share their history
 PRIOR, HALF, CUT = 5, 14 * 43200, 5                                  # forecasts; seconds until a miss counts half; in prior sigmas
 
-def sigmas(hist, now, prior: dict, settings=(PRIOR, HALF, CUT)) -> dict:
+STORM = 15.                                                          # ap (3-hourly index of GFZ) from which the sigma grows; chosen on January 2026
+def storm(ap, t) -> float:
+    """Factor on the sigma, from ap = [(end of the 3 hours, value)]: the strongest of the day before t."""
+    return max(1., max((v for e, v in ap if t - 86400 < e <= t), default=0.) / STORM)
+
+def sigmas(hist, now, prior: dict, settings=(PRIOR, HALF, CUT), ap=()) -> dict:
     """hist: [{sat, t0, e: [[radial, along, across] or None per lead time]}], only of forecasts that have settled. Same shape as `prior`."""
-    n, half, cut = settings; out = {}
+    n, half, cut = settings; out = {}; hist = [{**h, 'e': [x and [x[0] / f, x[1] / f, x[2]] for x in h['e']]} if (f := storm(ap, h['t0'])) > 1 else h for h in hist]; now_f = storm(ap, now)
     for s in prior:
         H = [(.5 ** ((now - h['t0']) / half), h['e']) for h in hist if KIND[h['sat']] == KIND[s]]; out[s] = []
         for i, p in enumerate(prior[s]):
             w = n + sum(k for k, e in H if e[i])
-            out[s].append([max(.01, round(math.sqrt((n * x * x + sum(k * min(abs(e[i][a]), cut * x)**2 for k, e in H if e[i])) / w), 3)) for a, x in enumerate(p)])
+            out[s].append([max(.01, round(math.sqrt((n * x * x + sum(k * min(abs(e[i][a]), cut * x)**2 for k, e in H if e[i])) / w) * (now_f if a < 2 else 1), 3)) for a, x in enumerate(p)])
     return out
 
 def backtest(f, who='serius') -> list: return [dict(sat=r['sat'], t0=r['t0'], e=r[who]) for r in map(json.loads, open(D/f)) if who in r]

@@ -1,5 +1,5 @@
 name: storm test
-on: {workflow_dispatch: {}, push: {paths: [badai.py, .github/workflows/badai.yml]}}
+on: {workflow_dispatch: {}}
 permissions: {contents: read}
 jobs:
   storm:

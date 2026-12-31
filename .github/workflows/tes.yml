@@ -23,3 +23,5 @@ jobs:
         run: python -B hoki.py | diff --strip-trailing-cr - bukti-hoki.txt
       - name: the value for an operator is what we say
         run: python -B keputusan.py | diff --strip-trailing-cr - bukti-keputusan.txt
+      - name: the storm test gives the published result
+        run: python -B badai.py | diff --strip-trailing-cr - bukti-badai.txt

@@ -18,13 +18,19 @@ def positions(sat, now, t0, model=None, targets=TARGETS):
     if max(k) >= len(q): raise LookupError(f'{sat}: newest data are too old')
     return q[k], t0 - t[-1]
 
+def activity(now, days=90) -> list:
+    """[(end of the 3 hours, ap)]: how disturbed the upper atmosphere was, GFZ Potsdam (CC BY 4.0). No answer is no reason to miss a round."""
+    try: j = json.loads(L.get('https://kp.gfz.de/app/json/?index=ap&start=' + L.stamp(now - days * 86400, '%Y-%m-%dT%H:%M:%SZ') + '&end=' + L.stamp(now, '%Y-%m-%dT%H:%M:%SZ')))
+    except (OSError, ValueError) as e: print('space weather unknown:', repr(e)[:100], flush=True); return []
+    return [(L.sec(d, '%Y-%m-%dT%H:%M:%SZ') + 10800, float(v)) for d, v in zip(j['datetime'], j['ap']) if v is not None and v >= 0]
+
 def forecast(now, t0, name='model_awal', folder=None) -> dict:
     """{sat: rows for nilai.pack}. Sigmas: data/sigma_<model>.json (else REF), corrected by the misses
     of this model that had settled by now, see jujur.py; `folder` is that of the miner."""
     import importlib, pathlib
     import jujur, nilai
     f = pathlib.Path(__file__).parent/f'data/sigma_{name}.json'; sig = json.loads(f.read_text()) if f.exists() else nilai.REF; out = {}
-    sig = jujur.sigmas([h for h in jujur.known(name, folder) if h['t0'] <= now - 32 * 3600], now, sig)
+    sig = jujur.sigmas([h for h in jujur.known(name, folder) if h['t0'] <= now - 32 * 3600], now, sig, ap=activity(now))
     for s in L.SATS:
         try: p, age = positions(s, now, t0, importlib.import_module(name))
         except Exception as e: print(f"no forecast for {s}: {e!r}", flush=True); continue
