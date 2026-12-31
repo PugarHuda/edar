@@ -1,0 +1,31 @@
+"""The watchdog must see every way in which our published files could differ from the chain. Run: python test_awasi.py"""
+import copy, hashlib, json, pathlib, tempfile
+import awasi, nilai
+sha = lambda b: hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+R = [35000000 + 14400 * i for i in range(9)]; LATE = lambda r: awasi.deadline(r) + 1
+B = nilai.Board()
+for i, r in enumerate(R[:7]): B.add(r, {'ani': {'posisi': .5 + .01 * (i % 3), 'yakin': 0.}}, {'ani': 'a'}, None, {'posisi': 0., 'yakin': 0.})
+f = {r: nilai.pack(r, 'ani', {}).decode() for r in R}; pay = {l: B.pay(l) for l in nilai.LANES}; p = pay['posisi']['ani']; assert p > .5
+state = json.dumps(dict(round=R[7], since=B.since, rounds=B.rounds, pending={}))
+D = pathlib.Path(tempfile.mkdtemp())
+def files(papan=None, state=state, f=f):
+    for d in ('ronde', 'state'): (D/d).mkdir(exist_ok=True)
+    (D/'papan.json').write_text(json.dumps(papan or dict(rounds=[dict(round=r, scores=s, yardstick=b) for r, s, b in B.rounds], pay=pay, waiting=R[7:]))); (D/f'state/{R[7]}.json').write_text(state)
+    for r in R: (D/f'ronde/{r}.json').write_text(json.dumps({'ani': f[r]}))
+C = dict(entries={'ani': [(r, sha(f[r]), awasi.deadline(r) - 9) for r in R[3:]]}, states={'v1': {R[7]: sha(state)}, 'v2': {R[7]: sha(state)}}, stake={'v1': 60, 'v2': 40}, owner=0, uids={'own': 0, 'ani': 2},
+         weights={l: {'v1': {0: 1 - sum(pay[l].values()), 2: sum(pay[l].values())}} for l in nilai.LANES})
+bad = lambda c=C: [t for ok, t in awasi.compare(c, D) if ok is False]
+files(); assert not bad(), bad()
+assert sum(ok is None for ok, _ in awasi.compare(C, D)) >= 3                            # what the chain has forgotten is said, not passed
+def broken(word, c=None, **k):
+    files(**k); q = bad(c or C); assert q and word in q[0], (word, q); files()
+def chain(edit): c = copy.deepcopy(C); edit(c); return c
+broken('forecast', f=f | {R[8]: f[R[8]] + ' '})                                        # swapped after the fact
+broken('late', chain(lambda c: c['entries'].update(ani=c['entries']['ani'][:-1] + [(R[8], sha(f[R[8]]), LATE(R[8]))])))
+broken('state', state=state + ' ')
+broken('state', chain(lambda c: c['states'].pop('v1')))                                 # 40% of the stake is no majority
+broken('weights', chain(lambda c: c['weights']['posisi'].update(v1={2: 1.})))           # paid more than the rules say
+x = json.loads((D/'papan.json').read_text()); x['rounds'][2]['scores']['ani'][0] = 2.; broken('scores', papan=x)
+x = json.loads((D/'papan.json').read_text()); x['pay']['posisi']['ani'] = 1.; files(papan=x); assert any('pay' in t for t in bad()); files()
+hid = chain(lambda c: c['entries'].update(eve=[(R[8], 'ab' * 32, 0)])); assert not bad(hid) and any('eve' in t for ok, t in awasi.compare(hid, D) if ok is None)   # handed in no file, or we hide it: named
+print('ok')

@@ -44,6 +44,10 @@ def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official):
         if j.get('edar') == 1 and (r in done or wait.get(r, {}).get(h) == p.name) and unpack(b, r, h): F.setdefault(r, {})[h] = b.decode()
     (D/'ronde').mkdir(parents=True, exist_ok=True)
     for r, f in F.items(): (D/f'ronde/{r}.json').write_text(json.dumps(f, sort_keys=True))
+    # the state of a round is sealed on chain until the next round; then it is published, so that anyone can compare it (awasi.py)
+    q = S.dir/'states.json'; mine = json.loads(q.read_text()) if q.exists() else {}; mine[str(d['round'])] = (S.dir/'HEAD').read_text(); q.write_text(json.dumps(mine)); (D/'state').mkdir(exist_ok=True)
+    for r in sorted(map(int, mine))[-3:]:
+        if r < d['round']: (D/f'state/{r}.json').write_bytes(S.get(mine[str(r)]))
     old = json.loads((D/'papan.json').read_text()) if (D/'papan.json').exists() else {}; Z, M = ({r: v for r, v in old.get(k, {}).items() if int(r) in done} for k in ('misfit', 'miss'))
     for r, f in ((r, f) for r, f in F.items() if r in done):        # shown on the page only; the scores never depend on this
         if str(r) in M: continue

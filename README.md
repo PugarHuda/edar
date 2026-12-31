@@ -1,6 +1,6 @@
 # Edar
 
-[![tests](https://github.com/PugarHuda/edar/actions/workflows/tes.yml/badge.svg)](https://github.com/PugarHuda/edar/actions/workflows/tes.yml)
+[![tests](https://github.com/PugarHuda/edar/actions/workflows/tes.yml/badge.svg)](https://github.com/PugarHuda/edar/actions/workflows/tes.yml) [![watchdog](https://github.com/PugarHuda/edar/actions/workflows/awasi.yml/badge.svg)](https://github.com/PugarHuda/edar/actions/workflows/awasi.yml)
 
 **A Bittensor subnet that predicts where satellites will be, and how sure we can be of it.**
 (*Edar*: Indonesian root of "to orbit".)
@@ -31,6 +31,7 @@ from day to day. Nobody can look up tomorrow's drag, so this never becomes a sol
 | A better, honest forecast saves an operator manoeuvres | `python keputusan.py` | seconds |
 | The whole subnet runs and the chain pays what the rules say | [public runs](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) of six rounds on a local chain | a click |
 | Published testnet scores are right | `python hasil.py periksa ROUND` scores a round again from public orbits | after the first settled round |
+| We cannot quietly change a result | the [watchdog](https://github.com/PugarHuda/edar/actions/workflows/awasi.yml) runs on GitHub after every result: it scores the forecasts again and compares files, validator states, pay and weights with the chain. `python awasi.py` does it on your computer | a click |
 | Others are too sure of their forecasts | the [report card](https://pugarhuda.github.io/edar/rapor.html), new numbers every day; [your own files](https://pugarhuda.github.io/edar/periksa.html), and what a wrong uncertainty costs in manoeuvres | a click |
 
 ## Does it work?
@@ -162,7 +163,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
 `test_gudang.py` (downloads from strangers), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
-`test_hasil.py` (published results), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -176,7 +177,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `satelit_baru.py` | test of five more satellites: precise enough, and is there room to win? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data |
-| `hasil.py`, `papan.html` | published testnet results, and the recheck |
+| `hasil.py`, `papan.html`, `awasi.py` | published testnet results, the recheck, and the comparison with the chain |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts; test in `bukti-jujur.txt` |
 | `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
 | `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |

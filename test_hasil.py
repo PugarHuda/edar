@@ -14,6 +14,9 @@ sha = S.put(json.dumps(dict(round=R1, pending={R1: {'ani': [locked, 'y']}}, sinc
 gfz = lambda s, now, t0: [[p[0], p[1] + 40, p[2]] for p in sky[s]] if s == 'GF1' else None
 H.export(S.dir, 7, truth, bar, gfz); m = json.loads((H.D/'papan.json').read_text())['miss'][str(R0)]
 assert m['official'] == {'GF1': [40.] * 5} and m['free']['S1C'] == [3.] * 5 and m['budi']['TSX'] == [30.] * 5 and set(m) == {'official', 'free', 'ani', 'budi'}, m
+assert not list((H.D/'state').iterdir())                                                 # the validators have sealed it until the next round
+new = S.put(json.dumps(dict(round=R1 + 14400, pending={}, since=B.since, rounds=B.rounds)).encode()); (S.dir/'HEAD').write_text(new)
+H.export(S.dir, 7, truth, bar, gfz); assert [(p.name, p.read_bytes()) for p in (H.D/'state').iterdir()] == [(f'{R1}.json', S.get(sha))]; (S.dir/'HEAD').write_text(sha)
 H.export(S.dir, 7, None, None, None)                                                    # a settled round is measured once
 z = json.loads((H.D/'papan.json').read_text())['misfit'][str(R0)]; assert len(z['ani']) == 25 and all(abs(abs(x[0]) - .2) < .01 for x in z['ani'][:5]), z['ani'][:5]   # 1 m off along x at a stated 5 m
 assert H.check(truth=truth, bar=bar) == 0
