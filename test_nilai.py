@@ -14,7 +14,7 @@ e = N.rtn(S, [S[0] * 1.000001, S[1] * 1.000001, S[2] * 1.000001]); assert abs(e[
 r = random.Random(5)
 def mean(k): g = random.Random(5); return sum(N.item([g.gauss(0, 2) for _ in range(3)], [2 * k] * 3, [2.] * 3)['yakin'] for _ in range(4000)) / 4000
 assert abs(mean(1)) < .03 and mean(1) > mean(.6) and mean(1) > mean(1.6) and mean(1) > mean(.1) and mean(1) > mean(10)
-assert N.score(fc(0), T)['posisi'] > N.score(fc(1), T)['posisi'] and N.score(None, T) == {l: N.MISS for l in N.LANES}
+assert N.score(fc(0), T)['posisi'] > N.score(fc(1), T)['posisi'] and N.score(None, T) == {l: N.CLIP[l][0] for l in N.LANES}
 assert N.score(fc(0), {s: [None] * 5 for s in N.SATS}) is None                              # every moment had a burn
 one = {s: [S if s == 'S1C' and i == 0 else None for i in range(5)] for s in N.SATS}; assert N.score({'S1D': fc(0)['S1D']}, one)['posisi'] == -2   # left out the hard satellite
 def play(skill, n=28, start={}, noise=.3, stop={}, seed=0, common=.3, owner=None):
@@ -36,6 +36,10 @@ late = {f'c{i}': .5 for i in range(20)}; hit = sum(len(set(play({'good': .5, **l
 g = sum(play({'good': .5, **late}, start={h: 5 for h in late}, seed=s).pay('posisi').get('good', 0) for s in range(40)) / 40; h = sum(play({'good': .5}, seed=s).pay('posisi')['good'] for s in range(40)) / 40
 print(f'20 equal clones: seen in {hit}/40 runs; pay of the original {g:.2f} vs {h:.2f} alone'); assert g > .85 * h
 assert 'gone' not in play({'gone': 1.}, stop={'gone': 14}).pay('posisi')                    # who stops, stops earning
+assert 'gone' not in play({'gone': 1.}, stop={'gone': 27}).pay('posisi')                    # at once, not after some rounds
+def power_cut(n):
+    B = play({'m': .7}, noise=.1); [B.rounds[i][1].pop('m') for i in range(10, 10 + n)]; return B.pay('posisi').get('m', 0)
+assert power_cut(0) > power_cut(1) > .7 * power_cut(0) and power_cut(14) < .3 * power_cut(0), [power_cut(n) for n in (0, 1, 14)]   # one missed round costs something, not two weeks of proof
 assert 'gone' not in play({'gone': 1., 'x': .1}, n=60, stop={'gone': 10}).since              # and loses seniority
 lucky = sum(bool(play({'starter': 0.}, n=28, common=0, seed=s).pay('posisi')) for s in range(300)); print('lucky starter paid in', lucky, 'of 300'); assert lucky <= 9
 # "proven at 99%" has to hold with six rounds as well: a miner as good as the yardstick passes in about 1 of 100 seasons

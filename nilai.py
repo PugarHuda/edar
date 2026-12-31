@@ -13,7 +13,7 @@ HOURS = [1, 3, 6, 12, 24]
 LANES = ['posisi', 'yakin']
 MAX_BYTES = 16384
 CLIP = {'posisi': (-2., 3.), 'yakin': (-2., 3.)}   # one lucky or terrible moment cannot decide a round
-MISS = -1.                                          # score of a round without a valid forecast
+MISS = .25                                          # a missed round counts as this much worse than the yardstick; see absen.py
 WINDOW = 28                                         # rounds that count (two weeks at two a day)
 MIN_N = 6                                           # rounds needed at least
 # 99% one-sided after n = 2, 3, ... 28 rounds (Student t: with few rounds the spread itself is a guess); see hoki.py
@@ -57,11 +57,10 @@ def item(e, sig, ref) -> dict:
     return {l: min(max(v, CLIP[l][0]), CLIP[l][1]) for l, v in zip(LANES, (pos, yak))}
 
 def score(forecast, truth: dict):
-    """{lane: score} of one round. truth[sat][i] = state or None (no data, or the engine ran). None = nothing to judge."""
+    """{lane: score} of one round. truth[sat][i] = state or None (no data, or the engine ran). None = nothing to judge. A file that cannot be read has nothing in it."""
     items = [(s, i) for s in SATS for i in range(len(HOURS)) if truth[s][i] is not None]
     if not items: return None
-    if forecast is None: return {l: MISS for l in LANES}
-    q = [item(rtn(truth[s][i], forecast[s][i][:3]), forecast[s][i][3:], REF[s][i]) if s in forecast else {l: CLIP[l][0] for l in LANES} for s, i in items]
+    q = [item(rtn(truth[s][i], forecast[s][i][:3]), forecast[s][i][3:], REF[s][i]) if s in (forecast or {}) else {l: CLIP[l][0] for l in LANES} for s, i in items]
     return {l: round(sum(x[l] for x in q) / len(q), 6) for l in LANES}
 
 @dataclass
@@ -82,12 +81,13 @@ class Board:
     def lead(self, h: str, best, k: int) -> float:
         """How much better h is than `best` (None: than REF and than the yardstick, the
         smaller of the two), round by round since h joined: the part that is certain at 99%."""
-        val = lambda h, s: s[h][k] if h in s else MISS
+        # anybody can hand in the free model, so a miss a little below it opens no new door, and one power cut does not wipe out two weeks of proof
+        val = lambda h, s, b: s[h][k] if h in s else b[k] - MISS
         def sure(bar):
-            d = [val(h, s) - bar(s, b) for r, s, b in self.rounds if r >= self.since[h][0]]; n = len(d)
+            d = [val(h, s, b) - bar(s, b) for r, s, b in self.rounds if r >= self.since[h][0]]; n = len(d)
             if n < MIN_N: return 0.
             m = sum(d) / n; return m - T99[n] * math.sqrt(sum((x - m)**2 for x in d) / (n - 1) / n)
-        return sure(lambda s, b: val(best, s)) if best else min(sure(lambda s, b: 0.), sure(lambda s, b: b[k]))
+        return sure(lambda s, b: val(best, s, b)) if best else min(sure(lambda s, b: 0.), sure(lambda s, b: b[k]))
 
     def ladder(self, lane: str) -> list:
         """[(hotkey, proven gain)]. In order of seniority everybody is compared with the best so far (at first: the yardstick). Only
@@ -100,7 +100,7 @@ class Board:
     def pay(self, lane: str) -> dict:
         """Shares of the emission; what is missing to 1 is burned. The best proven lead over the yardstick fills the pot, so weak miners
         ahead in the queue cannot shrink it. Half of the pot goes to every proven step in proportion, half to the best miner
-        of today. That half moves over gradually: a newcomer has it in full once it is TAKE better."""
+        of today. That half moves over gradually: a newcomer has it in full once it is TAKE better. Who was not there in the newest round is not paid."""
         L = self.ladder(lane); t = sum(g for _, g in L); pot = min(1., max((self.lead(h, None, LANES.index(lane)) for h, _ in L), default=0.) / FULL); best = {}
         for h, g in L: f = min(1., g / TAKE) if best else 1.; best = {k: x * (1 - f) for k, x in best.items()}; best[h] = f
-        return {h: float(pot * (g / t + best[h]) / 2) for h, g in L}
+        return {h: float(pot * (g / t + best[h]) / 2) for h, g in L if h in self.rounds[-1][1]}

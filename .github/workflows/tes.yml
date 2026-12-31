@@ -19,6 +19,8 @@ jobs:
         run: python -B serangan.py | diff --strip-trailing-cr - bukti-serangan.txt
       - name: the expectation for the testnet is still the published one
         run: python -B janji.py | diff --strip-trailing-cr - bukti-janji.txt
+      - name: the price of a missed round is what we say
+        run: python -B absen.py | diff --strip-trailing-cr - bukti-absen.txt
       - name: learned uncertainty gives the published result
         run: python -B jujur.py | diff --strip-trailing-cr - bukti-jujur.txt
       - name: the proof is as strict as we say

@@ -10,3 +10,7 @@
   attack 189: +0.025 against the best single account, 0.159 of the pot
   attack 182: +0.022 against the best single account, 0.033 of the pot
   attack 27: +0.017 against the best single account, 0.060 of the pot
+
+31 December 2026, after the new rule for missed rounds: accounts that also stay away for a tenth to half of the rounds (python cari_serangan.py 100 gaps; ... 60 noskill gaps)
+100 random attacks with part of our better model that also skip rounds | 0 beat the arena | most earned 0.084
+60 random attacks without any skill that also skip rounds | 0 beat the arena | most earned 0.000

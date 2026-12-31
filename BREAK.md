@@ -12,7 +12,8 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | 20 clones of a good miner | Each is only paid for what it adds to the one before | `test_nilai.py` |
 | Many random accounts hoping for luck | The lead must be proven at 99%. In a simulation 200 accounts got 3.8% together | `hoki.py`, `test_nilai.py` |
 | Claim a huge or tiny sigma | The log score is best for the true sigma | `test_nilai.py` |
-| Earn once, then stop | A missed round scores -1 | `test_nilai.py` |
+| Earn once, then stop | Who is missing in the newest round is not paid | `test_nilai.py`, `absen.py` |
+| Skip the rounds you expect to lose | A missed round counts as 0.25 worse than the free model | `absen.py`; 160 random attacks that skip rounds, 0 won |
 | A hostile file server: wrong bytes, redirects, endless data, addresses in the home network | Size and time limits, hash check, no redirects, public addresses only | `test_gudang.py` |
 | Serve the file to some validators only, at the last second, so that they disagree | In the second half of the hand-in time only validators are asked, so a late file still spreads | `test_rantai.py` |
 | 100 accounts with servers that hang, to keep others out or to stall a new validator | One download slot for every uid; a new validator asks the other validators first | `test_rantai.py` |

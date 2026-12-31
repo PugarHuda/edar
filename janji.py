@@ -16,7 +16,7 @@ def result(o) -> list:
     for k, (m, y) in enumerate(o):
         B.add(k, {} if m is None else {'m': m}, {'m': ''}, None, y)
         if first > LENGTH and B.pay('posisi').get('m', 0) > 0: first = k + 1
-    m = [a or {l: N.MISS for l in N.LANES} for a, _ in o]; d = [a['posisi'] - y['posisi'] for a, (_, y) in zip(m, o)]
+    m = [a or {l: y[l] - N.MISS for l in N.LANES} for a, y in o]; d = [a['posisi'] - y['posisi'] for a, (_, y) in zip(m, o)]
     return [float(np.mean(d)), sum(x > 0 for x in d), first, B.pay('posisi').get('m', 0.), float(np.mean([a['yakin'] for a in m])), B.pay('yakin').get('m', 0.)]
 
 def season(name, past, prior) -> list:
