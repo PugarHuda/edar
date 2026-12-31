@@ -22,6 +22,17 @@ Operators move satellites out of the way of predicted collisions. Most warnings 
 are uncertain and the stated uncertainty is often wrong. The main unknown is the drag of the upper atmosphere, which changes
 from day to day. Nobody can look up tomorrow's drag, so this never becomes a solved task: there is always something to win.
 
+## Check it yourself
+
+| Claim | Check | Needs |
+|---|---|---|
+| The better model beats the free one and the official prediction | `python latihan.py model` replays the last days | 5 minutes, no wallet |
+| Attacks do not pay | `python serangan.py` plays whole seasons of them on real errors; write your own for the [arena](BREAK.md): `python arena.py arena/contoh.py` | seconds |
+| A better, honest forecast saves an operator manoeuvres | `python keputusan.py` | seconds |
+| The whole subnet runs and the chain pays what the rules say | [public runs](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) of six rounds on a local chain | a click |
+| Published testnet scores are right | `python hasil.py periksa ROUND` scores a round again from public orbits | after the first settled round |
+| Others are too sure of their forecasts | the [report card](https://pugarhuda.github.io/edar/rapor.html), new numbers every day; [your own files](https://pugarhuda.github.io/edar/periksa.html) | a click |
+
 ## Does it work?
 
 **Blind test, 2 - 21 Dec 2026.** Models, reference and sigmas were frozen (hashes in `data/beku.sha256`) before anything from this
@@ -51,6 +62,23 @@ uses only data from after the last engine burn. That fixed errors of hundreds of
 worse on Sentinel-1 and left GRACE-FO unchanged. So the starter rows and the pay figures are not blind; the better model
 changed in one line only, which makes it treat TerraSAR-X like GRACE-FO. The hashes in `data/beku.sha256` are those of the first
 run, so the files changed since no longer match them. Logs: `bukti-buta.txt`, and `bukti-buta-4-satelit.txt` for the first run.
+
+## What it is worth to an operator
+
+An operator moves a satellite when the computed chance of a hit is too high. We took the real errors of the blind test, 12 and 24 hours ahead, and let made-up
+satellites cross from every side (`keputusan.py`, log in `bukti-keputusan.txt`). Limit 1 in 10,000, GRACE-FO and TerraSAR-X:
+
+| Forecast | Moves per hit that would really have happened | Hits nobody was warned of |
+|---|---|---|
+| Official GFZ prediction, with its typical error as uncertainty | 112 | 1.2% |
+| Free starter model | 50 | 0.8% |
+| Better model with learned uncertainty | **45** | **0.0%** |
+| The same, claiming a third of its uncertainty | 26 | 2.1% |
+| The same, claiming three times its uncertainty | 103 | 0.0% |
+
+So being three times too careful more than doubles the manoeuvres, and being three times too sure lets hits through. This assumes the other satellite is known to 20 m.
+If it is only known to 100 m, the gain shrinks: 301 moves instead of 443. The passes are made up, only the errors are real, and GFZ makes its prediction for laser
+stations, not for this. The learned uncertainty was thought of after December.
 
 ## What it is good for: close approaches
 
@@ -124,13 +152,12 @@ public orbit files, and prints the hash each miner committed on chain.
 Your own model is a python module with `tebak(t, x, sat, T)`; copy `model_awal.py` and beat it. `python latihan.py yourmodel` tells you
 whether it does. A CPU is enough.
 
-**Whole subnet on a local chain** (`uji_lokal.py`, log in `bukti-lokal.txt`): six rounds, three settled, three validators. All
-validators had the same state in every round. A copied commitment and a late one were rejected. A killed validator caught up and
-a new one took over the majority state. The chain paid what the rules
-compute, on both mechanisms, and a miner with the free model earned nothing. The better model was paid on `yakin` (44%, the rest was
-burned) but not on `posisi`, although it won all three rounds against the free miner. The cause was the test: at 240 times the speed of life the yardstick saw
-orbits 10 hours fresher than the miners did. Now both get orbits of the same age. The repeat, with miners that learn their uncertainty, ran out of memory
-in round 5 of 6; until then all validators agreed and the better model earned all of `posisi`. A complete repeat is still to be done. An earlier run with four satellites passed too
+**Whole subnet on a local chain** (`uji_lokal.py`): runs [in public](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) after every change of the rules, on the Subtensor image of
+the main chain. The run of 31 December 2026 (log in `bukti-lokal.txt`): six rounds, three settled, three validators, 21 minutes. All validators had the same state
+in every round. A copied commitment and a late one were rejected. A killed validator caught up and a new one took over the majority
+state. The chain paid what the rules compute, on both mechanisms: the better model got all of `posisi` and 87% of `yakin` (the rest was
+burned), a miner with the free model got nothing. In the run of a day before, the better model got nothing on `posisi`. The cause was the test: at 240
+times the speed of life the yardstick saw orbits 10 hours fresher than the miners did. Now both get orbits of the same age. An earlier run with four satellites passed too
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
@@ -152,6 +179,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `hasil.py`, `papan.html` | published testnet results, and the recheck |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts; test in `bukti-jujur.txt` |
 | `latihan.py` | practice for miners |
+| `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |
+| `hoki.py`, `keputusan.py` | how strict the 99% proof is; what a better forecast saves an operator |
 | `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |
 
 ## Known gaps
@@ -160,11 +189,11 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   positions, which are off by about 1 km (measured on our own satellites; debris can be worse). Dead satellites are only partly listed.
 - **Burns cannot be predicted**, so forecasts hold only while the engine is off. Pushes below 1 mm/s stay unnoticed.
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
-- **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.21 of the pot on
-  average in December. The miner now learns its sigmas from its own settled forecasts (`jujur.py`): 0.30 in December, with settings chosen on
+- **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.19 of the pot on
+  average in December. The miner now learns its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
   November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free
   model with learned sigmas still earns nothing.
-- **Pay starts late.** On real data the better model needed about 20 rounds (10 days) before its lead was proven.
+- **Pay starts late.** On real data the better model was first paid for its position after 15 rounds in November and 11 in December (6 to 8 days), and the pay came and went until about round 20.
 - **The yardstick is computed by every validator.** Windows and Linux gave the same forecast to within a micrometre on ten real cases; the score is
   rounded to 3 decimals. If two validators still fall on different sides of a rounding step, the smaller one takes over the majority state.
 - **Starlink is not scored.** On 23-24 Dec 2026 we compared the operator's own forecasts of 150 random Starlink satellites with its
@@ -178,6 +207,10 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   a dishonest sigma. The log score separates a miner that claims a third of its true sigma more clearly (t = 10.5 and 9.9 against 7.2 and
   4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of
   CRPS would even have rewarded being too sure.
+- **What "proven at 99%" means.** Each look at the board has a 1% chance to call pure luck proven; until 31 Dec 2026 our formula gave 3.4% after six rounds, because
+  it ignored that a spread seen in six rounds is itself a guess. The board is looked at every round, so over 60 rounds a miner without skill still has an 11% chance to be paid
+  something at some point. What counts is how much: 200 such accounts together got 3.8% of the pot. A rule that is safe over a whole season exists, but it
+  cut the pay of the better model from 0.13 to 0.02, so we did not take it (`hoki.py`, `bukti-hoki.txt`).
 - **Seniority.** An early miner that has been overtaken keeps part of the other half of the pot, also when it improves only
   with ideas that others publish.
 - `data/tabel*.npz` (Earth rotation, tides) end in February 2027. `buat_tabel.py` renews them from public
@@ -185,4 +218,5 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **The local chain is a rehearsal.** It ran six rounds with real miners and real orbit files of November, 240 times faster than
   life and with an easier pay threshold (2 rounds, a reference 5 times wider), so it proves the machinery, not the models.
 - No customer has been interviewed yet. The public testnet subnet (NetUID 823) was registered on 30 Dec 2026; until a round shows up on the
-  [results page](https://pugarhuda.github.io/edar/papan.html), nothing has been settled there. All nodes on it are ours so far.
+  [results page](https://pugarhuda.github.io/edar/papan.html), nothing has been settled there. All nodes on it are ours so far. They run on a home PC
+  without a public address: outside miners can take part, because validators fetch the files from them, but an outside validator cannot fetch ours yet.

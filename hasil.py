@@ -2,7 +2,8 @@
 python hasil.py ekspor FOLDER_OF_A_VALIDATOR NETUID   -> data/testnet/papan.json and the forecasts of every round,
                                                          also of rounds that nobody can know the answer to yet
 python hasil.py periksa [ROUND]                       scores the published forecasts again, from the public orbit files"""
-import hashlib, json, math, pathlib, sys
+import gzip, hashlib, json, math, pathlib, re, sys
+import numpy as np
 import langit as L
 import nilai, ramal
 from nilai import HOURS, LANES, SATS, Board, unpack
@@ -15,7 +16,25 @@ def misfit(f, T):
     """error / stated sigma, for every moment and axis: [[radial, along, across], ...]"""
     return [[round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
 
-def export(folder, netuid, truth=L.truth):
+def newest(sat, now):
+    """(folder, name) of the official GFZ prediction (CPF, made for laser stations) that was out at `now`, or None."""
+    x = []
+    for y in sorted({L.stamp(now - 3 * 86400, '%Y'), L.stamp(now, '%Y')}) if sat in L.DIR else []:
+        u = f'{L.GFZ}{L.DIR[sat]}/PRD/CPF/{y}/'; x += [(u, *a) for a in re.findall(r'href="(\w+_(\d{8})\.\d\.cpf\.gz)".*?(\d{4}-\d\d-\d\d \d\d:\d\d)', L.get(u).decode())]
+    x = [a[:2] for a in x if L.sec(a[3], '%Y-%m-%d %H:%M') <= now and L.sec(a[2], '%Y%m%d') > now - 3 * 86400]; return x[-1] if x else None
+
+def official(sat, now, t0):
+    """Positions [[x, y, z] per lead time] of that prediction, or None."""
+    n = newest(sat, now)
+    if not n: return None
+    p = [l.split() for l in gzip.decompress(L.get(''.join(n))).decode().splitlines() if l.startswith('10 ')]
+    x = np.array([[(int(r[2]) - 61041) * 86400 + float(r[3]), *map(float, r[5:8])] for r in p]); return L.at(x, np.array([t0 + h * 3600 for h in HOURS], float)).tolist()
+
+def misses(sets, T):
+    """{who: {sat: [distance to the measured position in metres, or None, per lead time]}}"""
+    return {w: {s: [None if y is None else round(math.dist(p[:3], y[:3]), 2) for p, y in zip(f[s], T[s])] for s in SATS if f.get(s)} for w, f in sets.items()}
+
+def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official):
     from gudang import Store
     S = Store(folder); d = json.loads(S.get((S.dir/'HEAD').read_text())); B = Board(d['since'], d['rounds']); done = {r for r, *_ in B.rounds}; wait = {int(r): {h: v[0] for h, v in e.items()} for r, e in d['pending'].items()}; F = {}
     for p in S.dir.iterdir():
@@ -25,11 +44,14 @@ def export(folder, netuid, truth=L.truth):
         if j.get('edar') == 1 and (r in done or wait.get(r, {}).get(h) == p.name) and unpack(b, r, h): F.setdefault(r, {})[h] = b.decode()
     (D/'ronde').mkdir(parents=True, exist_ok=True)
     for r, f in F.items(): (D/f'ronde/{r}.json').write_text(json.dumps(f, sort_keys=True))
-    old = json.loads((D/'papan.json').read_text()).get('misfit', {}) if (D/'papan.json').exists() else {}; Z = {}
+    old = json.loads((D/'papan.json').read_text()) if (D/'papan.json').exists() else {}; Z, M = ({r: v for r, v in old.get(k, {}).items() if int(r) in done} for k in ('misfit', 'miss'))
     for r, f in ((r, f) for r, f in F.items() if r in done):        # shown on the page only; the scores never depend on this
-        try: Z[str(r)] = old.get(str(r)) or (lambda T: {h: misfit(unpack(b.encode(), r, h), T) for h, b in f.items()})(truths(r, truth))
-        except Exception as e: print('no misfit for round', r, repr(e)[:100])
-    out = dict(misfit=Z, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
+        if str(r) in M: continue
+        try:
+            T = truths(r, truth); t0 = start(r); q = {h: unpack(b.encode(), r, h) for h, b in f.items()}
+            M[str(r)] = misses({**q, 'free': bar(t0), 'official': {s: gfz(s, t0 - ramal.AGE, t0) for s in SATS}}, T); Z[str(r)] = {h: misfit(v, T) for h, v in q.items()}
+        except Exception as e: print('round not measured yet:', r, repr(e)[:100])
+    out = dict(misfit=Z, miss=M, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
                pay={l: B.pay(l) for l in LANES}, need=nilai.MIN_N)
     (D/'papan.json').write_text(json.dumps(out)); print(len(out['rounds']), 'settled rounds,', len(out['waiting']), 'waiting')
 

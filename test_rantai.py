@@ -52,7 +52,8 @@ langit.truth = truth; bars = []; free = {s: [[x + 9 for x in S0[:3]] + g for g i
 def yard(t0): bars.append(t0); return free
 ramal.yardstick = yard; first = nilai.pack(old, 'budi', {s: rows for s in nilai.SATS}); v.pending = {old: {'budi': [v.store.put(first), 'aa']}, new - 14400: {}}
 class C:
-    async def at(self, b): return None
+    async def at(self, b): return self
+    async def query(self, *_): return []
 log = run(v.judge(C(), new)); assert set(v.pending) == {new - 14400, new} and list(v.pending[new]) == ['ani']       # copy and junk are out
 assert [x[:2] for x in log] == [(old, 'budi')] and log[0][2] == nilai.score({x: rows for x in nilai.SATS}, {x: [S0] * 4 + [None] for x in nilai.SATS}) and log[0][2]['posisi'] > 1.5 and v.board.rounds[0][0] == old and v.r == new
 assert all(t0 == R.start(old, 20) and now == R.due(old, 20) <= R.start(new, 20) for _, t0, now in asked) and len(asked) == len(nilai.SATS)
@@ -62,4 +63,35 @@ def boom(*_): raise OSError('no network')
 langit.truth = boom; v.pending[old] = {}; keep = v.dump()
 try: run(v.judge(C(), new + 14400)); assert 0
 except OSError: assert v.dump() == keep                                                                 # a failure changes nothing
+# a miner that hands its file to one validator only, at any moment it likes: all validators must still agree
+import time
+def split(moment, helper=False):
+    """Time runs 10 times faster; the file of eve is only for validator a, from `moment` (in graces after the round) on, and slowly."""
+    T = time.time(); g = 1; R.when = lambda r: (T + .4 * (r - 7)) * 1000; f = nilai.pack(7, 'eve', {s: rows for s in nilai.SATS}); sha = R.digest(f)
+    V = {n: R.Validator(1, tempfile.mkdtemp(), n, 100, g, n, lambda *a: 0) for n in 'ab'}; port = {'a': 1, 'b': 2, 'eve': 3, 'friend': 4}
+    def download(ip, p, x, cap, sec, me):
+        if p < 3: return V['ab'[p - 1]].store.get(x)
+        if x == sha and me == 'a' and time.time() > T + .4 * moment and (p == 3 or helper): time.sleep(.08); return f
+    async def ax(*_): return {h: ('1.1.1.1', p) for h, p in port.items()}
+    R.download, R.axons = download, ax
+    class V0:
+        async def query(self, *_): return [True, True, False, False]
+    async def both(): return await asyncio.gather(*(v.collect(None, V0(), 7, {'eve': sha}, {h: p - 1 for h, p in port.items()}) for v in V.values()))
+    a, b = run(both()); return [set(x) for x in (a, b)]
+assert split(0) == [{'eve'}] * 2                                                                        # an honest late start still counts
+for m in (2.6, 2.9, 3.2, 3.6, 3.9):
+    for helper in (False, True): a, b = split(m, helper); assert a == b, f'validators disagree when the file comes at {m}'
+# 100 accounts whose servers hang must not keep an honest file out
+def crowd():
+    T = time.time(); R.when = lambda r: (T + .4 * (r - 7)) * 1000; f = b'honest'; v = R.Validator(1, tempfile.mkdtemp(), 'a', 100, 1, 'a', lambda *a: 0); hks = {f'slow{i}': i for i in range(100)} | {'ani': 100}
+    def download(ip, p, x, cap, sec, me): return f if p == 101 else time.sleep(.5)
+    async def ax(*_): return {h: ('1.1.1.1', i + 1) for h, i in hks.items()}
+    R.download, R.axons = download, ax
+    return run(v.collect(None, C(), 7, {h: R.digest(f) if h == 'ani' else R.digest(h.encode()) for h in hks}, hks)), time.time() - T
+got, took = crowd(); assert got == {'ani': b'honest'} and took < 4, took
+# a new validator asks the other validators first: hanging servers of miners must not delay it
+v, w = val(), val('new'); v.r = 7; v.pending = {7: {'ani': [v.store.put(b'file'), 'aa']}}; v.save(); asked = []
+def download(ip, p, x, cap, sec, me): asked.append(p); return v.store.get(x) if p == 101 else None
+async def ax(*_): return {f'slow{i}': ('1.1.1.1', i + 1) for i in range(100)} | {'a': ('1.1.1.1', 101)}
+R.download, R.axons = download, ax; run(w.adopt(chain({'slow1': (0, False, None), 'a': (5, True, [])}), R.digest(v.dump()))); assert w.dump() == v.dump() and asked == [101, 101], asked
 print('ok')

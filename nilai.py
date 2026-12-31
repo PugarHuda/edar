@@ -15,7 +15,10 @@ MAX_BYTES = 16384
 CLIP = {'posisi': (-2., 3.), 'yakin': (-2., 3.)}   # one lucky or terrible moment cannot decide a round
 MISS = -1.                                          # score of a round without a valid forecast
 WINDOW = 28                                         # rounds that count (two weeks at two a day)
-MIN_N = 6; Z = 2.33                                 # rounds needed at least; 99% one-sided
+MIN_N = 6                                           # rounds needed at least
+# 99% one-sided after n = 2, 3, ... 28 rounds (Student t: with few rounds the spread itself is a guess); see hoki.py
+T99 = dict(enumerate([31.821, 6.965, 4.541, 3.747, 3.365, 3.143, 2.998, 2.896, 2.821, 2.764, 2.718, 2.681, 2.65, 2.624, 2.602, 2.583, 2.567, 2.552,
+                      2.539, 2.528, 2.518, 2.508, 2.5, 2.492, 2.485, 2.479, 2.473], 2))
 FULL = math.log(2)                                  # proven improvement that earns the whole emission
 TAKE = .1                                           # proven lead (10% less error) that takes over the whole share of the best
 # REF[sat][hour] = one-sigma error of the starter model in metres (radial, along, across); see kalibrasi.py
@@ -83,7 +86,7 @@ class Board:
         def sure(bar):
             d = [val(h, s) - bar(s, b) for r, s, b in self.rounds if r >= self.since[h][0]]; n = len(d)
             if n < MIN_N: return 0.
-            m = sum(d) / n; return m - Z * math.sqrt(sum((x - m)**2 for x in d) / (n - 1) / n)
+            m = sum(d) / n; return m - T99[n] * math.sqrt(sum((x - m)**2 for x in d) / (n - 1) / n)
         return sure(lambda s, b: val(best, s)) if best else min(sure(lambda s, b: 0.), sure(lambda s, b: b[k]))
 
     def ladder(self, lane: str) -> list:
