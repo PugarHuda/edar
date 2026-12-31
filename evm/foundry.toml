@@ -1,0 +1,4 @@
+[profile.default]
+solc = "0.8.28"
+evm_version = "paris"
+optimizer = true

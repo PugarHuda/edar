@@ -21,4 +21,7 @@ const Q = k => Array.from({ length: 1500 }, (_, i) => ({ file: 'f' + i, e: [100 
 assert(Math.abs(W(1 / 3).missed - .435) < .03, W(1 / 3)); assert(H.missed < .015, H); assert(Math.abs(W(3).moves / H.moves - 5.3) < .3, [W(3), H])
 assert(Math.abs(P.cost(Q(1 / 3), { other: 0, fix: [3, 3, 3] }).moves / H.moves - 1) < .01)
 assert.deepEqual(P.cost(Q(300), { other: 0 }), { moves: 0, missed: 1 })                    // so unsure that no pass ever looks dangerous
+// the badge names the worst of the three directions, says who checked, and does not exist for a handful of files
+const row = (files, ...ratio) => ({ from: 6, to: 12, files, ratio }), B = P.badge(row(24, 1.1, .4, 1.05), '2026-12-31'); assert(B.includes('0.40 times') && B.includes('24 files') && B.includes('checked by its owner') && B.includes('2026-12-31'), B)
+assert(P.badge(row(24, 1.1, 1.3, 2.8), 'x').includes('2.80 times')); assert.equal(P.badge(row(19, 1, 1, 1), 'x'), ''); assert(!/<script|onload/.test(B))
 console.log('ok')

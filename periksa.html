@@ -21,7 +21,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 <p id="clead"></p>
 <div class="sheet"><table><thead><tr><th>Uncertainty</th><th>Moves for every real hit</th><th>Real hits without a warning</th></tr></thead><tbody id="crows"></tbody></table></div>
 <p class="set">Move above a chance of 1 in <input id="cL" type="number" value="10000" min="10" step="any" aria-label="Limit: 1 in this many">, combined radius of both satellites <input id="cA" type="number" value="20" min="0.1" step="any" aria-label="Combined radius in metres"> m, the other one known to <input id="cO" type="number" value="20" min="0" step="any" aria-label="Uncertainty of the other satellite in metres"> m.</p>
-<p class="soft">Your errors are real, the passes are made up: another satellite crosses from every side, equally likely at every distance. The repair is tested on the files it was made from, so expect a little less on new ones.</p></div><ul id="notes"></ul></div>
+<p class="soft">Your errors are real, the passes are made up: another satellite crosses from every side, equally likely at every distance. The repair is tested on the files it was made from, so expect a little less on new ones.</p></div><div id="lencana" hidden><h2>A badge for your site</h2><p>It shows the worst of the three directions and says that you did the check yourself. Whoever doubts it needs your files, so publish their fingerprints below.</p><div id="badge"></div><button id="save">Save the badge (SVG)</button></div><ul id="notes"></ul></div>
 <div id="seal" hidden><h2>Prove that you did not pick the good days</h2>
 <p>Anyone can show the forecasts that went well. Publish the fingerprint (SHA-256) of every forecast while the satellite is still on its way. Later you show the files, and whoever drops them here sees the same fingerprints. A fingerprint tells nobody what is in the file, but it does show that you made one.</p>
 <div class="sheet"><table><thead><tr><th>Forecast</th><th>Fingerprint</th></tr></thead><tbody id="shas"></tbody></table></div>
@@ -43,7 +43,7 @@ function show(demo){
  const bad=[...E.F,...E.G];$('out').hidden=!(S.F.length&&S.G.length)&&!bad.length;if($('out').hidden)return
  const c=compare(S.F,S.G),B=summary(c.rows),files=new Set(c.rows.map(r=>r.file)).size
  $('sheet').hidden=$('how').hidden=$('costs').hidden=!B.length
- if(B.length){const top=B.reduce((a,b)=>b.files>=a.files?b:a);$('head').textContent=`Along the track the stated uncertainty was ${say(top.ratio[1])}`;costs(c.rows,top)
+ if(B.length){const top=B.reduce((a,b)=>b.files>=a.files?b:a);$('head').textContent=`Along the track the stated uncertainty was ${say(top.ratio[1])}`;costs(c.rows,top);const g=demo?'':badge(top,new Date().toISOString().slice(0,10));$('lencana').hidden=!g;$('badge').innerHTML=g
   $('lead').textContent=`${top.from} to ${Math.round(top.to)} hours ahead, from ${top.files} file(s). `+(files<20?'That is too few files for a firm answer. ':'')+(demo?'These are our own forecasts of 23 December 2026 for four satellites (the fifth had just fired its engine), checked against the measured orbits of the German and European space data centres (GFZ, ESA).':'')
  }else{$('head').textContent='Nothing to compare yet';$('lead').textContent=S.F.length&&S.G.length?'No forecast could be matched with a reference.':'Add files on both sides.'}
  const row=b=>{const r=document.createElement('tr');for(const v of[b.to>1e6?`over ${b.from}`:`${b.from} to ${Math.round(b.to)}`,b.files,b.miss<10?b.miss.toFixed(1)+' m':Math.round(b.miss)+' m',...b.ratio.map(x=>x.toFixed(2))]){const d=document.createElement('td');d.textContent=v;r.append(d)}return r}
@@ -55,6 +55,7 @@ function seals(){$('seal').hidden=!H.size;$('shas').replaceChildren(...[...H].ma
 async function add(k,files){for(const f of files){try{if(f.size>50e6)throw Error(`${f.name} is larger than 50 MB`);const b=await f.arrayBuffer();S[k].push(...parse(f.name,new TextDecoder().decode(b)));if(k=='F'){H.set(await sha(b),f.name);seals()}}catch(e){E[k].push(e.message)}}show()}
 for(const k of 'FG'){const d=$('d'+k);$('i'+k).onchange=e=>{add(k,[...e.target.files]);e.target.value=''};d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');add(k,[...e.dataTransfer.files])}}
 for(const i of['cL','cA','cO'])$(i).oninput=()=>costs()
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('badge').innerHTML],{type:'image/svg+xml'}));a.download='orbit-uncertainty.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const reset=()=>{H.clear();seals();for(const k of 'FG'){S[k]=[];E[k]=[]}show()};$('clear').onclick=reset
 $('demo').onclick=async()=>{reset();try{const j=await(await fetch('data/contoh.json')).json();for(const[k,o]of[['F',j.forecast],['G',j.truth]])for(const[n,t]of Object.entries(o))S[k].push(...parse(n,t));show(true)}catch{E.F.push('The example could not be loaded.');show()}}
 if(location.hash==='#demo')$('demo').click()

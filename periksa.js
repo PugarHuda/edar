@@ -86,4 +86,7 @@ function cost(rows, { size = 20, other = 20, limit = 1e-4, fix = [1, 1, 1] } = {
   }
   const n = Object.keys(by).length; return { moves: moves / n, missed: Math.min(1, +(missed / n).toFixed(9)) }
 }
-if (typeof module !== 'undefined') module.exports = { T, parse, at, rtn, compare, summary, cost, BINS }
+function badge(b, day) { // SVG for the operator's own site. It names the worst direction, and that the owner did the check. '' if there are too few files to say anything
+    if (b.files < 20) return ''; const w = b.ratio.reduce((x, y) => Math.abs(Math.log(y)) > Math.abs(Math.log(x)) ? y : x), a = `True orbit error: ${w.toFixed(2)} times the stated one`, c = `worst direction, ${b.from} to ${Math.round(b.to)} h ahead, ${b.files} files, ${day}, checked by its owner with Edar`
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="64" viewBox="0 0 560 64" role="img" aria-label="${a}; ${c}" style="max-width:560px;font-family:Segoe UI,Helvetica,Arial,sans-serif"><rect width="560" height="64" rx="4" fill="#10253a"/><text x="18" y="28" style="font-size:19px;font-weight:600;fill:#fff">${a}</text><text x="18" y="49" style="font-size:13px;fill:#c4d3df">${c}</text></svg>` }
+if (typeof module !== 'undefined') module.exports = { T, parse, at, rtn, compare, summary, cost, badge, BINS }

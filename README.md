@@ -211,6 +211,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `satelit_baru.py`, `jadwal.py` | test of five more satellites: precise enough, is there room to win, and do they help on the clock of the live rounds? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data. The page also makes fingerprints of forecasts, to publish before the outcome is known |
+| `TESTED.md`, `deck.html` | what others tried and found; slides |
+| `evm/`, `Dockerfile` | optional: a deposit behind a forecast, on the testnet EVM; practice and mining in a container |
 | `hasil.py`, `papan.html`, `awasi.py` | published testnet results, the recheck, and the comparison with the chain |
 | `laser.py` | the truth against laser distances measured from the ground |
 | `badai.py` | the forecasts and their uncertainty in two solar storms |

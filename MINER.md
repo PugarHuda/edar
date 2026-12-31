@@ -13,6 +13,8 @@ the real rules:
 [![a new miner](https://github.com/PugarHuda/edar/actions/workflows/miner-baru.yml/badge.svg)](https://github.com/PugarHuda/edar/actions/workflows/miner-baru.yml)
 Every Monday an empty machine runs these commands with 6 rounds. On 30 Dec 2026 it took about two minutes from clone to score.
 
+With Docker instead: `docker build -t edar . && docker run --rm edar` practises with the free model; the lines at the top of the `Dockerfile` show how to mine with it.
+
 `model.py` is our better model. It is public too, but an exact copy of a miner that was there first earns nothing.
 Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
 Either way the miner corrects them with its own settled misses (`jujur.py`). That alone does not get the free model paid.
