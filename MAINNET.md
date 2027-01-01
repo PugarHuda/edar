@@ -26,9 +26,17 @@ tested and nobody has agreed to pay, so we give no forecast of revenue. Part of 
 | 2. Outside miners | At least 3 that are not ours, and one of them beats our better model or finds a hole in the rules |
 | 3. Users | 5 conversations with operators, insurers or researchers, and 2 that check their own files with the tool |
 | 4. Paid pilot | 1 operator or insurer that pays anything at all for a report |
-| 5. Mainnet | Steps 1-4 done, and the registration funded, for example through a Bitstarter crowdfund |
+| 5. Mainnet | Steps 1-4 done, and the registration funded, for example through a crowdloan (below) or a Bitstarter crowdfund |
 
 If step 3 or 4 fails, we do not register. The report card and the checker stay online for free; they cost nothing to run.
+
+### Paying for the registration with a crowdloan
+Bittensor can do this itself: `btcli tx create-crowdloan` collects the registration cost, and when the goal is reached it registers a leased subnet (`register-leased-network`).
+We would run the subnet; the backers receive a fixed share of the **owner's** emission (not of the miners' part) until a block that is fixed at the start. After it
+`terminate-lease` hands the subnet to us. If the goal is not reached, the money can be refunded.
+
+What half of the owner share for the backers would mean, at the prices above: 1.0 TAO a day at the 10th percentile, so 240 days until 240 TAO are back; 2.3 TAO a day for a median subnet, 104 days.
+Both can turn out worse, and the alpha price can fall to nothing. We would show backers this table and the steps above. No crowdloan is open, and we have not asked anybody for money.
 
 ## Scaling
 - **More satellites.** A satellite can only be scored where a precise orbit is published. An operator that shares its measured orbit can add its own:
@@ -40,6 +48,9 @@ If step 3 or 4 fails, we do not register. The report card and the checker stay o
   (t = 2.5 after ten rounds for both), and the average gain, which sets the pay, falls from 0.56 to 0.37. Rounds would also settle after two days instead of 32 hours. So more satellites
   help only if their orbits come out quickly, or if the rounds start just after the files. The general
   [terms of UCAR's data repositories](https://www.ucar.edu/terms-of-use/data) are CC BY 4.0, so commercial use with credit is allowed.
+- **A spare source of truth.** Three of the five satellites depend on one server (GFZ), which went silent on 31 December. We looked for a second public source for the same satellites and found none without
+  an account. Sentinel-3A/B and Sentinel-6 would be independent of GFZ: their quick orbits appear in the Copernicus Data Space within about half an hour. Downloading them needs a free account
+  for every validator and miner, so they are not in the rules. Until then a source that stays away is [voted away](README.md), and the round counts with the rest.
 - **GPS is a later candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is
   not scored yet: the forecasts are already good to centimetres, so we first have to check that there is room to win.
 - **More miners.** 128 places. A forecast is about 3 KB, so the load on validators grows slowly.

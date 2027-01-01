@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edar: status</title>
+<style>
+:root{color-scheme:light;--sky:#dfe9f1;--sheet:#f7fafc;--ink:#10253a;--soft:#4b6176;--line:#b9cad8;--blue:#257de0}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 24px 72px}h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;font-weight:600;letter-spacing:-.015em;margin:0 0 14px;max-width:24ch;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-width:66ch;margin:0 0 14px}.soft{color:var(--soft)}a{color:inherit}.name{font-size:21px;font-weight:600;margin-bottom:34px}.name a{text-decoration:none}
+.sheet{background:var(--sheet);border-radius:3px;padding:18px;margin-top:26px;overflow-x:auto}svg{display:block;width:100%;min-width:560px;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}.v{fill:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
+button,select{font:inherit;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:3px;background:none;color:var(--ink);cursor:pointer}button:disabled{opacity:.5;cursor:default}.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:26px 0 0}.ok,.bad{font-weight:600}.hash{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere;text-align:left}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style></head><body><main>
+<div class="name"><a href="halaman.html">Edar</a></div>
+<h1 id="head">Status</h1><p id="lead">Loading.</p>
+<h2>Where the truth comes from</h2><p>Our node asks both servers once an hour. This list only grows when something changes, so a quiet list is good news.</p>
+<div class="sheet"><table><thead><tr><th>Source</th><th>Satellites</th><th>Now</th><th>Since (UTC)</th></tr></thead><tbody id="src"></tbody></table></div>
+<div id="outbox" hidden><h2>Outages</h2><div class="sheet"><table><thead><tr><th>Source</th><th>From (UTC)</th><th>To (UTC)</th><th>Hours</th></tr></thead><tbody id="out"></tbody></table></div></div>
+<h2>Every round</h2><p>Two rounds a day, also the ones that went wrong.</p>
+<div class="sheet"><table><thead><tr><th>Round</th><th>Forecast starts (UTC)</th><th>Forecasts</th><th>State</th></tr></thead><tbody id="rounds"></tbody></table></div>
+<h2>When a source stays away</h2><p>Validators wait two days. Then they vote on chain, and with more than half of the stake a round is judged without the satellites of that source. Until then nothing is settled and the weights stay as they were. Miners keep handing in forecasts for the satellites they can see.</p>
+</main><script>
+const $=i=>document.getElementById(i),td=a=>{const r=document.createElement('tr');for(const v of a){const c=document.createElement('td');c.textContent=v;r.append(c)}return r},get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})
+const NAME={esa:['ESA (Copernicus)','Sentinel-1C, Sentinel-1D'],gfz:['GFZ Potsdam','GRACE-FO 1 and 2, TerraSAR-X']},start=r=>new Date((1692803367+3*(r+39))*1000).toISOString().slice(0,16).replace('T',' ')
+Promise.all([get('data/testnet/status.json'),get('data/testnet/papan.json')]).then(([S,d])=>{
+ const last={},down={};for(const[t,s,u]of S){last[s]=[t,u];if(!u)down[s]=t;else if(down[s]){$('out').append(td([NAME[s][0],down[s],t,((Date.parse(t+'Z')-Date.parse(down[s]+'Z'))/36e5).toFixed(0)]));down[s]=null}}
+ for(const s in down)if(down[s])$('out').append(td([NAME[s][0],down[s],'still away',((Date.now()-Date.parse(down[s]+'Z'))/36e5).toFixed(0)]));$('outbox').hidden=!$('out').children.length
+ for(const[s,[t,u]]of Object.entries(last))$('src').append(td([...NAME[s],u?'reachable':'cannot be reached',t]))
+ const away=Object.entries(last).filter(([,x])=>!x[1]).map(([s])=>NAME[s][0]),W=d.entries||{},R=[...d.rounds.map(x=>[x.round,Object.keys(x.scores).length,'settled'+((d.away||{})[x.round]?', without '+d.away[x.round].map(s=>NAME[s][0]).join(' and '):'')]),...d.waiting.map(r=>[r,W[r]??'-','waiting for the satellites'])].sort((a,b)=>b[0]-a[0])
+ $('rounds').append(...R.map(([r,n,t])=>td([r,start(r),n,n===0?t+'; no miner handed in':t])))
+ $('head').textContent=away.length?away.join(' and ')+' cannot be reached':'Everything works';$('lead').textContent=`${d.rounds.length} rounds settled, ${d.waiting.length} waiting. Testnet subnet ${d.netuid}.`+(away.length?' Rounds wait until the source is back, or until the validators vote.':'')
+}).catch(()=>{$('lead').textContent='The status could not be loaded.'})
+</script></body></html>

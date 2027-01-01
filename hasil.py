@@ -55,10 +55,11 @@ def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air
         try:
             gone = d.get('away', {}).get(str(r), []); T = truths(r, truth, gone); t0 = start(r); q = {h: unpack(b.encode(), r, h) for h, b in f.items()}
             free = bar(t0, [s for s in SATS if L.SOURCE[s] not in gone]); M[str(r)] = misses({**q, 'free': free, 'official': {s: gfz(s, t0 - ramal.AGE, t0) for s in SATS if L.SOURCE[s] not in gone}}, T); Z[str(r)] = {h: misfit(v, T) for h, v in {**q, 'free': free}.items()}
+            (D/'benar').mkdir(exist_ok=True); (D/f'benar/{r}.json').write_text(json.dumps(dict(start=start(r), truth={s: [None if x is None else list(map(float, x)) for x in v] for s, v in T.items()}, free=free)))      # for ronde.html
         except Exception as e: print('round not measured yet:', r, repr(e)[:100])
     for r in sorted(done - set(map(int, W))):                        # strongest ap (3-hourly storm index) during the flight
         if q := [v for e, v in air(start(r) + 97200, 2) if start(r) < e < start(r) + 97200]: W[str(r)] = max(q)
-    out = dict(away=d.get('away', {}), misfit=Z, miss=M, ap=W, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
+    out = dict(since=B.since, away=d.get('away', {}), misfit=Z, miss=M, ap=W, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), entries={r: len(e) for r, e in d['pending'].items()}, rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
                pay={l: B.pay(l) for l in LANES}, need=nilai.MIN_N)
     (D/'papan.json').write_text(json.dumps(out)); print(len(out['rounds']), 'settled rounds,', len(out['waiting']), 'waiting')
 

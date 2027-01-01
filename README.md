@@ -12,7 +12,7 @@
 **Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test) ·
 **Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html · **Promise against reality:** https://pugarhuda.github.io/edar/sasaran.html ·
 **Testnet NetUID: 823** (registered 30 Dec 2026) · **Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md) · **Dataset:** [Hugging Face](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts) ·
-**Plan and costs:** [MAINNET.md](MAINNET.md)
+**Plan and costs:** [MAINNET.md](MAINNET.md) · **Score a round in your browser:** https://pugarhuda.github.io/edar/ronde.html · **Status:** https://pugarhuda.github.io/edar/status.html · **Open models:** https://pugarhuda.github.io/edar/model.html
 
 Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
 to other operators in August 2026. Edar does something else. It is an independent judge of orbit forecasts: how close they were,
@@ -200,7 +200,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
 `test_gudang.py` (downloads from strangers), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
-`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `test_skor.py` (two programs, one set of rules; needs node), `test_garansi.py`, `test_latihan.py`, `test_papan_model.py`, `test_status.py`, `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -217,6 +217,10 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `TESTED.md`, `deck.html` | what others tried and found; slides |
 | `evm/`, `Dockerfile` | optional: a deposit behind a forecast, on the testnet EVM; practice and mining in a container |
 | `hasil.py`, `papan.html`, `awasi.py` | published testnet results, the recheck, and the comparison with the chain |
+| `skor.js`, `ronde.html` | the pay rules written a second time, in JavaScript, and a page that scores a round with them and compares the truth with ESA's own files |
+| `status.py`, `status.html` | which sources can be reached, and every round, also the missed ones |
+| `garansi.py` | the verdict behind a deposit, computed from the published rounds |
+| `papan_model.py`, `model.html` | ranking of the open models |
 | `laser.py` | the truth against laser distances measured from the ground |
 | `badai.py` | the forecasts and their uncertainty in two solar storms |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts, and widens it in a storm; test in `bukti-jujur.txt` |

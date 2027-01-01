@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edar: open models</title>
+<style>
+:root{color-scheme:light;--sky:#dfe9f1;--sheet:#f7fafc;--ink:#10253a;--soft:#4b6176;--line:#b9cad8;--blue:#257de0}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 24px 72px}h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;font-weight:600;letter-spacing:-.015em;margin:0 0 14px;max-width:24ch;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-width:66ch;margin:0 0 14px}.soft{color:var(--soft)}a{color:inherit}.name{font-size:21px;font-weight:600;margin-bottom:34px}.name a{text-decoration:none}
+.sheet{background:var(--sheet);border-radius:3px;padding:18px;margin-top:26px;overflow-x:auto}svg{display:block;width:100%;min-width:560px;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}.v{fill:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
+button,select{font:inherit;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:3px;background:none;color:var(--ink);cursor:pointer}button:disabled{opacity:.5;cursor:default}.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:26px 0 0}.ok,.bad{font-weight:600}.hash{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere;text-align:left}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style></head><body><main>
+<div class="name"><a href="halaman.html">Edar</a></div>
+<h1>Open models, ranked</h1><p id="lead">Loading.</p>
+<div class="sheet"><table><thead><tr><th>Model</th><th>Lead, position</th><th>Lead, honesty</th><th>Rounds better than free</th><th>Scored on</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Add yours</h2><p>Open a pull request with <code>models/yourname.py</code>, starting from <a href="https://github.com/PugarHuda/edar/blob/main/models/contoh.py">this example</a>. GitHub scores it on the last 10 rounds and shows the table in the pull request. You need no wallet. After it is merged it is scored again every Monday and Thursday.</p>
+<p>This is practice. The days are already over, so a model can be tuned to them, and nobody is paid here. Pay needs forecasts that were on chain before the satellites got there: <a href="papan.html">testnet results</a>.</p>
+</main><script>
+const $=i=>document.getElementById(i),td=a=>{const r=document.createElement('tr');for(const v of a){const c=document.createElement('td');c.textContent=v;r.append(c)}return r},s=x=>(x>0?'+':'')+x.toFixed(2)
+fetch('data/model.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{$('lead').textContent='Average lead over the free starter model on past days. 0 is equal to it, +0.69 means half its error.'
+ $('rows').append(...d.map(m=>{const r=td([m.name,s(m.position-m.free[0]),s(m.honesty-m.free[1]),`${m.better} of ${m.rounds}`,m.day]),a=document.createElement('a');a.href='https://github.com/PugarHuda/edar/blob/main/models/'+m.name+'.py';a.textContent=m.name;r.firstChild.replaceChildren(a);return r}))
+}).catch(()=>{$('lead').textContent='No model has been scored yet. The next run is on Monday or Thursday.'})
+</script></body></html>

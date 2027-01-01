@@ -17,6 +17,7 @@ air = lambda now, days: [(H.start(R0) + 3 * 3600 * i, 5. + 60 * (i == 9)) for i 
 H.export(S.dir, 7, truth, bar, gfz, air); assert json.loads((H.D/'papan.json').read_text())['ap'] == {str(R0): 5.}                 # strongest ap while the satellites fly, not after
 m = json.loads((H.D/'papan.json').read_text())['miss'][str(R0)]
 assert m['official'] == {'GF1': [40.] * 5} and m['free']['S1C'] == [3.] * 5 and m['budi']['TSX'] == [30.] * 5 and set(m) == {'official', 'free', 'ani', 'budi'}, m
+b = json.loads((H.D/f'benar/{R0}.json').read_text()); assert nilai.score(nilai.unpack(f['ani'], R0, 'ani'), b['truth'], b['free']) == B.rounds[0][1]['ani'] or [*nilai.score(nilai.unpack(f['ani'], R0, 'ani'), b['truth'], b['free']).values()] == B.rounds[0][1]['ani']; assert json.loads((H.D/'papan.json').read_text())['since'] == B.since   # enough to redo the sum in a browser
 assert not list((H.D/'state').iterdir())                                                 # the validators have sealed it until the next round
 new = S.put(json.dumps(dict(round=R1 + 14400, pending={}, since=B.since, rounds=B.rounds)).encode()); (S.dir/'HEAD').write_text(new)
 H.export(S.dir, 7, truth, bar, gfz, None); assert [(p.name, p.read_bytes()) for p in (H.D/'state').iterdir()] == [(f'{R1}.json', S.get(sha))]; (S.dir/'HEAD').write_text(sha)

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edar: check a round</title>
+<style>
+:root{color-scheme:light;--sky:#dfe9f1;--sheet:#f7fafc;--ink:#10253a;--soft:#4b6176;--line:#b9cad8;--blue:#257de0}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 24px 72px}h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;font-weight:600;letter-spacing:-.015em;margin:0 0 14px;max-width:24ch;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-width:66ch;margin:0 0 14px}.soft{color:var(--soft)}a{color:inherit}.name{font-size:21px;font-weight:600;margin-bottom:34px}.name a{text-decoration:none}
+.sheet{background:var(--sheet);border-radius:3px;padding:18px;margin-top:26px;overflow-x:auto}svg{display:block;width:100%;min-width:560px;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}.v{fill:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
+button,select{font:inherit;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:3px;background:none;color:var(--ink);cursor:pointer}select{max-width:100%}td{white-space:nowrap}td.hash{white-space:normal}button:disabled{opacity:.5;cursor:default}.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:26px 0 0}.ok,.bad{font-weight:600}.hash{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere;text-align:left}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style></head><body><main>
+<div class="name"><a href="halaman.html">Edar</a></div>
+<h1>Score a round yourself, in this browser</h1>
+<p>This page takes the published forecasts and the measured positions of one round and does the sum again, with a second program (<a href="https://github.com/PugarHuda/edar/blob/main/skor.js">skor.js</a>). The validators run <a href="https://github.com/PugarHuda/edar/blob/main/nilai.py">another one</a>. If either has a mistake, the numbers differ.</p>
+<div class="pick"><label for="which">Round</label><select id="which"></select></div>
+<p id="what" style="margin-top:18px" aria-live="polite">Loading.</p>
+<div class="sheet"><table><thead><tr><th>Forecast by</th><th>Position, here</th><th>Position, published</th><th>Honesty, here</th><th>Honesty, published</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="paybox" hidden><h2>And the pay</h2><p>From the scores of all settled rounds, by the same second program.</p><div class="sheet"><table><thead><tr><th>Miner</th><th>Position, here</th><th>Position, published</th><th>Honesty, here</th><th>Honesty, published</th><th></th></tr></thead><tbody id="pays"></tbody></table></div></div>
+<h2>Is this really where the satellites were?</h2><p>The positions above are in our repository, so you would have to trust us for them. For Sentinel-1 your browser can ask the European Space Agency's own files instead. It loads up to ten of them, about 6 MB.</p>
+<div class="pick"><button id="esa">Compare with the files of ESA</button></div><p id="esaout" style="margin-top:14px" aria-live="polite"></p>
+<div class="sheet" id="esabox" hidden><table><thead><tr><th>Satellite</th><th>Time (UTC)</th><th>Distance between ours and ESA's</th><th>File</th></tr></thead><tbody id="esarows"></tbody></table></div>
+<h2>Was the forecast really made before?</h2><p>A miner puts the sha256 of its file on chain before the forecast starts. These are the hashes of the files that were scored here; <code>python awasi.py</code> compares them with the chain.</p>
+<div class="sheet"><table><tbody id="hashes"></tbody></table></div>
+</main><script src="skor.js"></script><script>
+const $=i=>document.getElementById(i),row=(a,good)=>{const r=document.createElement('tr');for(const v of a){const c=document.createElement('td');c.textContent=v;r.append(c)}if(good!==undefined){const c=document.createElement('td');c.className=good?'ok':'bad';c.textContent=good?'same':'DIFFERENT';r.append(c)}return r}
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(u+': '+r.status);return r.json()}),f=x=>x.toFixed(3),short=h=>h.length>40&&!h.includes(' ')?h.slice(0,6)+'…'+h.slice(-4):h,time=t=>new Date((t+1767225600)*1000).toISOString().slice(0,16).replace('T',' ');let now=null
+async function show(r,P,box){ // P: the published scores; box: {start, truth, free, files}
+ now=box;const T=box.truth,n=Object.values(T).flat().filter(Boolean).length,y=score(box.free,T,box.free);for(const i of['rows','hashes','esarows'])$(i).replaceChildren();$('esabox').hidden=true;$('esaout').textContent='';$('esa').disabled=false
+ $('what').textContent=(box.note?box.note+' ':'')+`The forecasts start at ${time(box.start)} UTC. ${n} positions of ${Object.values(T).filter(v=>v.some(Boolean)).length} satellites count. 0 is the typical error of the free model, 0.69 means half of it.`
+ const near=(a,b,t)=>Math.abs(a-b)<t,put=(name,a,b,t)=>$('rows').append(row([name,f(a.posisi),f(b[0]),f(a.yakin),f(b[1])],near(a.posisi,b[0],t)&&near(a.yakin,b[1],t)))
+ put('Free model',y,P.yardstick,2e-3);for(const[h,b]of Object.entries(P.scores)){const t=box.files[h];if(!t){$('rows').append(row([short(h),'no file','','',''],false));continue}put(short(h),score(unpack(t,r,h),T,box.free),b,1e-4)
+  const d=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))),c=row([short(h),[...d].map(x=>x.toString(16).padStart(2,'0')).join('')]);c.lastChild.className='hash';$('hashes').append(c)}}
+const at=(s)=>Date.UTC(+s.slice(0,4),s.slice(4,6)-1,+s.slice(6,8),+s.slice(9,11),+s.slice(11,13),+s.slice(13,15))/1000-1767225600,S3='https://s1-orbits.s3.us-west-2.amazonaws.com/'
+// ESA gives a position every 10 seconds, not on the minute: a smooth curve through the ten nearest ones
+const between=(p,t)=>[1,2,3].map(k=>p.reduce((s,a,i)=>s+a[k]*p.reduce((l,b,j)=>j===i?l:l*(t-b[0])/(a[0]-b[0]),1),0))
+$('esa').onclick=async()=>{const b=now;$('esa').disabled=true;$('esabox').hidden=false;$('esarows').replaceChildren();let n=0,worst=0
+ try{for(const s of['S1C','S1D']){const day=t=>new Date((t+1767225600)*1000).toISOString().slice(0,10).replaceAll('-',''),names=(await Promise.all([0,1,2].map(k=>fetch(`${S3}?list-type=2&prefix=AUX_RESORB/${s}_OPER_AUX_RESORB_OPOD_${day(b.start+k*86400)}`).then(r=>r.text())))).flatMap(x=>[...x.matchAll(/<Key>([^<]*_OPOD_(\w{15})_V(\w{15})_(\w{15})\.EOF)<\/Key>/g)]).sort((a,c)=>a[2]<c[2]?-1:1)
+  for(const[i,h]of[1,3,6,12,24].entries()){const x=b.truth[s][i],t=b.start+h*3600;if(!x)continue;$('esaout').textContent=`Reading ${s}, ${h} h ahead.`
+   let hit=null,name;for(const q of names.filter(q=>at(q[3])+120<=t&&t<at(q[4])-180)){const m=[...(await(await fetch(S3+q[1])).text()).matchAll(/<UTC>UTC=(.*?)<\/UTC>[\s\S]*?<X[^>]*>(.*?)<\/X>\s*<Y[^>]*>(.*?)<\/Y>\s*<Z[^>]*>(.*?)<\/Z>/g)].map(a=>[Date.parse(a[1]+'Z')/1000-1767225600+(+('0'+a[1].slice(19))-Math.floor(1e3*('0'+a[1].slice(19)))/1e3),+a[2],+a[3],+a[4]]),k=m.findIndex(a=>a[0]>t);if(k>=5&&k+5<=m.length){hit=between(m.slice(k-5,k+5),t);name=q[1].split('/')[1];break}}
+   const d=hit?Math.hypot(...hit.map((v,k)=>v-x[k])):null;if(d!==null){n++;worst=Math.max(worst,d)}$('esarows').append(row([s,time(t),d===null?'no file covers this moment':d.toFixed(3)+' m',name||'']))}}
+  $('esaout').textContent=n?`${n} positions compared, the largest difference is ${worst.toFixed(3)} m.`:'No position could be compared.'}catch(e){$('esaout').textContent='The files of ESA could not be read: '+e.message}$('esa').disabled=false}
+;(async()=>{const d=await get('data/testnet/papan.json'),R=d.rounds.filter(x=>Object.keys(x.scores).length).map(x=>x.round).reverse()
+ const ex=await get('data/contoh_ronde.json');for(const r of R)$('which').append(new Option(r,r));$('which').append(new Option('Example, November 2026 (not from the testnet)','ex'))
+ const go=async()=>{try{const v=$('which').value;if(v==='ex')return await show(ex.round,ex,{...ex,note:'This is an example, not a testnet round: two models on real orbits, two Sentinels only.'+(R.length?'':' No testnet round is settled yet.')})
+  const[t,w]=await Promise.all([get(`data/testnet/benar/${v}.json`),get(`data/testnet/ronde/${v}.json`)]);await show(+v,d.rounds.find(x=>x.round==v),{...t,files:w})}catch(e){$('what').textContent='This round cannot be shown: '+e.message}}
+ $('which').onchange=go;await go()
+ if(R.length&&d.since){$('paybox').hidden=false;const p=pay(d.since,d.rounds.map(x=>[x.round,x.scores,x.yardstick])),H=new Set([...Object.keys(d.since),...Object.values(d.pay).flatMap(Object.keys)]),q=x=>(100*(x||0)).toFixed(1)+'%'
+  for(const h of H)$('pays').append(row([short(h),q(p.posisi[h]),q(d.pay.posisi[h]),q(p.yakin[h]),q(d.pay.yakin[h])],['posisi','yakin'].every(l=>Math.abs((p[l][h]||0)-(d.pay[l][h]||0))<1e-6)))}
+})().catch(e=>{$('what').textContent='The results could not be loaded: '+e.message})
+</script></body></html>

@@ -2,7 +2,7 @@
 python latihan.py MODULE [ROUNDS]    MODULE has tebak(t, x, sat, T), like model_awal.py; ROUNDS: 6 to 28, default 10, 12 h apart
 Replays the last days exactly as a miner would have seen them and applies the rules of the subnet (nilai.py), as if you were alone with
 the free model. More rounds are slower and surer; on the subnet your lead is measured over up to 28."""
-import sys, time
+import json, os, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import langit as L
 import nilai
@@ -16,6 +16,10 @@ def one(a):
         try: return s, T, ramal.forecast(now, t0, name).get(s), ramal.yardstick(t0, [s]).get(s)
         finally: L.SATS = keep
     except Exception as e: return s, repr(e)[:150], None, None
+
+def entry(q):
+    """[(sat, truth or an error text, yours, free)] -> (truth, yours, free). A satellite whose source is away is not judged, like on the subnet"""
+    return {s: [None] * len(ramal.TARGETS) if isinstance(T, str) else T for s, T, *_ in q}, *({s: x[k] for s, *x in q if x[k] and not isinstance(x[0], str)} for k in (1, 2))
 
 def play(rounds):
     """rounds: [(truth, yours, free)] -> Board, scored like the subnet does it"""
@@ -33,11 +37,14 @@ def main(name, n):
     rounds = []
     for i in range(n):
         q = R[5 * i:5 * i + 5]; bad = [(s, T) for s, T, *_ in q if isinstance(T, str)]
-        if bad: print(L.stamp(S[i], '%Y-%m-%d %H:%M'), 'left out:', *bad); continue
-        rounds.append(({s: T for s, T, *_ in q}, *({s: x[k] for s, *x in q if x[k]} for k in (1, 2))))
+        if bad: print(L.stamp(S[i], '%Y-%m-%d %H:%M'), 'left out:', *bad)
+        if len(bad) < 5: rounds.append(entry(q))
     B = play(rounds); print('round   position (you, free)   honesty (you, free)')
     for r, s, b in B.rounds: print(f"{r:5}   {s['you'][0]:8.2f} {b[0]:6.2f}   {s['you'][1]:10.2f} {b[1]:6.2f}")
     for k, l in enumerate(LANES): print(f"{l}: proven lead {B.lead('you', None, k):.2f}, would earn {100 * B.pay(l).get('you', 0):.0f}% of this mechanism") if B.rounds else None
+    if os.getenv('EDAR_BOARD') and B.rounds:      # one line for model.html, written by models.yml
+        y = [[s['you'][k] for _, s, _ in B.rounds] for k in (0, 1)]; f = [[b[k] for *_, b in B.rounds] for k in (0, 1)]; m = lambda a: round(sum(a) / len(a), 3)
+        json.dump(dict(name=name.removeprefix('models.'), day=L.stamp(last, '%Y-%m-%d'), rounds=len(B.rounds), position=m(y[0]), honesty=m(y[1]), free=[m(f[0]), m(f[1])], better=sum(a > b for a, b in zip(y[0], f[0]))), open(os.environ['EDAR_BOARD'], 'w'))
     if len(B.rounds) < 20: print('Few rounds: 0% can also mean "not proven yet". On old data our better model needed 11 to 15.')
 
 if __name__ == '__main__':

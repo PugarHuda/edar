@@ -56,4 +56,17 @@ contract WarrantyTest {
         vm.prank(S); vm.expectRevert(bytes("bad deposit")); w.open{value: 1}(B, 2000, 2000, bytes32(uint256(1)));
         vm.expectRevert(bytes("three different judges")); new Warranty([J1, J1, J2]);
     }
+    /// Whatever the judges do and in whatever order: the contract always holds exactly what it still owes, and nobody gets more than was put in
+    function testFuzz_money_is_conserved(uint256 seed) public {
+        uint256 open_ = 0; address[3] memory J = [J1, J2, J3];
+        for (uint256 i = 0; i < 4; i++) { make(B); open_ += 1 ether; }
+        for (uint256 k = 0; k < 30; k++) {
+            seed = uint256(keccak256(abi.encode(seed))); vm.warp(1900 + k * 40); uint256 id = seed % 4; address j = J[(seed >> 8) % 3];
+            if ((seed >> 16) % 5 == 0) { try w.expire(id) {} catch {} }
+            else if ((seed >> 16) % 5 == 1) { address p = (seed >> 24) % 2 == 0 ? S : B; vm.prank(p); try w.withdraw() {} catch {} }
+            else { vm.prank(j); try w.vote(id, (seed >> 24) % 2 == 0) {} catch {} }
+            uint256 locked = 0; for (uint256 i = 0; i < 4; i++) { (,, uint256 a,,,,,, bool closed) = w.deposits(i); if (!closed) locked += a; }
+            require(address(w).balance == locked + w.owed(S) + w.owed(B), "money lost or made"); require(S.balance + B.balance + address(w).balance == 10 ether, "total changed");
+        }
+    }
 }

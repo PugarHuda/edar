@@ -1,7 +1,7 @@
 name: model arena
 # Open a pull request that adds models/yourname.py: it is scored on the last 10 rounds, by the rules of the subnet. No wallet, no public address.
 # Code of strangers: read-only token, no secrets, throwaway machine.
-on: {pull_request: {paths: ['models/**']}, push: {paths: ['models/**', .github/workflows/models.yml, latihan.py, langit.py, model.py, model_awal.py]}, workflow_dispatch: {}}
+on: {schedule: [{cron: '20 6 * * 1,4'}], pull_request: {paths: ['models/**']}, push: {paths: ['models/**', .github/workflows/models.yml, latihan.py, langit.py, model.py, model_awal.py]}, workflow_dispatch: {}}
 permissions: {contents: read}
 jobs:
   score:
@@ -15,8 +15,24 @@ jobs:
       - run: pip install -q numpy==2.5.1 scipy==1.18.1
       - env: {BASE: "${{ github.event.pull_request.base.sha }}"}
         run: |
-          files=$( [ -n "$BASE" ] && git diff --name-only --diff-filter=AM "$BASE"...HEAD -- 'models/*.py' || ls models/*.py )
+          mkdir -p board; files=$( [ -n "$BASE" ] && git diff --name-only --diff-filter=AM "$BASE"...HEAD -- 'models/*.py' || ls models/*.py )
           for f in $files; do
             n=$(basename "$f" .py); [[ $n =~ ^[A-Za-z0-9_]+$ ]] || { echo "bad name: $f"; exit 1; }
-            { echo "### $n"; echo '```'; python -B latihan.py "models.$n" 10 | tr '\r' '\n' | grep -v '^[0-9]*/[0-9]*$'; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+            { echo "### $n"; echo '```'; EDAR_BOARD=board/$n.json python -B latihan.py "models.$n" 10 | tr '\r' '\n' | grep -v '^[0-9]*/[0-9]*$'; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with: {name: board, path: board}
+  board:      # a separate machine with the right to write; it never runs a model
+    needs: score
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: board, path: /tmp/board}
+      - run: |
+          python papan_model.py /tmp/board
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/model.json; git diff --cached --quiet || { git commit -qm 'Open models scored' && git pull -q --rebase && git push -q; }

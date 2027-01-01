@@ -9,7 +9,7 @@ h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-widt
 table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
 </style></head><body><main>
 <div class="name"><a href="halaman.html">Edar</a></div>
-<h1 id="head">Testnet results</h1><p id="lead">Loading.</p>
+<h1 id="head">Testnet results</h1><p id="lead">Loading.</p><p><a href="status.html">Status of every round</a> · <a href="ronde.html">Score one yourself</a> · <a href="model.html">Open models</a></p>
 <div id="open" hidden><h2>Sealed and waiting</h2><p>The hash of each forecast was on chain before the forecast starts. The files follow within about an hour, while most of the flight is still ahead, and the repository shows when. (The first one, round 35280000, was published 11 hours after its start.)</p>
 <div class="sheet"><table><thead><tr><th>Round</th><th>Forecast starts (UTC)</th><th>Result expected (UTC)</th><th>Forecasts</th></tr></thead><tbody id="wait"></tbody></table></div></div>
 <div id="live" hidden>
@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 <div id="air" hidden><h2>Quiet and stormy rounds</h2><p>In a solar storm the upper air gets denser and every forecast gets worse. Stormy: the 3-hourly index ap reached 48 (a storm of level G1) while the satellites flew. Median distance to the measured position, in metres:</p>
 <div class="sheet"><table><thead><tr><th>Forecast</th><th>Air</th><th>Rounds</th><th>1 h</th><th>3 h</th><th>6 h</th><th>12 h</th><th>24 h</th></tr></thead><tbody id="airrows"></tbody></table></div></div>
 <h2>Settled rounds</h2><div class="sheet"><table><thead><tr><th>Round</th><th>Forecast starts (UTC)</th><th>Forecasts</th><th>Best position score</th><th>Strongest ap</th></tr></thead><tbody id="rows"></tbody></table></div>
-<h2>Check it yourself</h2><p>The forecasts of every settled round are in the repository. This scores them again from the public orbit files, without a wallet, and prints the hash that each miner committed on chain before the satellites got there:</p>
+<h2>Check it yourself</h2><p><a href="ronde.html">Score a round in this browser</a>, with a second program.</p><p>The forecasts of every settled round are in the repository. This scores them again from the public orbit files, without a wallet, and prints the hash that each miner committed on chain before the satellites got there:</p>
 <div class="sheet"><code>python hasil.py periksa ROUND</code></div></div>
 </main><script src="periksa.js"></script><script>
 const $=i=>document.getElementById(i),td=a=>{const r=document.createElement('tr');for(const v of a){const c=document.createElement('td');c.textContent=v;r.append(c)}return r}
