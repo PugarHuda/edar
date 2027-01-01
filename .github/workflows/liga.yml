@@ -33,7 +33,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: keluar, path: /tmp/keluar}
       - run: |
-          save() { git add data/liga; git diff --cached --quiet || { git commit -qm "$1"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done; }; }
+          mkdir -p data/liga; save() { git add data/liga; git diff --cached --quiet || { git commit -qm "$1"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done; }; }
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python -B test_liga.py
           python -B liga.py terima /tmp/keluar; save 'Live league: forecasts of the next round'
