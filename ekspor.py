@@ -17,8 +17,8 @@ def oem(s, now, t0, rows=None, start=None) -> str:
         e = (t0 if start is None else start) + h
         if not T[0] <= e <= T[-1]: continue
         # RTN = radial, along, across. Velocity: an along-track error grows with the radial one; only a rough floor is given
-        sg = [x / 1e3 for x in (rows[i][3:] if rows else tabrakan.ours(s, h))]; n = 1.1e-3; v = [n * sg[1], n * sg[0], n * sg[2]]; d = [*sg, *v]
-        out += [f'EPOCH = {f(e)}', 'COV_REF_FRAME = RTN'] + [' '.join(f'{d[a]**2 if a == b else 0:.6e}' for b in range(a + 1)) for a in range(6)]
+        sg = [x / 1e3 for x in (rows[i][3:6] if rows else tabrakan.ours(s, h))]; n = 1.1e-3; v = [n * sg[1], n * sg[0], n * sg[2]]; d = [*sg, *v]; c = rows[i][6] if rows and len(rows[i]) > 6 else 0
+        out += [f'EPOCH = {f(e)}', 'COV_REF_FRAME = RTN'] + [' '.join(f'{d[a]**2 if a == b else c * d[0] * d[1] if (a, b) == (1, 0) else 0:.6e}' for b in range(a + 1)) for a in range(6)]
     out += ['COVARIANCE_STOP']
     return '\n'.join(out) + '\n'
 

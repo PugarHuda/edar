@@ -15,7 +15,7 @@ def truths(r, truth, away=()):
     t0 = start(r); return {s: [None] * len(HOURS) if L.SOURCE[s] in away else truth(s, t0, [h * 3600 for h in HOURS], t0 + max(HOURS) * 3600 + LAG) for s in SATS}
 def misfit(f, T):
     """error / stated sigma and that sigma in metres, for every moment: [[radial, along, across, s_radial, s_along, s_across, hours ahead], ...]"""
-    return [[*(round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])), *(round(x, 2) for x in f[s][i][3:]), HOURS[i]] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
+    return [[*(round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])), *(round(x, 2) for x in f[s][i][3:6]), HOURS[i]] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
 
 def newest(sat, now):
     """(folder, name) of the official GFZ prediction (CPF, made for laser stations) that was out at `now`, or None."""

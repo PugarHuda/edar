@@ -1,7 +1,7 @@
 """Edar's rules. No chain, no network: forecasts and true positions go in, pay comes out.
 
 A forecast gives, for every satellite and lead time, a position and how sure the miner is of it (sigma radial, along,
-across). Two lanes look at the same forecast:
+across), and if it likes how much the errors up and along the track belong together (a correlation). Two lanes look at the same forecast:
   posisi  how close the position is
   yakin   how honest the sigmas are: log score of the true position. Collision warnings live or die by this number.
 Both are measured against REF, the typical error of the free starter model, in nats (0.69 = error halved)."""
@@ -28,7 +28,7 @@ def pack(r: int, hotkey: str, sat: dict) -> bytes:
     return json.dumps({'edar': 1, 'round': r, 'hotkey': hotkey, 'sat': sat}, separators=(',', ':')).encode()
 
 def unpack(b: bytes, r: int, hotkey: str):
-    """The forecast {sat: [[x, y, z, s_radial, s_along, s_across] per hour]} or None. The bytes come from a stranger."""
+    """The forecast {sat: [[x, y, z, s_radial, s_along, s_across(, correlation radial-along)] per hour]} or None. The bytes come from a stranger."""
     try:
         if len(b) > MAX_BYTES: return None
         d = json.loads(b)
@@ -37,7 +37,7 @@ def unpack(b: bytes, r: int, hotkey: str):
         for s in SATS:
             if s not in d['sat']: continue
             v = [[float(x) for x in row] for row in d['sat'][s]]
-            if len(v) != len(HOURS) or any(len(x) != 6 or not all(map(math.isfinite, x)) or max(map(abs, x)) > 1e8 or min(x[3:]) < .01 for x in v): return None
+            if len(v) != len(HOURS) or any(len(x) not in (6, 7) or not all(map(math.isfinite, x)) or max(map(abs, x)) > 1e8 or min(x[3:6]) < .01 or abs(sum(x[6:])) > .99 for x in v): return None
             out[s] = v
         return out or None
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError, OverflowError): return None
@@ -53,7 +53,8 @@ def item(e, sig, ref) -> dict:
     size = lambda a: math.sqrt(sum(x * x for x in a)) + .1                              # 0.1 m: accuracy of the truth
     pos = math.log(size(ref) / size(e) / 1.4826)                                        # REF is a sigma; the median error is that much smaller
     # half of the misfit is what an honest sigma costs on average, so REF used as sigma scores about 0
-    yak = sum(math.log(b / s) + .5 - .5 * min(x * x / s / s, 1e6) for x, s, b in zip(e, sig, ref)) / 3
+    c = sig[3] if len(sig) > 3 else 0.; x, y, z = (a / s for a, s in zip(e, sig)); miss = min((x * x - 2 * c * x * y + y * y) / (1 - c * c) + z * z, 3e6)
+    yak = (sum(math.log(b / s) for s, b in zip(sig, ref)) + 1.5 - .5 * miss - .5 * math.log(1 - c * c)) / 3
     return {l: min(max(v, CLIP[l][0]), CLIP[l][1]) for l, v in zip(LANES, (pos, yak))}
 
 def score(forecast, truth: dict, free=None):

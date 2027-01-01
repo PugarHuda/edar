@@ -22,5 +22,5 @@ Every line below has one claim, what stands behind it, and what is still missing
 - No operator has agreed to pay, and no price has been tested.
 - The miner and both validators on testnet are ours. A miner by somebody else is welcome: [MINER.md](MINER.md).
 - Five satellites. Five more were measured and would not help at our round length yet.
-- No testnet round is settled yet: GFZ, our source for three of the five satellites, has been unreachable since 31 December. What we expect was [written down before](bukti-janji.txt), and [again with the two rounds we missed](bukti-janji-putus.txt). A miss will be shown as a miss.
+- No testnet round is settled yet: GFZ, our source for three of the five satellites, has been unreachable since 31 December. What we expect was [written down before](bukti-janji.txt), and [again with the two rounds we missed](bukti-janji-putus.txt), and [under the final rules](bukti-janji-baru.txt), all before any result. A miss will be shown as a miss.
 - More in [Known gaps](README.md#known-gaps).

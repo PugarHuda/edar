@@ -135,7 +135,8 @@ and the export use the newest forecast of the best miner; without it they use ou
 
 If a source of orbits cannot be reached, validators wait. After two days they vote on chain, and with more than half of the stake the round is judged without its satellites.
 
-A forecast has 5 satellites x 5 lead times (1, 3, 6, 12, 24 h), each a position and three sigmas.
+A forecast has 5 satellites x 5 lead times (1, 3, 6, 12, 24 h), each a position and three sigmas, and if the miner likes a correlation: an orbit that is too low runs ahead, so misses up and along the track belong together
+(-0.5 to -0.9 in November). Stating it raised our honesty score in all 38 rounds of December, 0.40 to 0.51 on average (`jujur.py`). The free model's correlation is in the yardstick, so knowing that it exists earns nothing.
 
 ## Two mechanisms, one forecast
 
@@ -235,7 +236,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **Burns cannot be predicted**, so forecasts hold only while the engine is off. Pushes below 1 mm/s stay unnoticed.
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
 - **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.19 of the pot on
-  average in December. The miner now learns its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
+  average in December. The miner then learned its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
   November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free
   model with learned sigmas still earns nothing.
 - **What we expect of the testnet was written down before the first round was settled** (`janji.py`, `bukti-janji.txt`; the commit shows when): over the
@@ -243,6 +244,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   that pot and 0 to 0.47 of the honesty pot. `python janji.py cek` puts the live numbers next to it. A miss will be shown as a miss.
   **Added on 1 January, still before the first round was settled:** rounds 3 and 4 got no forecast, because GFZ could not be reached and our miner waited for it. With those two
   missed, the same calculation gives a lead of 0.27 to 0.50, the first pay for position at round 10 at the earliest (median 24) and 0 to 0.21 of that pot (`bukti-janji-putus.txt`). The first expectation stays as it was.
+  The same day the rules changed once more, also before the first round was settled: the forecast may state how much its errors up and along the track belong together, and the yardstick
+  does so. With that: honesty score -0.03 to 0.54, 0.00 to 0.31 of the honesty pot, position unchanged (`bukti-janji-baru.txt`). This last one is what we will be measured by.
 - **A missed round was punished too hard, found on 31 December.** One miss in 24 rounds took about nine tenths of an honest miner's position pay, for two weeks.
   Now it costs about a quarter, and who is missing in the newest round is not paid (`absen.py`, `bukti-absen.txt`). Changed before the first testnet round was settled.
 - **Pay starts late.** On real data the better model was first paid for its position after 15 rounds in November and 11 in December (6 to 8 days), and the pay came and went until about round 20.

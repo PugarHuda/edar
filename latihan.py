@@ -13,7 +13,7 @@ def one(a):
     s, t0, name = a; now = t0 - 600
     try:
         T = L.truth(s, t0, ramal.TARGETS, t0 + max(ramal.TARGETS) + 8 * 3600); L.SATS, keep = [s], L.SATS
-        try: return s, T, *(ramal.forecast(now, t0, n).get(s) for n in (name, 'model_awal'))
+        try: return s, T, ramal.forecast(now, t0, name).get(s), ramal.yardstick(t0, [s]).get(s)
         finally: L.SATS = keep
     except Exception as e: return s, repr(e)[:150], None, None
 

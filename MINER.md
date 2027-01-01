@@ -16,7 +16,8 @@ Every Monday an empty machine runs these commands with 6 rounds. On 30 Dec 2026 
 With Docker instead: `docker build -t edar . && docker run --rm edar` practises with the free model; the lines at the top of the `Dockerfile` show how to mine with it.
 
 `model.py` is our better model. It is public too, but an exact copy of a miner that was there first earns nothing.
-Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used.
+Your sigmas come from `data/sigma_mymodel.json` if you make one (same shape as `data/ref.json`); otherwise the reference is used. A row may have a seventh number: the correlation between your errors up and along the track (-0.99 to 0.99). A satellite that is too low runs ahead, so
+it is usually strong; stating it raised our honesty score in December from 0.40 to 0.51. Our miner learns it by itself.
 Either way the miner corrects them with its own settled misses (`jujur.py`). That alone does not get the free model paid.
 
 **Where is the most to win?** In solar storms. In the two we tested, our stated uncertainty was 7 to 13 times too small, and 24 hours ahead our better model was no better than the free

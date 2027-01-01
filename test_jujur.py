@@ -12,6 +12,10 @@ assert J.sigmas(hist([3, 30, 3]) , 400 * day, prior)['S1C'][0][1] < 10.1        
 ap = [(-3600, 150.), (-20 * day, 60.), (-20 * day + 3600, 9.)]; assert J.storm(ap, 0) == 10 and J.storm(ap, 2 * day) == 1 and J.storm([], 0) == 1 and J.storm(ap, -7200) == 1
 assert J.sigmas([], 0, prior, ap=ap)['GF1'][0] == [10., 100., 1.]
 h = [dict(sat='GF1', t0=-20 * day + 60, e=[[4., 40., 1.]] * 5)] * 40; assert np.allclose(J.sigmas(h, 2 * day, prior, ap=ap)['GF1'], [[1, 10, 1]] * 5) and J.sigmas(h, 2 * day, prior)['GF1'][0][1] > 25
+# lean: also how much the misses up and along the track belong together, pulled to 0 when little is known
+def tied(n): return [dict(sat='GF1', t0=-i * day / 2, e=[[a := g.normal(), -9 * a + 3 * g.normal(), g.normal()] for _ in range(5)]) for i in range(n)]
+assert all(-.99 < r[3] < -.8 for r in J.sigmas(tied(60), 0, prior, lean=True)['GF2']) and abs(J.sigmas(tied(1), 0, prior, lean=True)['GF2'][0][3]) < .3
+q = J.sigmas(tied(60), 0, prior, lean=True); assert all(len(r) == 3 for r in q['TSX']) and J.sigmas(h, 2 * day, prior, ap=ap, lean=True)['GF1'][0][3] > .8     # nothing known: nothing said
 # learn: measures own settled forecasts once, leaves the rest alone, survives a broken line
 s = Store(tempfile.mkdtemp()); x = [7e6, 0, 0, 0, 5000., 5500.]; row = [[7e6 + 5, 0, 0, 1, 1, 1]] * 5; start = lambda r: r; T = lambda *a: [x] * 4 + [None]
 for r, h in ((10, 'me'), (20, 'me'), (10, 'other'), (10**6, 'me')): s.put(N.pack(r, h, {'GF1': row}))

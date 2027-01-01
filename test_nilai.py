@@ -17,6 +17,14 @@ assert abs(mean(1)) < .03 and mean(1) > mean(.6) and mean(1) > mean(1.6) and mea
 assert N.score(fc(0), T)['posisi'] > N.score(fc(1), T)['posisi'] and N.score(None, T) == {l: -N.MISS for l in N.LANES}
 assert N.score(fc(0), {s: [None] * 5 for s in N.SATS}) is None                              # every moment had a burn
 one = {s: [S if s == 'S1C' and i == 0 else None for i in range(5)] for s in N.SATS}; assert N.score({'S1D': fc(0)['S1D']}, one)['posisi'] == -N.MISS   # left out the hard satellite
+# misses up and along the track belong together (a satellite that is too low runs ahead): a seventh number may say how much, and honesty is again the best policy
+def tied(r, said):
+    g = random.Random(6); t = 0
+    for _ in range(4000): a, b, c = (g.gauss(0, 1) for _ in range(3)); t += N.item([2 * a, 2 * (r * a + math.sqrt(1 - r * r) * b), 2 * c], [2., 2., 2., said], [2.] * 3)['yakin'] / 4000
+    return t
+assert tied(-.8, -.8) > .14 and tied(-.8, -.8) > max(tied(-.8, x) for x in (-.95, -.6, 0., .8)) and abs(tied(0., 0.)) < .03 and tied(0., -.5) < tied(0., 0.)
+assert N.item([1, 2, 3], [1., 2., 3., 0.], [2.] * 3) == N.item([1, 2, 3], [1., 2., 3.], [2.] * 3)
+seven = lambda x: N.unpack(N.pack(7, ME, {'S1C': [[1, 2, 3, 1, 1, 1, x]] * 5}), 7, ME); assert seven(-.8)['S1C'][0][6] == -.8 and seven(.995) is None and seven(float('nan')) is None
 # a satellite that is left out counts like a missed round: MISS worse than the free model on that satellite. Handing in the free model is always better
 half = {s: fc(.5)[s] for s in ('S1C', 'S1D')}; free = fc(.2); a, b = N.score(half, T, free), N.score({**free, **half}, T, free)
 assert all(abs(b[l] - a[l] - .6 * N.MISS) < 1e-3 for l in N.LANES), (a, b)
