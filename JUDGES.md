@@ -18,7 +18,7 @@ Every line below has one claim, what stands behind it, and what is still missing
 
 **Outsiders:** [what Loophole (subnet 770) tried, the hole it found, and the fix](TESTED.md), and [the same story in its own README](https://github.com/mryavascann/loophole#four-teams-changed-their-rule-after-our-check). **Slides:** [eight of them](https://pugarhuda.github.io/edar/deck.html).
 
-**Useful beyond our satellites:** their misses, known soon after they happen, [about halve the typical drift of yesterday's forecast](README.md#it-also-helps-satellites-that-are-not-in-it) for satellites that are not in the network. Calm weeks; mixed in one of two storms.
+**A claim we took back:** the misses of some satellites correct the forecast of others, [by about half inside the network](README.md#can-one-satellite-correct-another). On 2 January we tried the same rule on five satellites outside it, and it failed. Both are shown.
 
 **No wallet needed:** open models forecast every round before it starts, in a [live league](https://pugarhuda.github.io/edar/model.html) run by GitHub.
 

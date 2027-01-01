@@ -15,3 +15,9 @@ better model GRACE-FO   12 h   Dec: 24 > 12 (78%, 54) [18 > 22]   Jan storm: 44 
 better model GRACE-FO   24 h   Dec: 77 > 44 (64%, 39) [75 > 83]   Jan storm: 109 > 29 (73%, 15)   Jul storm: too few
 better model TerraSAR-X  6 h   Dec: 5 > 2 (73%, 22) [5 > 7]   Jan storm: 18 > 10 (59%, 17) [24 > 53]   Jul storm: 16 > 9 (50%, 10)
 better model TerraSAR-X 12 h   Dec: 13 > 5 (77%, 22) [12 > 15]   Jan storm: 32 > 20 (65%, 17) [89 > 147]   Jul storm: 33 > 15 (50%, 10)
+better model COSMIC-2    6 h   Dec: 3 > 3 (49%, 142) [2 > 4]   Jan storm: too few   Jul storm: too few
+better model COSMIC-2   12 h   Dec: 9 > 13 (41%, 143) [9 > 14]   Jan storm: too few   Jul storm: too few
+better model COSMIC-2   24 h   Dec: 50 > 49 (44%, 140) [46 > 59]   Jan storm: too few   Jul storm: too few
+better model PAZ         6 h   Dec: 2 > 12 (15%, 34) [1 > 14]   Jan storm: too few   Jul storm: too few
+better model PAZ        12 h   Dec: 7 > 13 (34%, 35) [7 > 18]   Jan storm: too few   Jul storm: too few
+better model PAZ        24 h   Dec: 31 > 95 (38%, 32) [29 > 159]   Jan storm: too few   Jul storm: too few

@@ -8,11 +8,11 @@ import datetime as dt, io, tarfile
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
 import langit as L, nilai as N
-URL = 'https://data.cosmic.ucar.edu/gnss-ro/{0}/nrt/level1b/2026/{1}/leoOrb_nrt_2026_{1}.tar.gz'; DAYS = range(345, 364); STARTS = (17, 19, 21, 23, 25, 27)   # December
+URL = 'https://data.cosmic.ucar.edu/gnss-ro/{0}/nrt/level1b/{2}/{1}/leoOrb_nrt_{2}_{1}.tar.gz'; DAYS = range(345, 364); STARTS = (17, 19, 21, 23, 25, 27)   # December
 
 def day(a) -> list:
     """[(satellite, arc as in langit.arc)] of one daily file; read in memory, nothing is unpacked to disk"""
-    b = L.get(URL.format(*a)); out = []
+    b = L.get(URL.format(*a[:2], a[2] if len(a) > 2 else 2026)); out = []
     if not b: return out
     tf = tarfile.open(fileobj=io.BytesIO(b))
     for m in tf:

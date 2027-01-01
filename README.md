@@ -98,20 +98,25 @@ The reflector is not at the centre of the satellite, which explains most of the 
 facing each other, it finds the same place mirrored. We left out 68 TerraSAR-X distances from eight passes that were 15 to 440 m off: every one of them fits TanDEM-X, the twin that flies next to it,
 within 5 m, so the station had hit the wrong satellite. A laser sees an error only along its line of sight, and it does not track Sentinel-1.
 
-## It also helps satellites that are not in it
+## Can one satellite correct another?
 
 On one day satellites miss in the same direction, because they fly through the same upper air. So the misses of the satellites we judge, known about half an hour
-(Sentinel-1) to an hour and a half later, say how far yesterday's forecast of *another* satellite is off by now. `python koreksi.py` tests that: every satellite is corrected only by
-the other families, with a factor from November. In December the typical miss of our better model along the track fell like this:
+(Sentinel-1) to an hour and a half later, might say how far yesterday's forecast of *another* satellite is off by now. `python koreksi.py` tests that: every satellite is corrected only by
+the other families, with a factor from November. The typical miss of our better model along the track in December:
 
 | Corrected satellite, never a helper for itself | 12 hours ahead | 24 hours ahead |
 |---|---|---|
 | GRACE-FO | 24 m → 12 m | 77 m → 44 m |
 | TerraSAR-X | 13 m → 5 m | too few cases |
 | Sentinel-1 | 2 m → 1 m | 7 m → 4 m |
+| COSMIC-2, four satellites outside the network | 9 m → 13 m | 50 m → 49 m |
+| PAZ, outside the network | 7 m → 13 m | 31 m → 95 m |
 
-With helpers from five days earlier it brings nothing, as it should. In the January storm it helped as well, in the July storm the picture is mixed. We had looked at these months before,
-so this is not a blind test, and cases from the same day are not independent. All numbers, also the bad ones: [bukti-koreksi.txt](bukti-koreksi.txt).
+**Among the satellites of the network it works, for the first satellites outside it does not.** Until 2 January 2027 we wrote here that it helps satellites that are not in the network; then we tried the same rule on five of them, and
+it failed. So a correction has to be tested on the satellite itself before anyone relies on it. With helpers from five days earlier it brings nothing anywhere, as it should. In the January storm it helped GRACE-FO 12 and
+24 hours ahead, in the July storm the picture is mixed. We had looked at these months before, and cases from the same day are not independent, so this is not a blind test. That one
+has begun: the factors for GRACE-FO and TerraSAR-X were locked on 2 January 2027 (`data/koreksi.json`), and `python koreksi.py baru` tries them on the settled rounds of the testnet. It
+can only start when GFZ, the source for both, is back. All numbers, also the bad ones: [bukti-koreksi.txt](bukti-koreksi.txt).
 
 Researchers of University College London argued in 2025 that the community needs such [a reference network](https://amostech.com/TechnicalPapers/2025/Poster/Bhattarai.pdf) of satellites with public precise orbits, to test orbit forecasts in a
 transparent and repeatable way. Edar is a small one that runs, with a market that looks for the best forecast.
@@ -253,7 +258,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `laser.py` | the truth against laser distances measured from the ground |
 | `badai.py` | the forecasts and their uncertainty in two solar storms |
 | `mesin.py`, `data/mesin.json` | engine burns found in the public orbits, every eight hours |
-| `koreksi.py` | the misses of some satellites correct the forecast of another; log in `bukti-koreksi.txt` |
+| `koreksi.py`, `luar.py` | do the misses of some satellites correct the forecast of another? Also on five satellites outside the network; log in `bukti-koreksi.txt` |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts, and widens it in a storm; test in `bukti-jujur.txt` |
 | `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
 | `absen.py` | what a missed round costs, and why not more |
