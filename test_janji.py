@@ -9,4 +9,6 @@ for f in ('bukti-janji.txt', 'bukti-janji-putus.txt', 'bukti-janji-baru.txt', 'b
 assert J.told('bukti-janji-esa.txt')[2] == ('13', 'later')
 R = lambda n: dict(rounds=[dict(scores={'m': [.5 + .01 * (-1)**i, .3], **({'late': [.1, .1]} if i > 3 else {})}, yardstick=[0., 0.]) for i in range(n)])
 assert J.live(R(0)) == (0, None) and J.live(R(5)) == (5, None) and J.live(R(8))[0] == 8 and abs(J.live(R(8))[1][0] - .5) < 1e-9              # the miner that was there most often; too early before six
+p = J.path([[(g(k), y) for k in range(24)], [(None if k == 0 else g(k), y) for k in range(24)]])['posisi']                                          # one stretch starts with a missed round
+assert len(p['band']) == 24 and p['band'][0] == [-N.MISS, round((.71 - N.MISS) / 2, 2), .71] and p['behind'][0] == .5 and p['behind'][-1] == 0 and p['band'][-1][2] == .7, p
 print('ok')
