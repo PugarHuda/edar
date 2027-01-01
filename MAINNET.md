@@ -50,7 +50,7 @@ Both can turn out worse, and the alpha price can fall to nothing. We would show 
   [terms of UCAR's data repositories](https://www.ucar.edu/terms-of-use/data) are CC BY 4.0, so commercial use with credit is allowed.
 - **A spare source of truth.** Three of the five satellites depend on one server (GFZ), which went silent on 31 December. We looked for a second public source for the same satellites and found none without
   an account. Sentinel-3A/B and Sentinel-6 would be independent of GFZ: their quick orbits appear in the Copernicus Data Space within about half an hour. Downloading them needs a free account
-  for every validator and miner, so they are not in the rules. Until then a source that stays away is [voted away](README.md), and the round counts with the rest.
+  for every validator and miner, so they are not in the rules. Until then a source that stays away is [voted away](DETAILS.md#a-round), and the round counts with the rest.
 - **GPS is a later candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is
   not scored yet: the forecasts are already good to centimetres, so we first have to check that there is room to win.
 - **More miners.** 128 places. A forecast is 605 characters on chain, and validators download nothing from miners, so more miners hardly cost them anything.

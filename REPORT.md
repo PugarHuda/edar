@@ -56,7 +56,7 @@ The first line is a warning about the test itself. It passes although one direct
 | NOAA's density forecast, to widen the uncertainty in a storm | no gain | `bukti-dicoba.txt` |
 | Steer all sigmas up or down after every round (adaptive conformal prediction) | +0.01 in score, not worth it | `bukti-dicoba.txt` |
 | Let Starlink satellites correct each other | 0 to 15% on most days | `bukti-dicoba.txt` |
-| Pay for a mix of forecasts | worse than the best one alone | `README.md` |
+| Pay for a mix of forecasts | worse than the best one alone | `DETAILS.md` |
 
 ## From measurement to market
 
