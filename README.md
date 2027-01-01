@@ -259,6 +259,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `sasaran.py`, `sasaran.html` | picture of the stated uncertainty against where the satellites were |
 | `periksa.ipynb` | the checks for judges, in Google Colab |
 | `arena.py`, `arena/`, `cari_serangan.py` | try your own attack on the pay rules; random search for attacks |
+| `dicoba.py` | two ideas that did not work: NOAA's density forecast, and a correction for Starlink |
 | `hoki.py`, `keputusan.py` | how strict the 99% proof is; what a better forecast saves an operator |
 | `kalibrasi.py`, `ringkas.py`, `banding_skor.py` | backtest, blind test, choice of the honesty score |
 
@@ -295,7 +296,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **Tried and dropped:** paying for a mix of forecasts (on real data the mix was worse than the best one alone), and space
   weather as a signal for the sigmas in the calm autumn (rank correlation at most 0.3). In storms it does help, see above. A *forecast* of the storm
   (NOAA, as issued at the time) did not help: honesty rose by 0.01 to 0.04 in January and fell in July, November and December
-  (`prakiraan.py`, `bukti-prakiraan.txt`).
+  (`prakiraan.py`, `bukti-prakiraan.txt`). NOAA's forecast of the air density itself made large storm misses of GRACE-FO smaller but typical ones about twice as large. And Starlink satellites can correct
+  each other, but on most days by less than 15%, too little to sell (both: `dicoba.py`, `bukti-dicoba.txt`).
 - **Why not CRPS for `yakin`?** We compared it on the November and December errors (`banding_skor.py`), after having seen them. Both catch
   a dishonest sigma. The log score separates a miner that claims a third of its true sigma more clearly (t = 10.5 and 9.9 against 7.2 and
   4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of

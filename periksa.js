@@ -96,7 +96,32 @@ function cost(rows, { size = 20, other = 20, limit = 1e-4, fix = [1, 1, 1] } = {
   }
   const n = Object.keys(by).length; return { moves: moves / n, missed: Math.min(1, +(missed / n).toFixed(9)) }
 }
+function repair(name, text, B) { // the same file with every covariance stretched by the factors of summary(), per direction; correlations stay, and it stays a covariance
+  // A miss along the track belongs to a speed error up and down, and the other way round, so the speeds get those factors. ponytail: the factor jumps between two rows of the table, interpolate if that ever hurts
+  const segs = parse(name, text), eol = /\r\n/.test(text) ? '\r\n' : '\n', L = text.split(/\r?\n/), ax = [0, 1, 2], files = Math.min(...B.map(b => b.files)); let n = 0
+  const factor = h => B.reduce((a, b) => { const d = x => Math.max(0, x.from - h, h - x.to); return d(b) < d(a) || h >= b.from && h < b.to ? b : a }).ratio
+  const put = (I, g, t, cf) => { // I: the lines with the numbers of one covariance
+    const v = I.flatMap(i => L[i].trim().split(/\s+/).map(Number)); if (v.length !== 21 || !v.every(isFinite)) throw Error(`${name}: a covariance does not have 21 numbers`)
+    const f = factor((t - g.t0) / 3600), q = [f, [f[1], f[0], f[2]]]; let M
+    if (/^(RTN|RSW|QSW|UVW|RIC)/i.test(cf)) M = q.map(d => ax.map(i => ax.map(j => i === j ? d[i] : 0)))
+    else { const s = cf === g.frame && at(g.x, t); if (!s) throw Error(`${name}: cannot turn a covariance in frame ${cf}`); const A = rtn(s, g.frame); M = q.map(d => ax.map(i => ax.map(j => ax.reduce((z, k) => z + A[k][i] * d[k] * A[k][j], 0)))) }
+    const C = (i, j) => i < j ? C(j, i) : v[i * (i + 1) / 2 + j], m = (i, k) => (i < 3) === (k < 3) ? M[+(i > 2)][i % 3][k % 3] : 0, six = [0, 1, 2, 3, 4, 5]
+    const w = six.flatMap(i => six.slice(0, i + 1).map(j => six.reduce((z, k) => z + six.reduce((y, l) => y + m(i, k) * C(k, l) * m(j, l), 0), 0))); let a = 0
+    for (const i of I) { const c = L[i].trim().split(/\s+/).length; L[i] = w.slice(a, a += c).map(x => x.toExponential(10)).join(' ') } n++
+  }
+  if (segs[0].later) for (let i = 0; i + 3 < L.length; i++) { const w = L[i].trim().split(/\s+/); if (w.length === 7 && /^\d{13}\./.test(w[0])) { const g = segs[0]; put([i + 1, i + 2, i + 3], g, g.x[n][0], 'RTN'); i += 3 } }
+  else { let k = -1, on = false, e, cf, I = [], seg = null; const used = segs.slice()
+    for (let i = 0; i < L.length; i++) { const l = L[i].trim(), kv = /^(\w+)\s*=\s*(.*)$/.exec(l)
+      if (l === 'COVARIANCE_START') { on = true; seg = used[k]; cf = seg?.frame; I = []; L[i] += `${eol}COMMENT Uncertainty rescaled with pugarhuda.github.io/edar/periksa.html, factors measured on ${files} or more files` }
+      else if (l === 'COVARIANCE_STOP') on = false
+      else if (l === 'META_START') k++
+      else if (!on || !l || l.startsWith('COMMENT')) continue
+      else if (kv) { if (kv[1] === 'EPOCH') { e = T(kv[2].trim()); cf = seg.frame; I = [] } else if (kv[1] === 'COV_REF_FRAME') cf = kv[2].trim() }
+      else { I.push(i); if (I.length === 6) { put(I, seg, e, cf); I = [] } } } }
+  if (!n) throw Error(`${name} states no uncertainty, so there is nothing to repair.`)
+  return L.join(eol)
+}
 function badge(b, day) { // SVG for the operator's own site. It names the worst direction, and that the owner did the check. '' if there are too few files to say anything
     if (b.files < 20) return ''; const w = b.ratio.reduce((x, y) => Math.abs(Math.log(y)) > Math.abs(Math.log(x)) ? y : x), a = `True orbit error: ${w.toFixed(2)} times the stated one`, c = `worst direction, ${b.from} to ${Math.round(b.to)} h ahead, ${b.files} files, ${day}, checked by its owner with Edar`
     return `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="64" viewBox="0 0 560 64" role="img" aria-label="${a}; ${c}" style="max-width:560px;font-family:Segoe UI,Helvetica,Arial,sans-serif"><rect width="560" height="64" rx="4" fill="#10253a"/><text x="18" y="28" style="font-size:19px;font-weight:600;fill:#fff">${a}</text><text x="18" y="49" style="font-size:13px;fill:#c4d3df">${c}</text></svg>` }
-if (typeof module !== 'undefined') module.exports = { T, cvm, weigh, nasa, parse, at, rtn, compare, summary, cost, badge, BINS }
+if (typeof module !== 'undefined') module.exports = { T, cvm, weigh, nasa, parse, at, rtn, compare, summary, cost, repair, badge, BINS }

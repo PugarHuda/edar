@@ -1,0 +1,13 @@
+density, free model, GRACE-FO 24 h, factor from January, July (28): typical miss 310 > 287 m, root mean square 702 > 492 m, better in 57%
+density, free model, GRACE-FO 24 h, factor from July, January (45): typical miss 236 > 364 m, root mean square 1414 > 1179 m, better in 42%
+density, better model, GRACE-FO 24 h, factor from January, July (28): typical miss 133 > 245 m, root mean square 648 > 557 m, better in 57%
+density, better model, GRACE-FO 24 h, factor from July, January (45): typical miss 202 > 354 m, root mean square 1143 > 983 m, better in 33%
+Starlink, 2026-12-23, 8 h ahead (150): typical miss along the track 28 > 29 m
+Starlink, 2026-12-24, 16 h ahead (150): typical miss along the track 107 > 95 m
+Starlink, 2026-12-30, 8 h ahead (299): typical miss along the track 134 > 63 m
+Starlink, 2026-12-31, 8 h ahead (300): typical miss along the track 56 > 55 m
+Starlink, 2026-12-31, 16 h ahead (498): typical miss along the track 313 > 269 m
+Starlink, 2026-12-31, 24 h ahead (498): typical miss along the track 522 > 453 m
+Starlink, 2027-01-01, 8 h ahead (200): typical miss along the track 40 > 41 m
+Starlink, 2027-01-01, 16 h ahead (200): typical miss along the track 132 > 119 m
+Starlink, 2027-01-01, 24 h ahead (400): typical miss along the track 346 > 309 m

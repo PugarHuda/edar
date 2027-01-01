@@ -33,6 +33,8 @@ jobs:
         run: python -B keputusan.py | diff --strip-trailing-cr - bukti-keputusan.txt
       - name: the correction of other satellites gives the published result
         run: python -B koreksi.py | diff --strip-trailing-cr - bukti-koreksi.txt
+      - name: the two failed ideas and NASA's test on our December give the published result
+        run: python -B dicoba.py | diff --strip-trailing-cr - bukti-dicoba.txt && diff --strip-trailing-cr <(python -B realisme.py | grep -v Starlink) <(grep -v Starlink bukti-nasa.txt)
       - name: the storm test gives the published result
         run: python -B badai.py | diff --strip-trailing-cr - bukti-badai.txt
       - name: storm forecasts give the published result
