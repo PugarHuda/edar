@@ -1,7 +1,7 @@
 """Full run on a local chain with throwaway dev keys and real processes: python uji_lokal.py (20 min, 4 GB), or `uji_lokal.py bayar` (pay only, 3 min)
 Real orbit files of November 2026; the sky runs 240 times faster than the chain, so a round of 3 min is 12 h of flight.
 Six rounds; the first three get settled. val2 is killed after round 2 and misses round 3; val3 is new and joins with val2."""
-import asyncio, os, pathlib, re, signal, socket, subprocess, sys, tempfile, time
+import asyncio, os, pathlib, re, signal, socket, subprocess, sys, tempfile, time, urllib.request
 from types import SimpleNamespace as NS
 os.environ.update(OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
 import bittensor as bt
@@ -9,7 +9,12 @@ from bittensor.keyfiles import Keypair
 import langit, nilai, rantai as R
 # This tests the plumbing, not the models. Three settled rounds must be enough to pay somebody, and at this speed the
 # newest orbits are 10 h old, so the reference is made 5 times wider than the real one, and the yardstick gets orbits of the same age (156 s x 240).
-EASY = 'import nilai, ramal; ramal.AGE = 37440; nilai.MIN_N = 2; nilai.T99 = dict.fromkeys(range(2, 29), .3); nilai.REF = {s: [[5 * x for x in r] for r in v] for s, v in nilai.REF.items()}'; exec(EASY)
+EASY = 'import nilai, ramal; ramal.AGE = 37440; nilai.MIN_N = 2; nilai.T99 = dict.fromkeys(range(2, 29), .3); nilai.REF = {s: [[5 * x for x in r] for r in v] for s, v in nilai.REF.items()}'
+try: urllib.request.urlopen(langit.GFZ, timeout=20).close()
+except OSError as e:                                     # no data is not an error for the rules, a server that hangs is: without this nothing settles
+    EASY += '; import langit; langit.files = lambda s, *a, real=langit.files: real(s, *a) if s[:2] == "S1" else []'
+    print('GFZ IS AWAY, THIS RUN ONLY USES THE TWO SENTINELS:', e, flush=True)
+exec(EASY)
 H = pathlib.Path(__file__).parent; T0 = time.time(); TAG = str(int(T0)); G, EVERY = 5, 60; TMP = pathlib.Path(tempfile.mkdtemp(prefix='edar-')); P = {}
 def say(*a): print(f'[{time.time() - T0:5.0f}s]', *a, flush=True)
 def uri(n): return f'//Edar{TAG}{n}'
