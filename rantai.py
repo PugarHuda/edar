@@ -161,15 +161,22 @@ class Validator:
                 await asyncio.sleep(self.grace / 7)
         return {h: b for h, b in zip(entries, await asyncio.gather(*(file(*x) for x in entries.items()))) if b}
 
-    async def judge(self, client, r: int) -> list:
-        """Work on copies, so that a failure half way changes nothing. Returns [(round, hotkey, scores)] of settled rounds."""
+    async def gather(self, client, r: int) -> list:
+        """[hotkey of the owner, the entries of round r as in `pending`]. Read once and kept on disk: chain nodes forget old blocks, while
+        the files that settle an older round can be away for days (GFZ on 1 January 2027)."""
+        f = self.store.dir/f'round-{r}.json'
+        if f.exists(): return json.loads(f.read_text())
         g = self.grace; seed = await pulse(client, r + 2 * g); view = await client.at(await block_at(client, when(r + 2 * g))); u = await uids(view, self.netuid)
-        entries = await opened(client, view, self.netuid, r, g, u); owner = await owner_of(view, self.netuid)
-        got = await self.collect(client, view, r, entries, u); pending = copy.deepcopy(self.pending); board = copy.deepcopy(self.board); log = []
+        entries = await opened(client, view, self.netuid, r, g, u); owner = await owner_of(view, self.netuid); got = await self.collect(client, view, r, entries, u)
         # Seniority inside a round: who registered first. A lottery alone gave an owner of four accounts four tickets (antre.py); now the pulse only orders one block
         reg = {int(i): int(b) for i, b in await view.query_map(S.BlockAtRegistration, [self.netuid])}
-        pending[r] = {h: [sha, f'{reg[u[h]]:010d} {digest(seed + h.encode())[:16]}'] for h, sha in entries.items() if h in got and nilai.unpack(got[h], r, h)}
-        self.say(f'round {r}: {len(entries)} commitments, {len(pending[r])} valid forecasts')
+        out = [owner, {h: [sha, f'{reg[u[h]]:010d} {digest(seed + h.encode())[:16]}'] for h, sha in entries.items() if h in got and nilai.unpack(got[h], r, h)}]
+        self.say(f'round {r}: {len(entries)} commitments, {len(out[1])} valid forecasts')
+        tmp = f.with_suffix('.tmp'); tmp.write_text(json.dumps(out)); os.replace(tmp, f); return out
+
+    async def judge(self, client, r: int) -> list:
+        """Work on copies, so that a failure half way changes nothing. Returns [(round, hotkey, scores)] of settled rounds."""
+        g = self.grace; owner, new = await self.gather(client, r); pending = copy.deepcopy(self.pending); board = copy.deepcopy(self.board); log = []; pending[r] = new
         for q in sorted(pending):
             if due(q, g) > start(r, g): continue
             t0, t = start(q, g), [h * 3600 for h in HOURS]
@@ -198,7 +205,10 @@ class Validator:
         elif self.r is None:
             if others: return None  # validators exist but no majority is visible yet
             self.r = last; self.say('first validator, starting empty after round', last); return None
-        elif self.r < prev: last = self.r + self.every; self.say('catching up, round', last)
+        elif self.r < prev:
+            try: await self.gather(client, last)         # the newest round now; the older ones may be waiting for orbit files
+            except (bt.ChainError, LookupError): pass    # its turn comes below
+            last = self.r + self.every; self.say('catching up, round', last)
         try: log = await self.judge(client, last)
         except (bt.ChainError, LookupError) as e:
             if isinstance(e, bt.ChainError) and 'discarded' not in str(e): raise  # else: the node no longer has that block

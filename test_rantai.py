@@ -27,7 +27,7 @@ assert w.dump() == v.dump() and w.board == v.board and w.pending == v.pending
 # rounds that can no longer be read: skip only when there is nobody to ask
 async def gone(*_): raise LookupError('old')
 R.bt.timelock.current_round = lambda: 1045
-v = val(); v.judge = gone; assert run(v.step(chain({}))) is None and v.r == 1000
+v = val(); v.judge = v.gather = gone; assert run(v.step(chain({}))) is None and v.r == 1000
 v.r = 500; assert run(v.step(chain({}))) is None and v.r == 900
 v.r = 500; c = chain({'a': (5, True, [])}); assert run(v.step(c)) is None and v.r == 500 and v.lost == 1000
 assert run(v.step(None)) is None                                                                        # waits without asking the chain
@@ -64,7 +64,7 @@ assert bars == [R.start(old, 20)] and v.board.rounds[0][2] == [round(nilai.score
 async def three(*_): return {h: v.store.put(nilai.pack(new, h, {s: rows for s in nilai.SATS})) for h in ('ani', 'budi', 'copy')}
 for word in (b's', b't', b'u', b'v'):
     async def pulse(*_, word=word): return word
-    v2 = R.Validator(1, v.store.dir, 'me', 14400, say=lambda *a: 0); v2.pending = {}; v2.r = new - 14400; R.pulse, R.opened = pulse, three; run(v2.judge(C(), new))
+    v2 = R.Validator(1, v.store.dir, 'me', 14400, say=lambda *a: 0); v2.pending = {}; v2.r = new - 14400; (v.store.dir/f'round-{new}.json').unlink(missing_ok=True); R.pulse, R.opened = pulse, three; run(v2.judge(C(), new))
     t = {h: x[1] for h, x in v2.pending[new].items()}; assert max(t['budi'], t['copy']) < t['ani'], t
 R.opened = opened
 before = v.dump()
@@ -72,6 +72,21 @@ def boom(*_): raise OSError('no network')
 langit.truth = boom; v.pending[old] = {}; keep = v.dump()
 try: run(v.judge(C(), new + 14400)); assert 0
 except OSError: assert v.dump() == keep                                                                 # a failure changes nothing
+# the source of the truth is down for long (GFZ, 1 January 2027): new rounds are still read from the chain on time, and a chain node that has
+# forgotten the old blocks when the source is back does not matter
+v = val(); v.every = 14400; v.r = new - 14400; v.store.put(good); v.pending = {old: {'budi': [v.store.put(first), 'aa']}}; head = [new]; read = []
+async def nobody(*_): return None, False
+async def opened(_, view, netuid, r, *a):
+    if r != head[0]: raise LookupError('block discarded')
+    read.append(r); return {'ani': R.digest(good)} if r == new else {}
+v.consensus, R.opened = nobody, opened; R.bt.timelock.current_round = lambda: head[0] + 45
+def step():
+    try: return run(v.step(C()))
+    except OSError: return 'down'
+assert step() == 'down' and step() == 'down' and read == [new] and v.r == new - 14400
+head[0] += 14400; assert step() == 'down' and read == [new, head[0]]                                   # the next round is not missed
+langit.truth = truth
+assert step()[0] == new and step()[0] == head[0] and read == [new, head[0]] and v.board.rounds[0][0] == old and list(v.pending[new]) == ['ani']
 # a miner that hands its file to one validator only, at any moment it likes: all validators must still agree
 import time
 def split(moment, helper=False):

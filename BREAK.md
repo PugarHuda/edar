@@ -59,3 +59,7 @@ December against the real errors, in seconds, without a wallet:
 
 `python arena.py` lists the settings. Open a pull request that adds your file to `arena/`: GitHub plays it and shows the table on the page of the check.
 If it wins, we fix the rule and name you here. There is no cash prize. The arena covers the pay rules (`nilai.py`); for holes in the validator, open an issue.
+- On 31 December and 1 January the GFZ server, our source for three of the five satellites, could not be reached. Our miner waited for one satellite after the other and
+  came too late with all five. Now it asks for all at once and sends what it has (`test_ramal.py`). The validators rightly refused to settle without the data, but a long outage
+  would have cost them the newer rounds too, on chain nodes that forget old blocks. Now they read every round on time and settle it when the source is back (`test_rantai.py`).
+  What stays: while GFZ is away nothing is settled, and the weights stay as they were.
