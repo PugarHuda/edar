@@ -32,24 +32,39 @@ v.r = 500; assert run(v.step(chain({}))) is None and v.r == 900
 v.r = 500; c = chain({'a': (5, True, [])}); assert run(v.step(c)) is None and v.r == 500 and v.lost == 1000
 assert run(v.step(None)) is None                                                                        # waits without asking the chain
 R.bt.timelock.current_round = lambda: 1145; got = []
-async def adopt(_, sha): got.append(sha)
-v.adopt = adopt; c = chain({'a': (5, True, [st('x', 1000)])}); run(v.step(c)); assert got == ['x']       # next round: majority visible
+async def adopt(_, sha, r): got.append((sha, r))
+v.adopt = adopt; c = chain({'a': (5, True, [st('x', 1000)])}); run(v.step(c)); assert got == [('x', 1000)]       # next round: majority visible
+# a new validator while all others are two rounds behind (a source is away): the newest state they agree on, not an endless wait
+v = val(); got.clear(); v.adopt = adopt
+async def later(c, r): got.append(('judge', r)); raise OSError('source away')
+v.judge = later; c = chain({'a': (5, True, [st('x', 700), st('y', 800)])})
+try: run(v.step(c)); assert 0
+except OSError: assert got == [('y', 800), ('judge', 900)], got
 real = R.Validator.ballots
 async def silent(*_): return {}
 R.Validator.ballots = silent                                                                           # nobody votes that a source is away, see below
 # one round: collect the new forecasts, settle the one whose satellites have arrived
-import langit, nilai, ramal
+import langit, nilai, ramal, segel
 S0 = [6.8e6, 1e5, 2e5, 100., 5000., 5500.]; rows = [[*S0[:3], 1, 1, 1]] * 5; old, new = 14400 * 10, 14400 * 13; asked = []
 R.bt.timelock.reveal_time = lambda r: NS(timestamp=lambda: 1.767e9 + 1e6 + 3 * r)
 async def pulse(*_): return b's'
 async def block_at(*_): return 5
 async def uids(*_): return {'ani': 1, 'budi': 2, 'copy': 3}
-async def axons(*_): return {}
-good = nilai.pack(new, 'ani', {s: rows for s in nilai.SATS}); junk = b'junk'; v = val(); v.r = new - 14400
-for b in (good, junk): v.store.put(b)
-async def opened(*_): return {'ani': R.digest(good), 'copy': R.digest(good), 'budi': R.digest(junk)}
+whole = {s: rows for s in nilai.SATS}; text = lambda r, h: f'edar2 {r} {segel.seal(r, h, whole)}'; v = val(); v.r = new - 14400
+# what the chain shows -> the entries that count: on time, for this round, by this author; the newest that can be read. The chain opens entries in order
+T = {1: R.when(new) + 3000, 2: R.when(new + 20), 3: R.when(new + 20) + 1}
+fresher = {s: [[x + 1 for x in S0[:3]] + [2, 2, 2]] * 5 for s in nilai.SATS}; ink = lambda f: segel.unseal(segel.seal(new, 'ani', f), new, 'ani')
+def shown(**E):
+    async def read(what, netuid, mechid, channel, hotkey_ss58): e = E[hotkey_ss58]; return NS(revealed=[dict(data=d, block=b) for d, b in e]) if e is not None else None
+    async def query(item, block): return T[block]
+    return run(R.opened(NS(query=query), NS(read=read), 1, new, 20, list(E)))
+good = ink(whole)
+assert shown(ani=[(text(new, 'ani'), 1)], budi=None, copy=[(text(new, 'ani'), 1)], eve=[('junk', 1), (f'edar2 {new} junk', 1), (f'edar1 {new} ' + 'a' * 64, 1)], tua=[(text(old, 'tua'), 1)], telat=[(text(new, 'telat'), 3)]) == {'ani': good}
+assert shown(ani=[(text(new, 'ani'), 1), (f'edar2 {new} ' + segel.seal(new, 'ani', fresher), 2), (text(new, 'ani'), 3)]) == {'ani': ink(fresher)} != {'ani': good}      # a second entry replaces the first, a late one does not count
+assert shown(ani=[(text(new, 'ani'), 1), (f'edar2 {new} broken', 2)]) == {'ani': good}
+async def opened(*_): return {'ani': good}
 async def owner_of(*_): return 'own'
-R.pulse, R.block_at, R.uids, R.axons, R.opened, R.owner_of = pulse, block_at, uids, axons, opened, owner_of
+R.pulse, R.block_at, R.uids, R.opened, R.owner_of = pulse, block_at, uids, opened, owner_of
 def truth(s, t0, t, now): asked.append((s, t0, now)); return [S0] * 4 + [None]
 langit.truth = truth; bars = []; free = {s: [[x + 9 for x in S0[:3]] + g for g in nilai.REF[s]] for s in nilai.SATS}
 def yard(t0, sats=nilai.SATS): bars.append(t0); return {s: free[s] for s in sats}
@@ -59,12 +74,12 @@ class C:
     async def query(self, *_): return []
     async def query_map(self, item, _): return list(REG.items()) if item == R.S.BlockAtRegistration else []
 REG = {1: 900, 2: 7, 3: 7}
-log = run(v.judge(C(), new)); assert set(v.pending) == {new - 14400, new} and list(v.pending[new]) == ['ani']       # copy and junk are out
+log = run(v.judge(C(), new)); assert set(v.pending) == {new - 14400, new} and list(v.pending[new]) == ['ani'] and v.store.get(v.pending[new]['ani'][0]) == good
 assert [x[:2] for x in log] == [(old, 'budi')] and log[0][2] == nilai.score({x: rows for x in nilai.SATS}, {x: [S0] * 4 + [None] for x in nilai.SATS}) and log[0][2]['posisi'] > 1.5 and v.board.rounds[0][0] == old and v.r == new
 assert all(t0 == R.start(old, 20) and now == R.due(old, 20) <= R.start(new, 20) for _, t0, now in asked) and len(asked) == len(nilai.SATS)
 assert bars == [R.start(old, 20)] and v.board.rounds[0][2] == [round(nilai.score(free, {x: [S0] * 4 + [None] for x in nilai.SATS})[l], 3) for l in nilai.LANES]   # own yardstick, nobody handed it in
 # several miners start in the same round: who registered first goes first. A lottery per account would give more chances to more accounts
-async def three(*_): return {h: v.store.put(nilai.pack(new, h, {s: rows for s in nilai.SATS})) for h in ('ani', 'budi', 'copy')}
+async def three(*_): return {h: nilai.pack(new, h, whole) for h in ('ani', 'budi', 'copy')}
 for word in (b's', b't', b'u', b'v'):
     async def pulse(*_, word=word): return word
     v2 = R.Validator(1, v.store.dir, 'me', 14400, say=lambda *a: 0); v2.pending = {}; v2.r = new - 14400; (v.store.dir/f'round-{new}.json').unlink(missing_ok=True); R.pulse, R.opened = pulse, three; run(v2.judge(C(), new))
@@ -81,7 +96,7 @@ v = val(); v.every = 14400; v.r = new - 14400; v.store.put(good); v.pending = {o
 async def nobody(*_): return None, False
 async def opened(_, view, netuid, r, *a):
     if r != head[0]: raise LookupError('block discarded')
-    read.append(r); return {'ani': R.digest(good)} if r == new else {}
+    read.append(r); return {'ani': good} if r == new else {}
 v.consensus, R.opened = nobody, opened; R.bt.timelock.current_round = lambda: head[0] + 45
 def step():
     try: return run(v.step(C()))
@@ -114,35 +129,19 @@ R.sky = clock
 def ballot(texts): return run(real(val(), chain(texts), 7))
 assert ballot({'a': (6, True, ['edar1-away 7 gfz']), 'b': (4, True, ['edar1-away 8 gfz', 'junk']), 'c': (99, False, ['edar1-away 7 esa'])}) == {'gfz': .6}   # other round, no permit
 assert ballot({'a': (6, True, None)}) == {} and ballot({'a': (5, True, ['edar1-away 7 gfz esa gfz nonsense'])}) == {'gfz': 1., 'esa': 1.}
-# a miner that hands its file to one validator only, at any moment it likes: all validators must still agree
-import time
-def split(moment, helper=False):
-    """Time runs 10 times faster; the file of eve is only for validator a, from `moment` (in graces after the round) on, and slowly."""
-    T = time.time(); g = 1; R.when = lambda r: (T + .4 * (r - 7)) * 1000; f = nilai.pack(7, 'eve', {s: rows for s in nilai.SATS}); sha = R.digest(f)
-    V = {n: R.Validator(1, tempfile.mkdtemp(), n, 100, g, n, lambda *a: 0) for n in 'ab'}; port = {'a': 1, 'b': 2, 'eve': 3, 'friend': 4}
-    def download(ip, p, x, cap, sec, me):
-        if p < 3: return V['ab'[p - 1]].store.get(x)
-        if x == sha and me == 'a' and time.time() > T + .4 * moment and (p == 3 or helper): time.sleep(.08); return f
-    async def ax(*_): return {h: ('1.1.1.1', p) for h, p in port.items()}
-    R.download, R.axons = download, ax
-    class V0:
-        async def query(self, *_): return [True, True, False, False]
-    async def both(): return await asyncio.gather(*(v.collect(None, V0(), 7, {'eve': sha}, {h: p - 1 for h, p in port.items()}) for v in V.values()))
-    a, b = run(both()); return [set(x) for x in (a, b)]
-assert split(0) == [{'eve'}] * 2                                                                        # an honest late start still counts
-for m in (2.6, 2.9, 3.2, 3.6, 3.9):
-    for helper in (False, True): a, b = split(m, helper); assert a == b, f'validators disagree when the file comes at {m}'
-# 100 accounts whose servers hang must not keep an honest file out
-def crowd():
-    T = time.time(); R.when = lambda r: (T + .4 * (r - 7)) * 1000; f = b'honest'; v = R.Validator(1, tempfile.mkdtemp(), 'a', 100, 1, 'a', lambda *a: 0); hks = {f'slow{i}': i for i in range(100)} | {'ani': 100}
-    def download(ip, p, x, cap, sec, me): return f if p == 101 else time.sleep(.5)
-    async def ax(*_): return {h: ('1.1.1.1', i + 1) for h, i in hks.items()}
-    R.download, R.axons = download, ax
-    return run(v.collect(None, C(), 7, {h: R.digest(f) if h == 'ani' else R.digest(h.encode()) for h in hks}, hks)), time.time() - T
-got, took = crowd(); assert got == {'ani': b'honest'} and took < 4, took
 # a new validator asks the other validators first: hanging servers of miners must not delay it
-v, w = val(), val('new'); v.r = 7; v.pending = {7: {'ani': [v.store.put(b'file'), 'aa']}}; v.save(); asked = []
+v, w = val(), val('new'); v.r = 7; f = '{"file":1}'; v.pending = {7: {'ani': [v.store.put(f.encode()), 'aa']}}; v.save(); asked = []
 def download(ip, p, x, cap, sec, me): asked.append(p); return v.store.get(x) if p == 101 else None
 async def ax(*_): return {f'slow{i}': ('1.1.1.1', i + 1) for i in range(100)} | {'a': ('1.1.1.1', 101)}
-R.download, R.axons = download, ax; run(w.adopt(chain({'slow1': (0, False, None), 'a': (5, True, [])}), R.digest(v.dump()))); assert w.dump() == v.dump() and asked == [101, 101], asked
+R.download, R.axons = download, ax; run(w.adopt(chain({'slow1': (0, False, None), 'a': (5, True, [])}), R.digest(v.dump()), 7)); assert w.dump() == v.dump() and asked == [101, 101], asked
+# nobody can be reached: the public mirror, but only the state that the majority signed
+import json, pathlib
+M = pathlib.Path(tempfile.mkdtemp()); (M/'state').mkdir(); (M/'ronde').mkdir(); (M/'state/7.json').write_bytes(v.dump()); (M/'ronde/7.json').write_text(json.dumps({'ani': f})); R.download = lambda *_: None
+def new_one(mirror): return R.Validator(1, tempfile.mkdtemp(), 'new', 100, say=lambda *a: 0, mirror=mirror)
+w = new_one(M.as_uri() + '/'); run(w.adopt(chain({'a': (5, True, [])}), R.digest(v.dump()), 7)); assert w.dump() == v.dump() and w.store.get(R.digest(f.encode()))
+def refuses(w, sha=R.digest(v.dump())):
+    try: run(w.adopt(chain({'a': (5, True, [])}), sha, 7)); return False
+    except LookupError: return w.r is None
+assert refuses(new_one('')) and refuses(new_one(M.as_uri() + '/'), 'b' * 64)
+(M/'ronde/7.json').write_text('{}'); assert refuses(new_one(M.as_uri() + '/'))                           # a forecast is missing
 print('ok')

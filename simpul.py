@@ -6,6 +6,7 @@ def say(*a): print(f'[{time.time() - T0:5.0f}s]', *a, flush=True)
 async def start(c, a, w):
     import bittensor as bt, rantai as R
     from gudang import Store, serve
+    if a.cmd == 'miner': return
     serve(Store(a.folder), a.port)
     if (await R.axons(c, a.netuid)).get(w.hotkey.ss58_address) == (a.ip, a.port): return say('address already published')  # the chain allows a new one every 50 blocks
     r = await c.execute(bt.ServeAxon(netuid=a.netuid, ip=a.ip, port=a.port), w)
@@ -13,7 +14,7 @@ async def start(c, a, w):
 
 async def validator(c, a, w):
     import bittensor as bt, rantai as R
-    v = R.Validator(a.netuid, a.folder, w.hotkey.ss58_address, a.every, a.grace, a.ip if a.local else '', say)
+    v = R.Validator(a.netuid, a.folder, w.hotkey.ss58_address, a.every, a.grace, a.ip if a.local else '', say, a.mirror)
     async def tx(what, make, tries=12):
         for i in range(tries):
             try: x = await make(); err = None if x.success else str(x)
@@ -40,15 +41,15 @@ async def validator(c, a, w):
             ws = await v.weights(c, lane); await tx(f'weights {lane}', lambda: c.execute(bt.SetWeights(netuid=a.netuid, weights=ws, mechid=m), w))
 
 async def miner(c, a, w):
-    import bittensor as bt, jujur, langit, nilai, ramal, rantai as R
+    import bittensor as bt, jujur, langit, ramal, rantai as R, segel
     from gudang import Store
     store = Store(a.folder); hk = w.hotkey.ss58_address
     async def enter(r):
-        sat = await asyncio.to_thread(ramal.forecast, R.sky(time.time()), R.start(r, a.grace), a.model, store.dir); b = nilai.pack(r, hk, sat)
-        if nilai.unpack(b, r, hk) is None: raise ValueError('the model made an invalid forecast')
-        made.append(b); x = await R.commit(c, w, a.netuid, b, r)
+        sat = await asyncio.to_thread(ramal.forecast, R.sky(time.time()), R.start(r, a.grace), a.model, store.dir); t = segel.seal(r, hk, sat); b = segel.unseal(t, r, hk)
+        if b is None: raise ValueError('the model made an invalid forecast')
+        made.append(b); x = await R.commit(c, w, a.netuid, t, r)
         if not x.success: raise RuntimeError(str(x)[:300])
-        say(f'round {r}: committed {R.digest(b)[:12]} for {", ".join(sat)}; private until entries are closed')
+        say(f'round {r}: sealed {R.digest(b)[:12]} on chain for {", ".join(sat)}; the chain opens it when the round starts')
     while True:
         r = R.next_round(a.every, a.lead); made = []; fine = False
         # as late as possible, for fresher orbits; but first an early one, in case something breaks at the last moment. The chain keeps the newest
@@ -60,8 +61,7 @@ async def miner(c, a, w):
         try:
             while bt.timelock.current_round() <= r + a.grace: await asyncio.sleep(1)
             await asyncio.sleep(3 * a.grace / 2)
-            for b in made[-1:] if fine else made: store.put(b)         # no clear answer from the chain: any of them may be the one that counts
-            say(f'round {r}: file handed out')
+            for b in made[-1:] if fine else made: store.put(b)         # to learn from; no clear answer from the chain: any of them may be the one that counts
             try: say('learned from', await asyncio.to_thread(jujur.learn, store, hk, a.model, lambda q: R.start(q, a.grace), R.sky(time.time()), R.LAG, langit.truth), 'settled forecasts of my own')
             except Exception as e: say('could not learn from old forecasts, next round again:', repr(e)[:200])
         except Exception as e: say(f'round {r} failed:', repr(e)[:300]); await asyncio.sleep(5)
@@ -88,7 +88,9 @@ if __name__ == '__main__':
             p.add_argument('--early', type=int, default=300, help='hand in a first entry this many drand rounds before the deadline; the last one replaces it. 0: no early entry')
         p.add_argument('--netuid', type=int, required=True); p.add_argument('--network', default='test'); p.add_argument('--uri')
         p.add_argument('--wallet', default='default'); p.add_argument('--hotkey', default='default')
-        p.add_argument('--ip', required=True, help='public address of this machine'); p.add_argument('--port', type=int, default=8091)
+        if n == 'validator':
+            p.add_argument('--ip', required=True, help='public address of this machine, where other validators get your state'); p.add_argument('--port', type=int, default=8091)
+            p.add_argument('--mirror', default='https://raw.githubusercontent.com/PugarHuda/edar/main/data/testnet/', help='published copies of the state, for a start without reaching another validator; checked against the votes on chain')
         p.add_argument('--folder', required=True); p.add_argument('--every', type=int, default=14400, help='round length in drand rounds of 3 s')
         p.add_argument('--grace', type=int, default=20); p.add_argument('--local', action='store_true', help='also accept nodes on our own --ip when that is a private address')
     a = P.parse_args(); asyncio.run(main(a))

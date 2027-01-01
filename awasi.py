@@ -1,6 +1,6 @@
 """Watchdog: do the files we publish agree with the chain? It needs no wallet and no node of ours, and runs on GitHub after every new result.
 python awasi.py [NETUID]          (python hasil.py periksa scores the forecasts again; this looks at everything around them)
-  forecast  the sha256 of every published forecast is the one its miner committed on chain, before the deadline
+  forecast  every published forecast is the one its miner sealed on chain, before the deadline
   state     the state of the validators (all scores, who came first) is the one that more than half of the validator stake signed on chain
   scores    the results page shows the scores of that state
   pay       the pay on the page follows from those scores by the rules (nilai.py)
@@ -56,7 +56,10 @@ async def read(netuid, network='test'):
             x = await c.identity.channel_commitment(netuid=netuid, mechid=0, channel=ch, hotkey_ss58=h); return [(e['block'], str(e['data']).split(' ')) for e in (x.revealed if x else [])]
         for h in u:
             for b, f in await opened(h, R.ENTRY):
-                if len(f) == 3 and f[0] == 'edar1' and f[1].isascii() and f[1].isdigit():
+                if len(f) == 3 and f[0] in ('edar1', 'edar2') and f[1].isascii() and f[1].isdigit():
+                    if f[0] == 'edar2':                                                  # the whole forecast; edar1 was only its sha256 (until 2 January 2027)
+                        if not (x := R.entry(' '.join(f), int(f[1]), h)): continue
+                        f[2] = R.digest(x)
                     if b not in t: t[b] = int(await c.query(R.NOW, block=b)) / 1000
                     E.setdefault(h, []).append((int(f[1]), f[2], t[b]))
             for _, f in await opened(h, R.STATE):

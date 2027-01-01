@@ -26,18 +26,18 @@ Either way the miner corrects them with its own settled misses (`jujur.py`). Tha
 **Where is the most to win?** In solar storms. In the two we tested, our stated uncertainty was 7 to 13 times too small, and 24 hours ahead our better model was no better than the free
 one (`bukti-badai.txt`, errors of every forecast in `data/badai.jsonl`). Our miner now uses one simple rule for it (`storm` in `jujur.py`); it still scores below zero in a storm.
 
-**No wallet, no public address? Use the model arena.** The errors of our models on past rounds are also a
+**No wallet? Use the model arena.** The errors of our models on past rounds are also a
 [dataset on Hugging Face](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts). Open a pull request that adds `models/yourname.py` (start from
 [models/contoh.py](models/contoh.py)). GitHub scores it on the last 10 rounds and shows the table on the page of the check. It is practice: those days are
 over, so a model could look the answer up, and we read the code before we believe a score. After it is merged it stays in the [ranking](https://pugarhuda.github.io/edar/model.html), scored again twice a week,
 and it joins the **live league**: twice a day GitHub lets every merged model forecast the next round of the subnet and publishes the result before the round starts (`liga.py`).
 The rules are the same and no wallet is needed. Nobody is paid there; the page shows what the rules would have given.
 
-**Then join.** You need a testnet wallet with a little test TAO, and a machine with a **public IP and one open TCP port**: the validators
-download your forecast from it. NetUID **823**.
+**Then join.** You need a testnet wallet with a little test TAO. **No server, no public IP, no open port:** your whole forecast is sealed on the chain itself, and the chain
+opens it when the round starts. A laptop behind any router will do; it only has to be on twice a day, in the last 15 minutes before a round. Handing in cost 0.0004 test TAO when we tried. NetUID **823**.
 
     btcli tx burned-register --netuid 823 -w WALLET -H HOTKEY -n test
-    python simpul.py miner --netuid 823 --wallet WALLET --hotkey HOTKEY --ip YOUR_PUBLIC_IP --port 8091 --folder m --model mymodel
+    python simpul.py miner --netuid 823 --wallet WALLET --hotkey HOTKEY --folder m --model mymodel
 
 **What to expect**
 - Two rounds a day. A round settles about 32 hours after it starts.

@@ -15,9 +15,9 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Claim a huge or tiny sigma | The log score is best for the true sigma | `test_nilai.py` |
 | Earn once, then stop | Who is missing in the newest round is not paid | `test_nilai.py`, `absen.py` |
 | Skip the rounds you expect to lose | A missed round counts as 0.25 worse than the free model | `absen.py`; 160 random attacks that skip rounds, 0 won |
-| A hostile file server: wrong bytes, redirects, endless data, addresses in the home network | Size and time limits, hash check, no redirects, public addresses only | `test_gudang.py` |
-| Serve the file to some validators only, at the last second, so that they disagree | In the second half of the hand-in time only validators are asked, so a late file still spreads | `test_rantai.py` |
-| 100 accounts with servers that hang, to keep others out or to stall a new validator | One download slot for every uid; a new validator asks the other validators first | `test_rantai.py` |
+| Serve the file to some validators only, or from a server that hangs | Gone since 2 January: the whole forecast is on chain, validators download nothing from miners | `segel.py`, `test_rantai.py` |
+| Seal junk, a broken entry or somebody else's entry | The entry names its author and round; what cannot be read does not count | `test_segel.py`, `test_rantai.py` |
+| A hostile validator as file server for the state: wrong bytes, redirects, endless data, addresses in the home network | Size and time limits, hash check, no redirects, public addresses only | `test_gudang.py` |
 | A lying minority validator | The state needs more than half of the validator stake | `test_rantai.py` |
 
 **What we publish is watched as well.** After every result GitHub compares our files with the chain (`awasi.py`). On 31 December we changed one digit of a published forecast on a
@@ -32,7 +32,8 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
 - With `--local`, any stranger could make a validator call devices in its home network. Now only its own address is allowed.
 - A dishonest owner could hand in a bad yardstick, and the free model would have earned a little on easy days. Now the owner has no say in it.
 - A miner could split the validators by serving its file to one of them at the last second (found 31 Dec, never seen in use). With no majority of
-  stake on one side they would have disagreed for weeks. 100 hanging servers could keep an honest file out. Both have a test that failed before.
+  stake on one side they would have disagreed for weeks. 100 hanging servers could keep an honest file out. Both were fixed the same day, and on 2 January the cause went too:
+  miners no longer serve files, the forecast itself is sealed on chain.
 - "Proven at 99%" was really 96.6% after six rounds (found 31 Dec). Now it is 99% at every number of rounds.
 - Accounts that start in the same round were ordered by a lottery, one ticket per account. An owner with the same model as an honest miner got 50% of the pay with one
   account, 80% with four (found 31 Dec by [Loophole](https://github.com/mryavascann/loophole), which read the code; we get the same numbers in `antre.py`). Our own arena missed it because it always put the attacker first.
@@ -55,7 +56,6 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
   clones took up to 0.03 from the honest miner. So we left the rule as it is.
   We also tried a yardstick that rises: an open model half way to our better one replaces the free model. That removes the middling account, but the pot is measured from the
   yardstick, so in the same season the position pay of the better newcomer fell from 0.04 to 0. Dropped too.
-- A *validator* that serves a late file to only some of the others can still split them, as long as neither side holds more than half of the stake.
 - Whoever holds more than half of the validator stake decides the state, and can vote a source away. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.
 

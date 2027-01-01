@@ -1,7 +1,7 @@
 name: whole subnet on a local chain
 # Three validators and three miners as real processes, on the Subtensor image of the main chain. About 30 minutes.
 on:
-  push: {paths: [nilai.py, rantai.py, simpul.py, ramal.py, langit.py, jujur.py, uji_lokal.py, requirements.txt, .github/workflows/chain.yml]}
+  push: {paths: [nilai.py, rantai.py, segel.py, simpul.py, ramal.py, langit.py, jujur.py, uji_lokal.py, requirements.txt, .github/workflows/chain.yml]}
   workflow_dispatch:
 permissions: {contents: read}
 jobs:

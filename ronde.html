@@ -19,7 +19,7 @@ button,select{font:inherit;min-height:44px;padding:8px 16px;border:2px solid var
 <h2>Is this really where the satellites were?</h2><p>The positions above are in our repository, so you would have to trust us for them. For Sentinel-1 your browser can ask the European Space Agency's own files instead. It loads up to ten of them, about 6 MB.</p>
 <div class="pick"><button id="esa">Compare with the files of ESA</button></div><p id="esaout" style="margin-top:14px" aria-live="polite"></p>
 <div class="sheet" id="esabox" hidden><table><thead><tr><th>Satellite</th><th>Time (UTC)</th><th>Distance between ours and ESA's</th><th>File</th></tr></thead><tbody id="esarows"></tbody></table></div>
-<h2>Was the forecast really made before?</h2><p>A miner puts the sha256 of its file on chain before the forecast starts. These are the hashes of the files that were scored here; <code>python awasi.py</code> compares them with the chain.</p>
+<h2>Was the forecast really made before?</h2><p>A miner seals its whole forecast on chain before the forecast starts (until 2 January 2027 only its sha256). These are the hashes of the files that were scored here; <code>python awasi.py</code> compares them with the chain.</p>
 <div class="sheet"><table><tbody id="hashes"></tbody></table></div>
 </main><script src="skor.js"></script><script>
 const $=i=>document.getElementById(i),row=(a,good)=>{const r=document.createElement('tr');for(const v of a){const c=document.createElement('td');c.textContent=v;r.append(c)}if(good!==undefined){const c=document.createElement('td');c.className=good?'ok':'bad';c.textContent=good?'same':'DIFFERENT';r.append(c)}return r}

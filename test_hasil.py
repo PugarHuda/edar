@@ -1,8 +1,9 @@
 """Export and recheck. Run: python test_hasil.py"""
 import json, pathlib, tempfile
+from types import SimpleNamespace as NS
 import hasil as H, nilai
 from gudang import Store
-H.D = pathlib.Path(tempfile.mkdtemp()); S = Store(tempfile.mkdtemp()); R0, R1 = 35000000, 35014400
+H.D = pathlib.Path(tempfile.mkdtemp()); S = Store(tempfile.mkdtemp()); R0, R1 = 35000000, 35014400; clock = [R1 + 14400]; H.time = NS(time=lambda: H.DRAND + 3 * clock[0])
 sky = {s: [[7e6, 1e5 * i, 0., 0., 7500., 0.] for i in range(5)] for s in nilai.SATS}; truth = lambda s, t0, t, now: sky[s]
 def entry(r, h, off): return nilai.pack(r, h, {s: [[p[0] + off, *p[1:3], 5., 50., 5.] for p in sky[s]] for s in nilai.SATS})
 B = nilai.Board(); f = {h: entry(R0, h, o) for h, o in (('ani', 1.), ('budi', 30.))}
@@ -19,6 +20,7 @@ m = json.loads((H.D/'papan.json').read_text())['miss'][str(R0)]
 assert m['official'] == {'GF1': [40.] * 5} and m['free']['S1C'] == [3.] * 5 and m['budi']['TSX'] == [30.] * 5 and set(m) == {'official', 'free', 'ani', 'budi'}, m
 b = json.loads((H.D/f'benar/{R0}.json').read_text()); assert nilai.score(nilai.unpack(f['ani'], R0, 'ani'), b['truth'], b['free']) == B.rounds[0][1]['ani'] or [*nilai.score(nilai.unpack(f['ani'], R0, 'ani'), b['truth'], b['free']).values()] == B.rounds[0][1]['ani']; assert json.loads((H.D/'papan.json').read_text())['since'] == B.since   # enough to redo the sum in a browser
 assert not list((H.D/'state').iterdir())                                                 # the validators have sealed it until the next round
+clock[0] += 200; H.export(S.dir, 7, truth, bar, gfz, None); assert [p.name for p in (H.D/'state').iterdir()] == [f'{R1}.json']; (H.D/f'state/{R1}.json').unlink(); clock[0] -= 200   # the chain has opened it: published, also while the validators stand still
 new = S.put(json.dumps(dict(round=R1 + 14400, pending={}, since=B.since, rounds=B.rounds)).encode()); (S.dir/'HEAD').write_text(new)
 H.export(S.dir, 7, truth, bar, gfz, None); assert [(p.name, p.read_bytes()) for p in (H.D/'state').iterdir()] == [(f'{R1}.json', S.get(sha))]; (S.dir/'HEAD').write_text(sha)
 H.export(S.dir, 7, None, None, None, None)                                                    # a settled round is measured once

@@ -2,7 +2,7 @@
 python hasil.py ekspor FOLDER_OF_A_VALIDATOR NETUID   -> data/testnet/papan.json and the forecasts of every round,
                                                          also of rounds that nobody can know the answer to yet
 python hasil.py periksa [ROUND]                       scores the published forecasts again, from the public orbit files"""
-import gzip, hashlib, json, math, pathlib, re, sys
+import gzip, hashlib, json, math, pathlib, re, sys, time
 import numpy as np
 import langit as L
 import nilai, ramal
@@ -51,7 +51,7 @@ def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air
     # the state of a round is sealed on chain until the next round; then it is published, so that anyone can compare it (awasi.py)
     q = S.dir/'states.json'; mine = json.loads(q.read_text()) if q.exists() else {}; mine[str(d['round'])] = (S.dir/'HEAD').read_text(); q.write_text(json.dumps(mine)); (D/'state').mkdir(exist_ok=True)
     for r in sorted(map(int, mine))[-3:]:
-        if r < d['round']: (D/f'state/{r}.json').write_bytes(S.get(mine[str(r)]))
+        if r < d['round'] or time.time() > DRAND + 3 * (r + 14500): (D/f'state/{r}.json').write_bytes(S.get(mine[str(r)]))
     old = json.loads((D/'papan.json').read_text()) if (D/'papan.json').exists() else {}; Z, M, W = ({r: v for r, v in old.get(k, {}).items() if int(r) in done} for k in ('misfit', 'miss', 'ap'))
     for r, f in ((r, f) for r, f in F.items() if r in done):        # shown on the page only; the scores never depend on this
         if str(r) in M: continue

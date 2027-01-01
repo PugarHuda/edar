@@ -5,15 +5,15 @@ import bittensor as bt, rantai as R, ramal, jujur, nilai, simpul
 from gudang import Store
 class Stop(Exception): pass
 def play(begin, broken=(), refused=()):
-    """-> (drand rounds at which a forecast was made, files handed out). broken: entries whose forecast fails; refused: whose commitment fails without a clear answer"""
+    """-> (drand rounds at which a forecast was made, forecasts kept to learn from). broken: entries whose forecast fails; refused: whose commitment fails without a clear answer"""
     now = [begin]; made = []; sent = []; box = tempfile.mkdtemp(); R.start = lambda r, g: 0; R.sky = lambda u: 0
     async def sleep(s): now[0] += 1
     def forecast(*_):
         made.append(now[0]); now[0] += 20
         if len(made) in broken: raise OSError('source away')
         return {'S1C': [[len(made), 1, 1, 1, 1, 1]] * 5}
-    async def commit(c, w, n, b, r):
-        sent.append(b)
+    async def commit(c, w, n, t, r):
+        sent.append(t)
         if len(made) in refused: raise TimeoutError('no answer')
         return NS(success=True)
     async def thread(f, *a): return f(*a)
@@ -31,6 +31,6 @@ import json
 assert play(1500) == ([1700, 1900], [2])                                   # the fresher one counts
 assert play(1500, broken=(2,)) == ([1700, 1900], [1])                      # the last one fails: the early one stands
 assert play(1500, broken=(1,)) == ([1700, 1900], [2])
-assert play(1500, refused=(2,)) == ([1700, 1900], [1, 2])                  # no answer: either of them may be on chain, hand out both
+assert play(1500, refused=(2,)) == ([1700, 1900], [1, 2])                  # no answer: either of them may be on chain, keep both
 assert play(1850) == ([1900], [1])                                         # started too late for an early one
 print('ok')

@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 os.environ.update(OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
 import bittensor as bt
 from bittensor.keyfiles import Keypair
-import langit, nilai, rantai as R
+import langit, nilai, rantai as R, segel
 # This tests the plumbing, not the models. Three settled rounds must be enough to pay somebody, and at this speed the
 # newest orbits are 10 h old, so the reference is made 5 times wider than the real one, and the yardstick gets orbits of the same age (156 s x 240).
 EASY = 'import nilai, ramal; ramal.AGE = 37440; nilai.MIN_N = 2; nilai.T99 = dict.fromkeys(range(2, 29), .3); nilai.REF = {s: [[5 * x for x in r] for r in v] for s, v in nilai.REF.items()}'
@@ -43,8 +43,7 @@ names = ['owner', 'val1', 'val2', 'val3', 'ani', 'budi', 'eve', 'telat']
 MAIN = f'{EASY}\nimport runpy, sys; sys.argv[0] = "simpul.py"; runpy.run_path("simpul.py", run_name="__main__")'
 def run(kind, n, netuid, *extra):
     log = open(TMP/f'{n}.log', 'a'); say('start', kind, n, *extra)
-    P[n] = subprocess.Popen([sys.executable, '-B', '-c', MAIN, kind, '--network', 'local', '--local', '--uri', uri(n), '--netuid', str(netuid), '--ip', ip(),
-        '--port', str(18100 + names.index(n)), '--folder', TMP/n, '--every', str(EVERY), '--grace', str(G), *map(str, extra)], stdout=log, stderr=subprocess.STDOUT, cwd=H)
+    P[n] = subprocess.Popen([sys.executable, '-B', '-c', MAIN, kind, '--network', 'local', '--local', '--uri', uri(n), '--netuid', str(netuid), *(['--ip', ip(), '--port', str(18100 + names.index(n))] if kind == 'validator' else []), '--folder', TMP/n, '--every', str(EVERY), '--grace', str(G), *map(str, extra)], stdout=log, stderr=subprocess.STDOUT, cwd=H)
 def mine(n, netuid, model): run('miner', n, netuid, '--model', model, '--lead', 42)
 def states(n): return dict(re.findall(r'round (\d+) state (\w+)', (TMP/f'{n}.log').read_text()))
 async def wait(r, *vals):
@@ -103,24 +102,25 @@ async def main():
         if 'bayar' in sys.argv: await pay_only(c, netuid, who, W); return say('all checks passed (pay only)')
         R.SKY = [R.when(r1 + 2 * G) / 1000, langit.sec('20261116T030000'), 12 * 3600 / (3 * EVERY)]; os.environ['EDAR_SKY'] = ','.join(map(str, R.SKY))
         await until(r1 - EVERY + 2 * G + 1)  # start inside a clean round
-        for b in (b'early', b'fresher'): await retry('two entries', lambda b=b: R.commit(c, W['telat'], netuid, b, r1))
+        two = {k: segel.seal(r1, W['telat'].hotkey.ss58_address, {'S1C': [[x, 1, 1, 1, 1, 1]] * 5}) for k, x in (('early', 1), ('fresher', 2), ('late', 3))}
+        for k in ('early', 'fresher'): await retry('two entries', lambda k=k: R.commit(c, W['telat'], netuid, two[k], r1))
         mine('ani', netuid, 'model_awal'); mine('budi', netuid, 'model')
-        while 'committed' not in (TMP/'ani.log').read_text():
+        while 'sealed' not in (TMP/'ani.log').read_text():
             if bt.timelock.current_round() >= r1 - 4: raise SystemExit('ani was too slow')
             await asyncio.sleep(.5)
-        m = await c.identity.channel_commitment(netuid=netuid, mechid=0, channel=R.ENTRY, hotkey_ss58=W['ani'].hotkey.ss58_address); sealed = m.fields[0]['TimelockEncrypted']; assert f'edar1 {r1} ' not in str(m)
+        m = await c.identity.channel_commitment(netuid=netuid, mechid=0, channel=R.ENTRY, hotkey_ss58=W['ani'].hotkey.ss58_address); sealed = m.fields[0]['TimelockEncrypted']; assert f'edar2 {r1} ' not in str(m)
         enc = sealed['encrypted']; enc = bytes.fromhex(enc.removeprefix('0x')) if isinstance(enc, str) else enc
         info = {'fields': [[{'TimelockEncrypted': {'encrypted': enc, 'reveal_round': r1}}]]}
         ok(await c.submit_call(bt.calls.Commitments.set_commitment_to(netuid=netuid, mecid=0, channel=R.ENTRY, hotkey=W['eve'].hotkey.ss58_address, info=info, max_burn=0), W['eve']), 'copy'); say('eve copied the sealed commitment of ani')
         await until(r1 + 1)
         for n in ('val1', 'val2'): run('validator', n, netuid)
         await until(r1 + G + 2)
-        try: late = (await R.commit(c, W['telat'], netuid, b'late', r1)).message
+        try: late = (await R.commit(c, W['telat'], netuid, two['late'], r1)).message
         except Exception as e: late = repr(e)
         say('late commit: chain says', str(late)[:60])
         r = [r1 + i * EVERY for i in range(6)]; await wait(r[0], 'val1', 'val2'); t = (TMP/'val1.log').read_text(); say(re.search(rf'round {r1}: .*', t)[0])
-        assert f'round {r1}: 4 commitments, 2 valid forecasts' in t   # ani, budi, the copy, and telat without a file
-        hk = W['telat'].hotkey.ss58_address; assert await R.opened(c, c, netuid, r1, G, [hk]) == {hk: R.digest(b'fresher')}; say('the second entry replaced the first, the late one does not count')
+        assert f'round {r1}: 3 valid forecasts' in t                  # ani, budi and telat; the copy of eve names ani as its author
+        hk = W['telat'].hotkey.ss58_address; assert await R.opened(c, c, netuid, r1, G, [hk, W['eve'].hotkey.ss58_address]) == {hk: segel.unseal(two['fresher'], r1, hk)}; say('the second entry replaced the first, the late one does not count')
         await wait(r[1], 'val1', 'val2'); P['val2'].kill(); P['val2'].wait(); say('val2 killed')
         await wait(r[2], 'val1'); run('validator', 'val2', netuid); run('validator', 'val3', netuid)
         for x in r[3:]: await wait(x, 'val1', 'val2', 'val3')

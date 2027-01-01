@@ -150,11 +150,11 @@ and the export use the newest forecast of the best miner; without it they use ou
 
 ## A round
 
-1. **Commit.** A round is a future drand round R. Each miner publishes the sha256 of its forecast, timelocked to R. The chain
-   opens all of them together, so nobody can see or copy another entry in time.
+1. **Seal.** A round is a future drand round R. Each miner seals its whole forecast on chain, timelocked to R: about 600 characters for five satellites (`segel.py`). The chain
+   opens all of them together, so nobody can see or copy another entry in time. A miner needs no server and no public address.
 2. **Close.** Entries opened later than `grace` rounds after R do not count. Lead times start after that: the positions asked
    for do not exist yet while entries are accepted.
-3. **Hand out.** Miners serve the file from their axon. It names its author, so a copied commitment is worthless.
+3. **Read.** Every validator reads the same forecasts from the chain. Each names its author, so a copied entry is worthless.
 4. **Settle.** About 32 hours later the satellites have arrived. Validators read the published orbits, drop every moment after
    an engine burn (or a burn in the 6 hours before the start, which no miner could have seen), and score. Rounds overlap: each one collects new forecasts and settles an old round.
 
@@ -189,28 +189,29 @@ the truth itself: a speed change above 1 mm/s in a minute that gravity does not 
 
 ## Bittensor primitives
 
-drand timelock (sealed entries, sealed validator states) · channel commitments · two mechanisms · commit-reveal weights ·
-axons as shared, content-addressed storage · finalized-block reads · stake-weighted takeover of the validator state ·
+drand timelock (whole forecasts and validator states, sealed on chain) · channel commitments · two mechanisms · commit-reveal weights ·
+axons of validators as shared, content-addressed storage · finalized-block reads · stake-weighted takeover of the validator state ·
 owner-uid burn.
 
 **The burn on the public testnet.** While nothing is proven, all weight goes to the owner's uid. At the epoch in block 8775487 that
 uid had 100% of the incentive on both mechanisms, about 148 alpha, but the balance of its hotkey rose by only 65.4: about the owner's normal 18%
 cut (64.8). So the chain did not pay the miners' share to us. The numbers are `Emission`, `Incentive` and `TotalHotkeyAlpha` of subnet 823.
 
-A validator that was offline, is new, or disagrees takes over the state backed by more than half of the validator stake.
+A validator that was offline, is new, or disagrees takes over the state backed by more than half of the validator stake. If it can reach no other validator, it takes the
+published copy from this repository and compares its hash with the votes on chain.
 
 ## Run
 
     pip install -r requirements.txt
     python ramal.py                                                  # forecast for the coming 24 h, no wallet needed
     python tabrakan.py [FOLDER_OF_A_VALIDATOR]                       # close approaches in the coming 24 h
-    python simpul.py miner     --netuid N --ip YOUR_IP --folder m [--model model_awal]
+    python simpul.py miner     --netuid N --folder m [--model model_awal]
     python simpul.py validator --netuid N --ip YOUR_IP --folder v
 
 The subnet owner has to validate as well: the chain gives the owner's hotkey the weight of the root validators, and stake that stays silent would block the majority state.
 
 **Check a result without trusting us:** `python hasil.py periksa ROUND` scores the published forecasts of a round again from the
-public orbit files, and prints the hash each miner committed on chain.
+public orbit files. `python awasi.py` compares the files with what the miners sealed on chain.
 
 Your own model is a python module with `tebak(t, x, sat, T)`; copy `model_awal.py` and beat it. `python latihan.py yourmodel` tells you
 whether it does. A CPU is enough.
@@ -224,7 +225,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
-`test_gudang.py` (downloads from strangers), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py`, `test_realisme.py` (report card),
+`test_segel.py` (the sealed forecast, and what strangers could put there), `test_gudang.py` (downloads from other validators), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py`, `test_realisme.py` (report card),
 `test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `test_skor.py` (two programs, one set of rules; needs node), `test_garansi.py`, `test_latihan.py`, `test_papan_model.py`, `test_status.py`, `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
@@ -232,6 +233,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `nilai.py` | rules: file format, score, pay |
 | `langit.py` | where the satellites really were |
 | `rantai.py` | rounds, validator state, weights |
+| `segel.py` | the whole forecast in 605 characters, to seal it on chain |
 | `simpul.py` | miner and validator |
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
@@ -314,4 +316,4 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   life and with an easier pay threshold (2 rounds, a reference 5 times wider), so it proves the machinery, not the models.
 - No customer has been interviewed yet. The public testnet subnet (NetUID 823) was registered on 30 Dec 2026; until a round shows up on the
   [results page](https://pugarhuda.github.io/edar/papan.html), nothing has been settled there. All nodes on it are ours so far. They run on a home PC
-  without a public address: outside miners can take part, because validators fetch the files from them, but an outside validator cannot fetch ours yet.
+  without a public address: outside miners can take part, because forecasts travel over the chain, and an outside validator gets the state from the published copy.
