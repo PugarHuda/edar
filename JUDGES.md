@@ -14,7 +14,7 @@ Every line below has one claim, what stands behind it, and what is still missing
 | Scalability, 10 | A CPU is enough for miners and validators, and all data is free. | [Costs, and what limits the number of satellites](MAINNET.md) |
 | Go to market, 10 | Operators can check their own forecasts today, in the browser; the files do not leave their computer. | [The checker](https://pugarhuda.github.io/edar/periksa.html), [steps, each with a condition to stop](MAINNET.md#steps-each-with-a-condition) |
 
-**Outsiders:** [what another team tried, the hole it found, and the fix](TESTED.md). **Slides:** [eight of them](https://pugarhuda.github.io/edar/deck.html).
+**Outsiders:** [what Loophole (subnet 770) tried, the hole it found, and the fix](TESTED.md). **Slides:** [eight of them](https://pugarhuda.github.io/edar/deck.html).
 
 **One picture:** [where the satellites really were, against what the forecast promised](https://pugarhuda.github.io/edar/sasaran.html#storm), in calm weeks and in two solar storms.
 

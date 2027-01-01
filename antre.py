@@ -1,5 +1,5 @@
 """Do more accounts help when several miners start in the same round?  python antre.py   (seconds; log in bukti-antre.txt)
-Until 31 December 2026 a lottery ordered the accounts that start in the same round, one ticket per account. An owner with four accounts then held four tickets. Found by another team, which read the code.
+Until 31 December 2026 a lottery ordered the accounts that start in the same round, one ticket per account. An owner with four accounts then held four tickets. Found by Loophole (testnet 770), which read the code.
 Now the account that registered first on the chain goes first. One honest miner and one owner hand in the same good forecast from the first round on; December errors, both mechanisms together."""
 import nilai as N, serangan as A
 

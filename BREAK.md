@@ -36,7 +36,7 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
 - "Proven at 99%" was really 96.6% after six rounds (found 31 Dec). Now it is 99% at every number of rounds.
 
 - Accounts that start in the same round were ordered by a lottery, one ticket per account. An owner with the same model as an honest miner got 50% of the pay with one
-  account, 80% with four (found 31 Dec by another team, which read the code; we get the same numbers in `antre.py`). Our own arena missed it because it always put the attacker first.
+  account, 80% with four (found 31 Dec by [Loophole](https://github.com/mryavascann/loophole), which read the code; we get the same numbers in `antre.py`). Our own arena missed it because it always put the attacker first.
   Now the account that registered first goes first. The price: registering early is worth more.
 
 **Known to be open**
