@@ -50,6 +50,13 @@ async def miner(c, a, w):
         made.append(b); x = await R.commit(c, w, a.netuid, t, r)
         if not x.success: raise RuntimeError(str(x)[:300])
         say(f'round {r}: sealed {R.digest(b)[:12]} on chain for {", ".join(sat)}; the chain opens it when the round starts')
+    learn = lambda wait: asyncio.wait_for(asyncio.to_thread(jujur.learn, store, hk, a.model, lambda q: R.start(q, a.grace), R.sky(time.time()), R.LAG, langit.truth), wait)
+    if a.once:                                                         # one entry, now, and done: for a laptop that is not always on
+        r = R.next_round(a.every, a.lead); made = []; await enter(r); store.put(made[0])
+        try: say('learned from', await learn(300), 'forecasts of my own')
+        except Exception as e: say('could not learn from old forecasts, next time again:', repr(e)[:200])
+        t = lambda q: time.strftime('%d %b %H:%M UTC', time.gmtime(bt.timelock.reveal_time(q).timestamp()))
+        return say(f'done. Round {r} starts {t(r)}; an entry for the one after it counts from then until {t(r + a.every)}, and the later the better')
     while True:
         r = R.next_round(a.every, a.lead); made = []; fine = False
         # as late as possible, for fresher orbits; but first an early one, in case something breaks at the last moment. The chain keeps the newest
@@ -63,7 +70,7 @@ async def miner(c, a, w):
             await asyncio.sleep(3 * a.grace / 2)
             for b in made[-1:] if fine else made: store.put(b)         # to learn from; no clear answer from the chain: any of them may be the one that counts
             while bt.timelock.current_round() < R.next_round(a.every, a.early) - a.early - 600: await asyncio.sleep(1)    # half an hour before the next entry: the later, the more is known
-            try: say('learned from', await asyncio.wait_for(asyncio.to_thread(jujur.learn, store, hk, a.model, lambda q: R.start(q, a.grace), R.sky(time.time()), R.LAG, langit.truth), 1500), 'forecasts of my own')
+            try: say('learned from', await learn(1500), 'forecasts of my own')
             except Exception as e: say('could not learn from old forecasts, next round again:', repr(e)[:200])
         except Exception as e: say(f'round {r} failed:', repr(e)[:300]); await asyncio.sleep(5)
 
@@ -87,6 +94,7 @@ if __name__ == '__main__':
             p.add_argument('--model', default='model_awal', help='python module with tebak(t, x, sat, T), see model_awal.py')
             p.add_argument('--lead', type=int, default=100, help='start this many drand rounds before the deadline')
             p.add_argument('--early', type=int, default=300, help='hand in a first entry this many drand rounds before the deadline; the last one replaces it. 0: no early entry')
+            p.add_argument('--once', action='store_true', help='hand in one forecast for the next round now and stop; run it again for the round after')
         p.add_argument('--netuid', type=int, required=True); p.add_argument('--network', default='test'); p.add_argument('--uri')
         p.add_argument('--wallet', default='default'); p.add_argument('--hotkey', default='default')
         if n == 'validator':

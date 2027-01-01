@@ -39,6 +39,9 @@ opens it when the round starts. A laptop behind any router will do; it only has 
     btcli tx burned-register --netuid 823 -w WALLET -H HOTKEY -n test
     python simpul.py miner --netuid 823 --wallet WALLET --hotkey HOTKEY --folder m --model mymodel
 
+**Computer not always on?** Add `--once`. It makes one forecast for the next round, seals it on the chain and stops, in a few minutes. Any moment before the round starts is good, but the last
+hour gives the freshest orbits. Rounds start at about 03:11 and 15:11 UTC. A missed round costs something (see below), so let `cron` or the Windows Task Scheduler run it twice a day if you can.
+
 **What to expect**
 - Two rounds a day. A round settles about 32 hours after it starts.
 - Nothing is paid before 6 settled rounds, and only a lead that is proven at 99% counts. On old data our better model got there after 11 to 15 rounds, about a week.
