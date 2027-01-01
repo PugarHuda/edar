@@ -23,6 +23,8 @@ Find a way to be paid without a better forecast, or to make honest validators di
 **What we publish is watched as well.** After every result GitHub compares our files with the chain (`awasi.py`). On 31 December we changed one digit of a published forecast on a
 test branch: the watchdog [turned red](https://github.com/PugarHuda/edar/actions/runs/52900014010).
 
+**In the browser:** [bend a real forecast and see the score](https://pugarhuda.github.io/edar/ronde.html#cheat), without installing anything.
+
 **A whole season of each attack, on real data.** `python serangan.py` replays the 38 rounds of 2-21 December with the errors that two real models
 made. Free models, 100 lucky accounts (five seasons), 20 clones, false sigmas, skipped rounds and skipped satellites earned 0 to 0.01 of the
 pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It is one month and one pair of models, so not a proof.
