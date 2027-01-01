@@ -24,7 +24,7 @@ H.export(S.dir, 7, truth, bar, gfz, None); assert [(p.name, p.read_bytes()) for 
 H.export(S.dir, 7, None, None, None, None)                                                    # a settled round is measured once
 # a source is away: the state stands still, while newer rounds are already collected and closed. They are published at once, not days later
 R2 = R1 + 14400; b2 = nilai.pack(R2, 'a', {'GF1': [[7e6, 0, 0, 1, 1, 1]] * 5}); sha2 = S.put(b2); (S.dir/f'round-{R2}.json').write_text(json.dumps(['o', {'a': [sha2, 'x']}])); H.export(S.dir, 7, None, None, None, None)
-j = json.loads((H.D/'papan.json').read_text()); assert R2 in j['waiting'] and j['entries'][str(R2)] == 1 and json.loads((H.D/f'ronde/{R2}.json').read_text()) == {'a': b2.decode()}; (S.dir/f'round-{R2}.json').unlink()
+j = json.loads((H.D/'papan.json').read_text()); assert R2 in j['waiting'] and j['entries'][str(R2)] == 1 and json.loads((H.D/f'ronde/{R2}.json').read_text()) == {'a': b2.decode()}; (S.dir/f'round-{R2}.json').unlink(); (S.dir/sha2).unlink(); (H.D/f'ronde/{R2}.json').unlink(); H.export(S.dir, 7, None, None, None, None)
 z = json.loads((H.D/'papan.json').read_text())['misfit'][str(R0)]; assert set(z) == {'ani', 'budi', 'free'} and z['ani'][1][3:] == [5., 50., 5., 3] and len(z['ani']) == 25 and all(abs(abs(x[0]) - .2) < .01 for x in z['ani'][:5]), z['ani'][:5]   # 1 m off along x at a stated 5 m
 assert H.check(truth=truth, bar=bar) == 0
 page = H.D/'papan.json'; keep = page.read_text(); j = json.loads(keep); dark = {s: sky[s] if s[:2] == 'S1' else [None] * 5 for s in sky}     # a round judged without GFZ can be redone, also when GFZ is back
