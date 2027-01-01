@@ -1,4 +1,4 @@
-"""Full run on a local chain with throwaway dev keys and real processes: python uji_lokal.py (20 min, 4 GB), or `uji_lokal.py bayar` (pay only, 3 min)
+"""Full run on a local chain with throwaway dev keys and real processes: python uji_lokal.py (20 min, 4 GB), `uji_lokal.py putus` (the source of three satellites is away) or `uji_lokal.py bayar` (pay only, 3 min)
 Real orbit files of November 2026; the sky runs 240 times faster than the chain, so a round of 3 min is 12 h of flight.
 Six rounds; the first three get settled. val2 is killed after round 2 and misses round 3; val3 is new and joins with val2."""
 import asyncio, os, pathlib, re, signal, socket, subprocess, sys, tempfile, time, urllib.request
@@ -10,10 +10,18 @@ import langit, nilai, rantai as R
 # This tests the plumbing, not the models. Three settled rounds must be enough to pay somebody, and at this speed the
 # newest orbits are 10 h old, so the reference is made 5 times wider than the real one, and the yardstick gets orbits of the same age (156 s x 240).
 EASY = 'import nilai, ramal; ramal.AGE = 37440; nilai.MIN_N = 2; nilai.T99 = dict.fromkeys(range(2, 29), .3); nilai.REF = {s: [[5 * x for x in r] for r in v] for s, v in nilai.REF.items()}'
-try: urllib.request.urlopen(langit.GFZ, timeout=20).close()
-except OSError as e:                                     # no data is not an error for the rules, a server that hangs is: without this nothing settles
-    EASY += '; import langit; langit.files = lambda s, *a, real=langit.files: real(s, *a) if s[:2] == "S1" else []'
-    print('GFZ IS AWAY, THIS RUN ONLY USES THE TWO SENTINELS:', e, flush=True)
+AWAY = 'putus' in sys.argv
+if not AWAY:
+    try: urllib.request.urlopen(langit.GFZ, timeout=20).close()
+    except OSError as e: AWAY = True; print('GFZ cannot be reached:', e, flush=True)
+if AWAY:
+    EASY += """; import langit, rantai; rantai.PATIENCE = 0
+def files(s, *a, real=langit.files):
+    if s in langit.DIR: raise OSError('gfz is away')
+    return real(s, *a)
+langit.files = files
+"""
+    print('THIS RUN IS WITHOUT GFZ: the validators have to vote on chain, and judge the two Sentinels', flush=True)
 exec(EASY)
 H = pathlib.Path(__file__).parent; T0 = time.time(); TAG = str(int(T0)); G, EVERY = 5, 60; TMP = pathlib.Path(tempfile.mkdtemp(prefix='edar-')); P = {}
 def say(*a): print(f'[{time.time() - T0:5.0f}s]', *a, flush=True)
@@ -32,7 +40,7 @@ async def retry(what, f, n=20):
 def ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(('192.0.2.1', 9)); return s.getsockname()[0]  # sends nothing
 names = ['owner', 'val1', 'val2', 'val3', 'ani', 'budi', 'eve', 'telat']
-MAIN = f'{EASY}; import runpy, sys; sys.argv[0] = "simpul.py"; runpy.run_path("simpul.py", run_name="__main__")'
+MAIN = f'{EASY}\nimport runpy, sys; sys.argv[0] = "simpul.py"; runpy.run_path("simpul.py", run_name="__main__")'
 def run(kind, n, netuid, *extra):
     log = open(TMP/f'{n}.log', 'a'); say('start', kind, n, *extra)
     P[n] = subprocess.Popen([sys.executable, '-B', '-c', MAIN, kind, '--network', 'local', '--local', '--uri', uri(n), '--netuid', str(netuid), '--ip', ip(),
@@ -42,7 +50,7 @@ def states(n): return dict(re.findall(r'round (\d+) state (\w+)', (TMP/f'{n}.log
 async def wait(r, *vals):
     end = time.time() + 3 * (r + EVERY - bt.timelock.current_round())
     while not all(str(r) in states(v) for v in vals):
-        if any((TMP/f'{v}.log').read_text().count('round failed') > 3 for v in vals) or time.time() > end: raise SystemExit(f'round {r}: no result from all of {vals}')
+        if any((TMP/f'{v}.log').read_text().count('round failed') > (30 if AWAY else 3) for v in vals) or time.time() > end: raise SystemExit(f'round {r}: no result from all of {vals}')
         await asyncio.sleep(1)
     s = {v: states(v)[str(r)] for v in vals}; say('states', s); assert len(set(s.values())) == 1, 'validators disagree'
 async def until(r):
@@ -95,6 +103,7 @@ async def main():
         if 'bayar' in sys.argv: await pay_only(c, netuid, who, W); return say('all checks passed (pay only)')
         R.SKY = [R.when(r1 + 2 * G) / 1000, langit.sec('20261116T030000'), 12 * 3600 / (3 * EVERY)]; os.environ['EDAR_SKY'] = ','.join(map(str, R.SKY))
         await until(r1 - EVERY + 2 * G + 1)  # start inside a clean round
+        for b in (b'early', b'fresher'): await retry('two entries', lambda b=b: R.commit(c, W['telat'], netuid, b, r1))
         mine('ani', netuid, 'model_awal'); mine('budi', netuid, 'model')
         while 'committed' not in (TMP/'ani.log').read_text():
             if bt.timelock.current_round() >= r1 - 4: raise SystemExit('ani was too slow')
@@ -110,7 +119,8 @@ async def main():
         except Exception as e: late = repr(e)
         say('late commit: chain says', str(late)[:60])
         r = [r1 + i * EVERY for i in range(6)]; await wait(r[0], 'val1', 'val2'); t = (TMP/'val1.log').read_text(); say(re.search(rf'round {r1}: .*', t)[0])
-        assert f'round {r1}: 3 commitments, 2 valid forecasts' in t   # ani, budi and the copy; the late one is not even counted
+        assert f'round {r1}: 4 commitments, 2 valid forecasts' in t   # ani, budi, the copy, and telat without a file
+        hk = W['telat'].hotkey.ss58_address; assert await R.opened(c, c, netuid, r1, G, [hk]) == {hk: R.digest(b'fresher')}; say('the second entry replaced the first, the late one does not count')
         await wait(r[1], 'val1', 'val2'); P['val2'].kill(); P['val2'].wait(); say('val2 killed')
         await wait(r[2], 'val1'); run('validator', 'val2', netuid); run('validator', 'val3', netuid)
         for x in r[3:]: await wait(x, 'val1', 'val2', 'val3')
@@ -119,6 +129,7 @@ async def main():
         while not all(map(done, ('val1', 'val2', 'val3'))):
             if bt.timelock.current_round() > r3 + EVERY: raise SystemExit('weights not set')
             await asyncio.sleep(1)
+        gone = R.Validator(netuid, TMP/'val1', '', EVERY, say=lambda *a: 0).away; say('rounds judged without a source:', gone); assert list(gone.values()) == ([['gfz']] * 3 if AWAY else []), gone
         await paid(c, netuid, who)
         say('all checks passed')
 try: asyncio.run(main())

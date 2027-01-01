@@ -14,3 +14,7 @@
 31 December 2026, after the new rule for missed rounds: accounts that also stay away for a tenth to half of the rounds (python cari_serangan.py 100 gaps; ... 60 noskill gaps)
 100 random attacks with part of our better model that also skip rounds | 0 beat the arena | most earned 0.084
 60 random attacks without any skill that also skip rounds | 0 beat the arena | most earned 0.000
+
+1 January 2027, after the new rule for a satellite that is left out: most accounts leave out one to four satellites (python cari_serangan.py 150 leave; ... 60 noskill leave)
+150 random attacks with part of our better model that leave out satellites | 0 beat the arena | most earned 0.160
+60 random attacks without any skill that leave out satellites | 0 beat the arena | most earned 0.000

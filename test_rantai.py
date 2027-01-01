@@ -34,6 +34,9 @@ assert run(v.step(None)) is None                                                
 R.bt.timelock.current_round = lambda: 1145; got = []
 async def adopt(_, sha): got.append(sha)
 v.adopt = adopt; c = chain({'a': (5, True, [st('x', 1000)])}); run(v.step(c)); assert got == ['x']       # next round: majority visible
+real = R.Validator.ballots
+async def silent(*_): return {}
+R.Validator.ballots = silent                                                                           # nobody votes that a source is away, see below
 # one round: collect the new forecasts, settle the one whose satellites have arrived
 import langit, nilai, ramal
 S0 = [6.8e6, 1e5, 2e5, 100., 5000., 5500.]; rows = [[*S0[:3], 1, 1, 1]] * 5; old, new = 14400 * 10, 14400 * 13; asked = []
@@ -49,7 +52,7 @@ async def owner_of(*_): return 'own'
 R.pulse, R.block_at, R.uids, R.axons, R.opened, R.owner_of = pulse, block_at, uids, axons, opened, owner_of
 def truth(s, t0, t, now): asked.append((s, t0, now)); return [S0] * 4 + [None]
 langit.truth = truth; bars = []; free = {s: [[x + 9 for x in S0[:3]] + g for g in nilai.REF[s]] for s in nilai.SATS}
-def yard(t0): bars.append(t0); return free
+def yard(t0, sats=nilai.SATS): bars.append(t0); return {s: free[s] for s in sats}
 ramal.yardstick = yard; first = nilai.pack(old, 'budi', {s: rows for s in nilai.SATS}); v.pending = {old: {'budi': [v.store.put(first), 'aa']}, new - 14400: {}}
 class C:
     async def at(self, b): return self
@@ -87,6 +90,30 @@ assert step() == 'down' and step() == 'down' and read == [new] and v.r == new - 
 head[0] += 14400; assert step() == 'down' and read == [new, head[0]]                                   # the next round is not missed
 langit.truth = truth
 assert step()[0] == new and step()[0] == head[0] and read == [new, head[0]] and v.board.rounds[0][0] == old and list(v.pending[new]) == ['ani']
+# a source that stays away: after PATIENCE the validators vote on chain, and when more than half of the stake says so, the round is judged without it
+def half(s, t0, t, now):
+    if s[:2] != 'S1': raise OSError('gfz is away')
+    return [S0] * 5
+langit.truth = half; said = []; R.publish = None; votes = {}
+def fresh():
+    v = val(); v.every = 14400; v.consensus = nobody; v.r = new - 14400; v.store.put(good); v.store.put(first); v.pending = {old: {'budi': [R.digest(first), 'aa']}}; v.ballots = lambda c, q: nobody_yet(); return v
+async def nobody_yet(): return dict(votes)
+async def vote(text): said.append(text)
+head[0] = new; read.clear(); v = fresh(); v.vote = vote; clock = R.sky; over = R.due(old, 20); import time; at = [0]
+R.sky = lambda u: at[0] if abs(u - time.time()) < 60 else clock(u)                                      # only `now` is moved
+at[0] = over + R.PATIENCE - 60
+assert step() == 'down' and said == []                                                                  # not yet: outages of hours are normal
+at[0] = over + R.PATIENCE + 60
+assert step() == 'down' and step() == 'down' and said == [f'edar1-away {old} gfz'] and v.r == new - 14400   # one vote, and nothing is decided by it alone
+votes['gfz'] = .5; assert step() == 'down'                                                             # half is not more than half
+votes['gfz'] = .6; assert step()[0] == new and v.away == {old: ['gfz']} and v.board.rounds[0][0] == old
+want = {s: [S0] * 5 if s[:2] == 'S1' else [None] * 5 for s in nilai.SATS}; assert v.board.rounds[0][1]['budi'] == [nilai.score({x: rows for x in nilai.SATS}, want, free)[l] for l in nilai.LANES]
+assert R.Validator(1, v.store.dir, 'me', 100, say=lambda *a: 0).away == v.away                            # part of the state, so that others can redo the sum
+langit.truth = truth; v = fresh(); v.vote = vote; assert step()[0] == new and v.away == {old: ['gfz']}     # who can reach the source follows the vote too
+R.sky = clock
+def ballot(texts): return run(real(val(), chain(texts), 7))
+assert ballot({'a': (6, True, ['edar1-away 7 gfz']), 'b': (4, True, ['edar1-away 8 gfz', 'junk']), 'c': (99, False, ['edar1-away 7 esa'])}) == {'gfz': .6}   # other round, no permit
+assert ballot({'a': (6, True, None)}) == {} and ballot({'a': (5, True, ['edar1-away 7 gfz esa gfz nonsense'])}) == {'gfz': 1., 'esa': 1.}
 # a miner that hands its file to one validator only, at any moment it likes: all validators must still agree
 import time
 def split(moment, helper=False):

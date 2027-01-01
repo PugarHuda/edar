@@ -21,7 +21,7 @@ def play(rounds):
     """rounds: [(truth, yours, free)] -> Board, scored like the subnet does it"""
     B = Board()
     for r, (T, mine, free) in enumerate(rounds):
-        if nilai.score(None, T): B.add(r, {'you': nilai.score(mine, T), 'free': nilai.score(free, T)}, {'you': 'a', 'free': 'b'}, 'free')
+        if nilai.score(None, T, free): B.add(r, {'you': nilai.score(mine, T, free), 'free': nilai.score(free, T, free)}, {'you': 'a', 'free': 'b'}, 'free')
     return B
 
 def main(name, n):

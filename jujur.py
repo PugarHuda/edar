@@ -48,7 +48,8 @@ def learn(store, hotkey, name, start, now, lag, truth) -> int:
         if not sat or start(r) + max(N.HOURS) * 3600 + lag > now: continue
         for s in sorted(sat):
             if (r, s) in done: continue
-            T = truth(s, start(r), [h * 3600 for h in N.HOURS], start(r) + max(N.HOURS) * 3600 + lag)
+            try: T = truth(s, start(r), [h * 3600 for h in N.HOURS], start(r) + max(N.HOURS) * 3600 + lag)
+            except OSError: continue                                 # that source is away: the other satellites can still be learned from
             e = [None if x is None else [round(v, 3) for v in N.rtn(list(map(float, x)), q[:3])] for x, q in zip(T, sat[s])]
             with open(f, 'a') as o: o.write('\n' + json.dumps(dict(round=r, sat=s, t0=start(r), model=name, e=e)) + '\n')
             n += 1

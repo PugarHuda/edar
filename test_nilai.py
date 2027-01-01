@@ -14,9 +14,14 @@ e = N.rtn(S, [S[0] * 1.000001, S[1] * 1.000001, S[2] * 1.000001]); assert abs(e[
 r = random.Random(5)
 def mean(k): g = random.Random(5); return sum(N.item([g.gauss(0, 2) for _ in range(3)], [2 * k] * 3, [2.] * 3)['yakin'] for _ in range(4000)) / 4000
 assert abs(mean(1)) < .03 and mean(1) > mean(.6) and mean(1) > mean(1.6) and mean(1) > mean(.1) and mean(1) > mean(10)
-assert N.score(fc(0), T)['posisi'] > N.score(fc(1), T)['posisi'] and N.score(None, T) == {l: N.CLIP[l][0] for l in N.LANES}
+assert N.score(fc(0), T)['posisi'] > N.score(fc(1), T)['posisi'] and N.score(None, T) == {l: -N.MISS for l in N.LANES}
 assert N.score(fc(0), {s: [None] * 5 for s in N.SATS}) is None                              # every moment had a burn
-one = {s: [S if s == 'S1C' and i == 0 else None for i in range(5)] for s in N.SATS}; assert N.score({'S1D': fc(0)['S1D']}, one)['posisi'] == -2   # left out the hard satellite
+one = {s: [S if s == 'S1C' and i == 0 else None for i in range(5)] for s in N.SATS}; assert N.score({'S1D': fc(0)['S1D']}, one)['posisi'] == -N.MISS   # left out the hard satellite
+# a satellite that is left out counts like a missed round: MISS worse than the free model on that satellite. Handing in the free model is always better
+half = {s: fc(.5)[s] for s in ('S1C', 'S1D')}; free = fc(.2); a, b = N.score(half, T, free), N.score({**free, **half}, T, free)
+assert all(abs(b[l] - a[l] - .6 * N.MISS) < 1e-3 for l in N.LANES), (a, b)
+assert N.score(half, T, {s: free[s] for s in ('S1C', 'S1D')}) == N.score(half, {s: T[s] if s[:2] == 'S1' else [None] * 5 for s in T}, free)      # the free model had no data for it either: not judged
+assert N.score(half, T, {}) is None
 def play(skill, n=28, start={}, noise=.3, stop={}, seed=0, common=.3, owner=None):
     g = random.Random(seed); B = N.Board()
     for r in range(n):

@@ -7,6 +7,7 @@ sky = {s: [[7e6, 1e5 * i, 0., 0., 7500., 0.] for i in range(5)] for s in nilai.S
 def entry(r, h, off): return nilai.pack(r, h, {s: [[p[0] + off, *p[1:3], 5., 50., 5.] for p in sky[s]] for s in nilai.SATS})
 B = nilai.Board(); f = {h: entry(R0, h, o) for h, o in (('ani', 1.), ('budi', 30.))}
 bar = lambda t0: {s: [[p[0] + 3, *p[1:3], *r] for p, r in zip(sky[s], nilai.REF[s])] for s in nilai.SATS}
+bar0 = bar; bar = lambda t0, sats=nilai.SATS: {s: bar0(t0)[s] for s in sats}
 B.add(R0, {h: nilai.score(nilai.unpack(b, R0, h), sky) for h, b in f.items()}, {h: h for h in f}, None, nilai.score(bar(0), sky))
 for b in f.values(): S.put(b)
 S.put(b'junk'); S.put(b'[1]'); late = entry(R1, 'ani', 1.); locked = S.put(late); S.put(entry(R1, 'ani', 2.))
@@ -22,6 +23,9 @@ H.export(S.dir, 7, truth, bar, gfz, None); assert [(p.name, p.read_bytes()) for 
 H.export(S.dir, 7, None, None, None, None)                                                    # a settled round is measured once
 z = json.loads((H.D/'papan.json').read_text())['misfit'][str(R0)]; assert set(z) == {'ani', 'budi', 'free'} and z['ani'][1][3:] == [5., 50., 5., 3] and len(z['ani']) == 25 and all(abs(abs(x[0]) - .2) < .01 for x in z['ani'][:5]), z['ani'][:5]   # 1 m off along x at a stated 5 m
 assert H.check(truth=truth, bar=bar) == 0
+page = H.D/'papan.json'; keep = page.read_text(); j = json.loads(keep); dark = {s: sky[s] if s[:2] == 'S1' else [None] * 5 for s in sky}     # a round judged without GFZ can be redone, also when GFZ is back
+j['away'] = {str(R0): ['gfz']}; j['rounds'][0]['scores'] = {h: [nilai.score(nilai.unpack(b, R0, h), dark)[l] for l in nilai.LANES] for h, b in f.items()}; j['rounds'][0]['yardstick'] = [nilai.score(bar(0), dark)[l] for l in nilai.LANES]
+page.write_text(json.dumps(j)); assert H.check(truth=truth, bar=bar) == 0; page.write_text(keep)
 assert sorted(p.name for p in (H.D/'ronde').iterdir()) == [f'{R0}.json', f'{R1}.json']
 assert json.loads((H.D/f'ronde/{R1}.json').read_text()) == {'ani': late.decode()}      # out before the answer exists, and only the file that was committed on chain
 p = H.D/f'ronde/{R0}.json'; j = json.loads(p.read_text()); j['budi'] = entry(R0, 'budi', 2.).decode(); p.write_text(json.dumps(j)); assert H.check(truth=truth, bar=bar) == 1  # a swapped forecast shows

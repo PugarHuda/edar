@@ -20,8 +20,9 @@ def miner(w=GOOD, size=1., noise=0., skip=lambda k: False, leave=(), seed=0, luc
         if skip(k): return None
         z = luck * g.normal(); q = []
         for s, i, a, b in DATA[t]:
-            if s in leave: q.append({l: N.CLIP[l][0] for l in LANES}); continue
-            ref = np.array(N.REF[s][i]); q.append(N.item((1 - w) * a + w * b + noise * ref * g.normal(size=3), size * sig(w, s, i), ref))
+            ref = np.array(N.REF[s][i])
+            if s in leave: x = N.item(a, ref, ref); q.append({l: x[l] - N.MISS for l in LANES}); continue
+            q.append(N.item((1 - w) * a + w * b + noise * ref * g.normal(size=3), size * sig(w, s, i), ref))
         return {l: sum(x[l] for x in q) / len(q) + z for l in LANES}
     return play
 

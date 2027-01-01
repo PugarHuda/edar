@@ -40,11 +40,11 @@ def forecast(now, t0, name='model_awal', folder=None) -> dict:
     return {s: [[*(round(float(v), 3) for v in x), *g] for x, g in zip(p, sig[s])] for s, p in P.items() if p is not None}
 
 AGE = 600      # s before t0; a miner reads its files later than that (about 7 minutes before t0), so the yardstick has no head start
-def yardstick(t0) -> dict:
+def yardstick(t0, sats=L.SATS) -> dict:
     """The free model with REF as sigma, from the files that were out 10 minutes before t0: the same for everybody, also later."""
     import model_awal, nilai
     out = {}
-    for s in L.SATS:
+    for s in sats:
         try: out[s] = [[*map(float, x), *g] for x, g in zip(positions(s, t0 - AGE, t0, model_awal)[0], nilai.REF[s])]
         except LookupError: pass    # no data at that time: the same for everybody. Anything else, like a broken download: try again, never guess
     return out

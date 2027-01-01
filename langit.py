@@ -11,6 +11,7 @@ import numpy as np
 SATS = ['S1C', 'S1D', 'GF1', 'GF2', 'TSX']
 E0 = dt.datetime(2026, 1, 1); LEAP = 18                 # GPS - UTC, seconds
 S3 = 'https://s1-orbits.s3.us-west-2.amazonaws.com/'; GFZ = 'https://isdc-data.gfz.de/orbit/'; DIR = dict(GF1='L64', GF2='L65', TSX='L13')
+SOURCE = {s: 'gfz' if s in DIR else 'esa' for s in SATS}
 CACHE = pathlib.Path(os.environ.get('EDAR_CACHE') or pathlib.Path(__file__).parent/'data/cache')
 EDGE = 120; GAP = 60                                    # s trimmed from the end of an arc; grid step
 BURN = 1e-3                                             # m/s within a minute that no natural force explains

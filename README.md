@@ -133,6 +133,8 @@ and the export use the newest forecast of the best miner; without it they use ou
 4. **Settle.** About 32 hours later the satellites have arrived. Validators read the published orbits, drop every moment after
    an engine burn (or a burn in the 6 hours before the start, which no miner could have seen), and score. Rounds overlap: each one collects new forecasts and settles an old round.
 
+If a source of orbits cannot be reached, validators wait. After two days they vote on chain, and with more than half of the stake the round is judged without its satellites.
+
 A forecast has 5 satellites x 5 lead times (1, 3, 6, 12, 24 h), each a position and three sigmas.
 
 ## Two mechanisms, one forecast
@@ -196,7 +198,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
-`test_gudang.py` (downloads from strangers), `test_ramal.py` (a source that hangs), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
+`test_gudang.py` (downloads from strangers), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
 `test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |

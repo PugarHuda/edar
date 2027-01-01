@@ -8,6 +8,7 @@ jobs:
   chain:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {mode: [normal, putus]}}   # putus: GFZ, the source of three satellites, cannot be reached
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,9 +20,9 @@ jobs:
           for i in $(seq 90); do (echo > /dev/tcp/127.0.0.1/9944) 2>/dev/null && break; sleep 1; done; sleep 10
       - name: six rounds
         shell: bash
-        run: python -B -u uji_lokal.py 2>&1 | tee chain.txt
+        run: python -B -u uji_lokal.py ${{ matrix.mode }} 2>&1 | tee chain.txt
       - if: always()
         run: free -m; docker logs --tail 30 chain
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: chain-log, path: chain.txt}
+        with: {name: 'chain-log-${{ matrix.mode }}', path: chain.txt}

@@ -11,7 +11,8 @@ from tabrakan import DRAND, GRACE
 D = pathlib.Path(__file__).parent/'data/testnet'; LAG = 8 * 3600                       # as in rantai.py
 def start(r): return math.ceil(L.from_unix(DRAND + 3 * (r + 2 * GRACE - 1)) / 60) * 60  # as in rantai.py, without bittensor
 
-def truths(r, truth): t0 = start(r); return {s: truth(s, t0, [h * 3600 for h in HOURS], t0 + max(HOURS) * 3600 + LAG) for s in SATS}
+def truths(r, truth, away=()):
+    t0 = start(r); return {s: [None] * len(HOURS) if L.SOURCE[s] in away else truth(s, t0, [h * 3600 for h in HOURS], t0 + max(HOURS) * 3600 + LAG) for s in SATS}
 def misfit(f, T):
     """error / stated sigma and that sigma in metres, for every moment: [[radial, along, across, s_radial, s_along, s_across, hours ahead], ...]"""
     return [[*(round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])), *(round(x, 2) for x in f[s][i][3:]), HOURS[i]] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
@@ -52,25 +53,26 @@ def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air
     for r, f in ((r, f) for r, f in F.items() if r in done):        # shown on the page only; the scores never depend on this
         if str(r) in M: continue
         try:
-            T = truths(r, truth); t0 = start(r); q = {h: unpack(b.encode(), r, h) for h, b in f.items()}
-            free = bar(t0); M[str(r)] = misses({**q, 'free': free, 'official': {s: gfz(s, t0 - ramal.AGE, t0) for s in SATS}}, T); Z[str(r)] = {h: misfit(v, T) for h, v in {**q, 'free': free}.items()}
+            gone = d.get('away', {}).get(str(r), []); T = truths(r, truth, gone); t0 = start(r); q = {h: unpack(b.encode(), r, h) for h, b in f.items()}
+            free = bar(t0, [s for s in SATS if L.SOURCE[s] not in gone]); M[str(r)] = misses({**q, 'free': free, 'official': {s: gfz(s, t0 - ramal.AGE, t0) for s in SATS if L.SOURCE[s] not in gone}}, T); Z[str(r)] = {h: misfit(v, T) for h, v in {**q, 'free': free}.items()}
         except Exception as e: print('round not measured yet:', r, repr(e)[:100])
     for r in sorted(done - set(map(int, W))):                        # strongest ap (3-hourly storm index) during the flight
         if q := [v for e, v in air(start(r) + 97200, 2) if start(r) < e < start(r) + 97200]: W[str(r)] = max(q)
-    out = dict(misfit=Z, miss=M, ap=W, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
+    out = dict(away=d.get('away', {}), misfit=Z, miss=M, ap=W, netuid=int(netuid), waiting=sorted(map(int, d['pending'])), rounds=[dict(round=r, start=L.stamp(start(r), '%Y-%m-%d %H:%M'), scores=s, yardstick=b) for r, s, b in B.rounds],
                pay={l: B.pay(l) for l in LANES}, need=nilai.MIN_N)
     (D/'papan.json').write_text(json.dumps(out)); print(len(out['rounds']), 'settled rounds,', len(out['waiting']), 'waiting')
 
 def check(only=None, truth=L.truth, bar=ramal.yardstick):
     """Number of scores that differ from the published ones, the yardstick included."""
     bad = n = 0
-    for x in json.loads((D/'papan.json').read_text())['rounds']:
+    P = json.loads((D/'papan.json').read_text())
+    for x in P['rounds']:
         r = x['round']
         if only and r != only: continue
-        T = truths(r, truth); f = json.loads((D/f'ronde/{r}.json').read_text())
-        y = nilai.score(bar(start(r)), T); ok = all(abs(y[l] - v) < 2e-3 for l, v in zip(LANES, x['yardstick'])); bad += not ok; n += 1; print(r, 'yardstick', 'same' if ok else 'DIFFERENT', y)
+        gone = P.get('away', {}).get(str(r), []); T = truths(r, truth, gone); free = bar(start(r), [s for s in SATS if L.SOURCE[s] not in gone]); f = json.loads((D/f'ronde/{r}.json').read_text())
+        y = nilai.score(free, T, free); ok = all(abs(y[l] - v) < 2e-3 for l, v in zip(LANES, x['yardstick'])); bad += not ok; n += 1; print(r, 'yardstick', 'same' if ok else 'DIFFERENT', y)
         for h, s in x['scores'].items():
-            q = nilai.score(unpack(f[h].encode(), r, h), T) if h in f else None; ok = q is not None and all(abs(q[l] - v) < 1e-4 for l, v in zip(LANES, s)); bad += not ok; n += 1
+            q = nilai.score(unpack(f[h].encode(), r, h), T, free) if h in f else None; ok = q is not None and all(abs(q[l] - v) < 1e-4 for l, v in zip(LANES, s)); bad += not ok; n += 1
             print(r, h[:8], 'same' if ok else 'DIFFERENT', q, '| sha256 on chain should be', hashlib.sha256(f.get(h, '').encode()).hexdigest())
     print(n, 'scores checked,', bad, 'different'); return bad
 

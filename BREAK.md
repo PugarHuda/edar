@@ -34,10 +34,17 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
 - A miner could split the validators by serving its file to one of them at the last second (found 31 Dec, never seen in use). With no majority of
   stake on one side they would have disagreed for weeks. 100 hanging servers could keep an honest file out. Both have a test that failed before.
 - "Proven at 99%" was really 96.6% after six rounds (found 31 Dec). Now it is 99% at every number of rounds.
-
 - Accounts that start in the same round were ordered by a lottery, one ticket per account. An owner with the same model as an honest miner got 50% of the pay with one
   account, 80% with four (found 31 Dec by [Loophole](https://github.com/mryavascann/loophole), which read the code; we get the same numbers in `antre.py`). Our own arena missed it because it always put the attacker first.
   Now the account that registered first goes first. The price: registering early is worth more.
+- On 31 December and 1 January the GFZ server, our source for three of the five satellites, could not be reached. Our miner waited for one satellite after the other and
+  came too late with all five. Now it asks for all at once and sends what it has (`test_ramal.py`). The validators rightly refused to settle without the data, but a long outage
+  would have cost them the newer rounds too, on chain nodes that forget old blocks. Now they read every round on time and settle it when the source is back (`test_rantai.py`).
+  A validator that has waited two days for a source now votes on chain that it is away. Once more than half of the validator stake says so, the round is judged without those
+  satellites, by everybody in the same way (`rantai.py`; `uji_lokal.py putus` plays it on a local chain). Until then nothing is settled, and the weights stay as they were.
+- The same outage showed that leaving out a satellite cost far more than leaving out a whole round: -2 against 0.25 below the free model. An honest miner that could not reach GFZ
+  lost three of its five satellites that way. Now a satellite that is left out counts like a missed round. It opens no door: of 210 random attacks that leave out satellites 0 won
+  (`cari_serangan.py 150 leave`). Changed on 1 January, before the first testnet round was settled.
 
 **Known to be open**
 - **Staggered accounts pay a little for real skill.** We let dice invent attacks (`cari_serangan.py`, log in `bukti-arena.txt`). 100 without skill earned exactly 0. Of 200 that
@@ -49,7 +56,7 @@ pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It
   We also tried a yardstick that rises: an open model half way to our better one replaces the free model. That removes the middling account, but the pot is measured from the
   yardstick, so in the same season the position pay of the better newcomer fell from 0.04 to 0. Dropped too.
 - A *validator* that serves a late file to only some of the others can still split them, as long as neither side holds more than half of the stake.
-- Whoever holds more than half of the validator stake decides the state. That is true for every subnet.
+- Whoever holds more than half of the validator stake decides the state, and can vote a source away. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.
 
 **Try it: the arena.** Write a file with one function that says, round by round, what each of your accounts hands in. It plays the season of
@@ -59,7 +66,3 @@ December against the real errors, in seconds, without a wallet:
 
 `python arena.py` lists the settings. Open a pull request that adds your file to `arena/`: GitHub plays it and shows the table on the page of the check.
 If it wins, we fix the rule and name you here. There is no cash prize. The arena covers the pay rules (`nilai.py`); for holes in the validator, open an issue.
-- On 31 December and 1 January the GFZ server, our source for three of the five satellites, could not be reached. Our miner waited for one satellite after the other and
-  came too late with all five. Now it asks for all at once and sends what it has (`test_ramal.py`). The validators rightly refused to settle without the data, but a long outage
-  would have cost them the newer rounds too, on chain nodes that forget old blocks. Now they read every round on time and settle it when the source is back (`test_rantai.py`).
-  What stays: while GFZ is away nothing is settled, and the weights stay as they were.

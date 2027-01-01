@@ -56,11 +56,17 @@ def item(e, sig, ref) -> dict:
     yak = sum(math.log(b / s) + .5 - .5 * min(x * x / s / s, 1e6) for x, s, b in zip(e, sig, ref)) / 3
     return {l: min(max(v, CLIP[l][0]), CLIP[l][1]) for l, v in zip(LANES, (pos, yak))}
 
-def score(forecast, truth: dict):
-    """{lane: score} of one round. truth[sat][i] = state or None (no data, or the engine ran). None = nothing to judge. A file that cannot be read has nothing in it."""
-    items = [(s, i) for s in SATS for i in range(len(HOURS)) if truth[s][i] is not None]
+def score(forecast, truth: dict, free=None):
+    """{lane: score} of one round. truth[sat][i] = state or None (no data, or the engine ran). None = nothing to judge. A file that cannot be read has nothing in it.
+    free: the forecast of the free model. A satellite that is left out counts like a missed round: MISS worse than the free model on that satellite, so
+    handing in the free model is always better. Where the free model had no data either, nobody is judged."""
+    items = [(s, i) for s in SATS for i in range(len(HOURS)) if truth[s][i] is not None and (free is None or s in free)]
     if not items: return None
-    q = [item(rtn(truth[s][i], forecast[s][i][:3]), forecast[s][i][3:], REF[s][i]) if s in (forecast or {}) else {l: CLIP[l][0] for l in LANES} for s, i in items]
+    one = lambda f, s, i: item(rtn(truth[s][i], f[s][i][:3]), f[s][i][3:], REF[s][i])
+    def out(s):                                         # rounded, because computers differ by about 1e-7
+        q = [one(free, s, i) for x, i in items if x == s] if free else [dict.fromkeys(LANES, 0.)]; return {l: round(sum(x[l] for x in q) / len(q), 3) - MISS for l in LANES}
+    low = {s: out(s) for s in {s for s, _ in items} - set(forecast or {})}
+    q = [low[s] if s in low else one(forecast, s, i) for s, i in items]
     return {l: round(sum(x[l] for x in q) / len(q), 6) for l in LANES}
 
 @dataclass

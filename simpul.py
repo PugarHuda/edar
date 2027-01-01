@@ -21,6 +21,10 @@ async def validator(c, a, w):
             if not err: return say(what, 'ok')
             await asyncio.sleep(2 + 4 * random.random())  # not in step with the other validators
         say(what, 'failed:', err[:300])
+    async def vote(text):
+        x = await R.publish(c, w, a.netuid, R.AWAY, text, bt.timelock.current_round() + 3)
+        if not x.success: raise RuntimeError(f'vote failed: {x}'[:300])
+    v.vote = vote; paid = time.time()
     while True:
         try: res = await v.step(c)
         except Exception as e: say('round failed, trying again:', repr(e)[:300]); res = None; await asyncio.sleep(10)
@@ -28,7 +32,9 @@ async def validator(c, a, w):
         r, log, sha = res; say(f'round {r} state {sha[:12]}')
         for q, hk, sc in log: say(f'  round {q} {hk[:8]}', *(f'{l} {x:+.3f}' for l, x in sc.items()))
         for lane in R.MECH: say(f'  pay {lane}:', {h[:8]: round(x, 3) for h, x in v.board.pay(lane).items()} or 'all burned')
-        if r + 2 * a.every < bt.timelock.current_round(): continue  # catching up: old results need no weights
+        # catching up: old results need no weights. But when a source is away we stay some rounds behind for days: then once per round
+        if r + 2 * a.every < bt.timelock.current_round() and time.time() - paid < 3 * a.every: continue
+        paid = time.time()
         await tx('state hash', lambda: R.publish(c, w, a.netuid, R.STATE, f'edar1-state {r} {sha}', max(r + a.every, bt.timelock.current_round() + 3)))
         for lane, m in R.MECH.items():
             ws = await v.weights(c, lane); await tx(f'weights {lane}', lambda: c.execute(bt.SetWeights(netuid=a.netuid, weights=ws, mechid=m), w))
@@ -37,17 +43,25 @@ async def miner(c, a, w):
     import bittensor as bt, jujur, langit, nilai, ramal, rantai as R
     from gudang import Store
     store = Store(a.folder); hk = w.hotkey.ss58_address
+    async def enter(r):
+        sat = await asyncio.to_thread(ramal.forecast, R.sky(time.time()), R.start(r, a.grace), a.model, store.dir); b = nilai.pack(r, hk, sat)
+        if nilai.unpack(b, r, hk) is None: raise ValueError('the model made an invalid forecast')
+        made.append(b); x = await R.commit(c, w, a.netuid, b, r)
+        if not x.success: raise RuntimeError(str(x)[:300])
+        say(f'round {r}: committed {R.digest(b)[:12]} for {", ".join(sat)}; private until entries are closed')
     while True:
-        r = R.next_round(a.every, a.lead)
-        while bt.timelock.current_round() < r - a.lead: await asyncio.sleep(1)   # as late as possible: fresher orbits
+        r = R.next_round(a.every, a.lead); made = []; fine = False
+        # as late as possible, for fresher orbits; but first an early one, in case something breaks at the last moment. The chain keeps the newest
+        for lead in (a.early, a.lead) if a.early > a.lead and bt.timelock.current_round() < r - 2 * a.lead else (a.lead,):
+            while bt.timelock.current_round() < r - lead: await asyncio.sleep(1)
+            try: await enter(r); fine = True
+            except Exception as e: fine = False; say(f'round {r}: entry failed:', repr(e)[:300])
+        if not made: await asyncio.sleep(5); continue
         try:
-            sat = await asyncio.to_thread(ramal.forecast, R.sky(time.time()), R.start(r, a.grace), a.model, store.dir); b = nilai.pack(r, hk, sat)
-            if nilai.unpack(b, r, hk) is None: raise ValueError('the model made an invalid forecast')
-            x = await R.commit(c, w, a.netuid, b, r)
-            if not x.success: raise RuntimeError(str(x)[:300])
-            say(f'round {r}: committed {R.digest(b)[:12]} for {", ".join(sat)}; private until entries are closed')
             while bt.timelock.current_round() <= r + a.grace: await asyncio.sleep(1)
-            await asyncio.sleep(3 * a.grace / 2); store.put(b); say(f'round {r}: file handed out')
+            await asyncio.sleep(3 * a.grace / 2)
+            for b in made[-1:] if fine else made: store.put(b)         # no clear answer from the chain: any of them may be the one that counts
+            say(f'round {r}: file handed out')
             try: say('learned from', await asyncio.to_thread(jujur.learn, store, hk, a.model, lambda q: R.start(q, a.grace), R.sky(time.time()), R.LAG, langit.truth), 'settled forecasts of my own')
             except Exception as e: say('could not learn from old forecasts, next round again:', repr(e)[:200])
         except Exception as e: say(f'round {r} failed:', repr(e)[:300]); await asyncio.sleep(5)
@@ -71,6 +85,7 @@ if __name__ == '__main__':
         if n == 'miner':
             p.add_argument('--model', default='model_awal', help='python module with tebak(t, x, sat, T), see model_awal.py')
             p.add_argument('--lead', type=int, default=100, help='start this many drand rounds before the deadline')
+            p.add_argument('--early', type=int, default=300, help='hand in a first entry this many drand rounds before the deadline; the last one replaces it. 0: no early entry')
         p.add_argument('--netuid', type=int, required=True); p.add_argument('--network', default='test'); p.add_argument('--uri')
         p.add_argument('--wallet', default='default'); p.add_argument('--hotkey', default='default')
         p.add_argument('--ip', required=True, help='public address of this machine'); p.add_argument('--port', type=int, default=8091)

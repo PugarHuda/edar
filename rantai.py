@@ -9,6 +9,9 @@ Judging a round does two things: it collects the forecasts of R, and it settles 
 arrived in the meantime. Both read the chain at one block and the orbit files as published at one moment, so all
 validators get the same state, now or later.
 
+A source of orbits can be away for days. A validator that has waited PATIENCE for a round commits `edar1-away ROUND SOURCE`. Once more than half of
+the validator stake has done so, that round is judged without the satellites of that source. Everybody reads the same votes, also who can reach it.
+
 After a round each validator commits the hash of its state, timelocked to the next round. A new validator, or one that was
 offline or disagrees, takes over the state backed by more than half of the validator stake."""
 import asyncio, concurrent.futures, copy, hashlib, ipaddress, json, math, os, time
@@ -18,8 +21,9 @@ from gudang import Store, download
 from nilai import HOURS, LANES, MAX_BYTES, SATS, Board
 
 MECH = {lane: i for i, lane in enumerate(LANES)}
-ENTRY, STATE = 0, 255                # channels: forecasts, state hashes
+ENTRY, AWAY, STATE = 0, 254, 255     # channels: forecasts, votes that a source is away, state hashes
 LAG = 8 * 3600                       # by then the orbit files of a moment are out (usually 0.5 to 5 h)
+PATIENCE = 48 * 3600                 # so long do validators wait for a source that cannot be reached, before they vote to judge without it
 S = bt.storage.SubtensorModule
 NOW = bt.storage.Timestamp.Now
 NET = concurrent.futures.ThreadPoolExecutor(256)  # downloads: one for every uid, so that slow servers do not make others wait
@@ -100,20 +104,20 @@ async def axons(view, netuid) -> dict:
 class Validator:
     def __init__(self, netuid, folder, hotkey, every, grace=20, local='', say=print):
         self.netuid, self.store, self.hotkey, self.every, self.grace, self.local, self.say = netuid, Store(folder), hotkey, every, grace, local, say
-        self.r = None; self.lost = None; self.pending = {}; self.board = Board(); self.head = self.store.dir/'HEAD'
+        self.r = None; self.lost = None; self.vote = None; self.voted = set(); self.away = {}; self.pending = {}; self.board = Board(); self.head = self.store.dir/'HEAD'
         if self.head.exists():
             try: self.load(self.store.get(self.head.read_text()) or b''); say('state restored, round', self.r)
             except (ValueError, LookupError) as e: say('own state is damaged, will ask the others:', e)
 
     # State: small canonical JSON. pending = {round: {hotkey: [sha256 of the forecast, place in the queue: block of registration, then a lottery]}}
     def dump(self) -> bytes:
-        return json.dumps({'round': self.r, 'pending': {str(r): self.pending[r] for r in sorted(self.pending)}, 'since': self.board.since, 'rounds': self.board.rounds}, separators=(',', ':'), sort_keys=True).encode()
+        return json.dumps({'round': self.r, 'pending': {str(r): self.pending[r] for r in sorted(self.pending)}, 'since': self.board.since, 'rounds': self.board.rounds, 'away': {str(r): self.away[r] for r in sorted(self.away)}}, separators=(',', ':'), sort_keys=True).encode()
     def load(self, b: bytes):
         d = json.loads(b); p = {int(r): {str(h): [str(x) for x in v] for h, v in e.items()} for r, e in d['pending'].items()}
         for e in p.values():
             for sha, _ in e.values():
                 if self.store.get(sha) is None: raise LookupError(f'forecast {sha} is missing')
-        self.r, self.pending, self.board = int(d['round']), p, Board(d['since'], d['rounds'])
+        self.r, self.pending, self.board, self.away = int(d['round']), p, Board(d['since'], d['rounds']), {int(r): v for r, v in d.get('away', {}).items()}
     def save(self):
         # ponytail: files are never deleted (about 3 KB per forecast); drop old ones by age if disks fill up
         sha = self.store.put(self.dump()); tmp = self.head.with_suffix('.tmp'); tmp.write_text(sha); os.replace(tmp, self.head)
@@ -139,6 +143,27 @@ class Validator:
             if sha: votes[sha] = votes.get(sha, 0) + n.total_stake.rao
         best = max(votes, key=votes.get, default=None)
         return (best if best and 2 * votes[best] > total else None), others
+
+    async def ballots(self, client, q: int) -> dict:
+        """source -> share of the validator stake that says it is away for round q"""
+        votes, total = {}, 0
+        for n in (await client.subnets.metagraph(netuid=self.netuid)).neurons:
+            if not n.validator_permit: continue
+            c = await client.identity.channel_commitment(netuid=self.netuid, mechid=0, channel=AWAY, hotkey_ss58=n.hotkey); total += n.total_stake.rao
+            said = {s for e in (c.revealed if c else []) if (x := str(e['data']).split(' '))[:2] == ['edar1-away', str(q)] for s in x[2:]}
+            for s in said & set(langit.SOURCE.values()): votes[s] = votes.get(s, 0) + n.total_stake.rao
+        return {s: v / total for s, v in votes.items()}
+
+    async def truths(self, client, q: int) -> tuple:
+        """({sat: states}, sources that were voted away)"""
+        g = self.grace; t0, t = start(q, g), [h * 3600 for h in HOURS]; late = sky(time.time()) > due(q, g) + PATIENCE
+        gone = sorted(s for s, v in (await self.ballots(client, q)).items() if v > .5) if late else []
+        up = [s for s in SATS if langit.SOURCE[s] not in gone]; x = await asyncio.gather(*(asyncio.to_thread(langit.truth, s, t0, t, due(q, g)) for s in up), return_exceptions=True)
+        bad = [e for e in x if isinstance(e, BaseException)]; lost = sorted({langit.SOURCE[s] for s, e in zip(up, x) if isinstance(e, OSError)})
+        if late and lost and self.vote and (q, *lost) not in self.voted:
+            await self.vote(f'edar1-away {q} ' + ' '.join(gone + lost)); self.voted.add((q, *lost)); self.say(f'round {q}: voted that this source is away:', *lost)
+        if bad: raise bad[0]
+        return {s: [None] * len(HOURS) for s in SATS} | dict(zip(up, x)), gone
 
     async def adopt(self, client, sha: str):
         vals = {n.hotkey for n in (await client.subnets.metagraph(netuid=self.netuid)).neurons if n.validator_permit}  # they come first: servers of miners may hang
@@ -176,18 +201,19 @@ class Validator:
 
     async def judge(self, client, r: int) -> list:
         """Work on copies, so that a failure half way changes nothing. Returns [(round, hotkey, scores)] of settled rounds."""
-        g = self.grace; owner, new = await self.gather(client, r); pending = copy.deepcopy(self.pending); board = copy.deepcopy(self.board); log = []; pending[r] = new
+        g = self.grace; owner, new = await self.gather(client, r); pending = copy.deepcopy(self.pending); board = copy.deepcopy(self.board); away = dict(self.away); log = []; pending[r] = new
         for q in sorted(pending):
             if due(q, g) > start(r, g): continue
-            t0, t = start(q, g), [h * 3600 for h in HOURS]
-            truth = dict(zip(SATS, await asyncio.gather(*(asyncio.to_thread(langit.truth, s, t0, t, due(q, g)) for s in SATS)))); e = pending.pop(q)
-            scores = {h: nilai.score(nilai.unpack(self.store.get(sha), q, h), truth) for h, (sha, _) in e.items()}
-            if nilai.score(None, truth) is None: self.say(f'round {q}: nothing to judge'); continue
+            truth, gone = await self.truths(client, q); e = pending.pop(q)
             # the free model as yardstick, computed here so that nobody has to trust the owner for it. Computers differ by about 1e-7: rounded
-            bar = {l: round(x, 3) for l, x in nilai.score(await asyncio.to_thread(ramal.yardstick, t0), truth).items()}
+            free = await asyncio.to_thread(ramal.yardstick, start(q, g), [s for s in SATS if langit.SOURCE[s] not in gone])
+            if nilai.score(None, truth, free) is None: self.say(f'round {q}: nothing to judge'); continue
+            scores = {h: nilai.score(nilai.unpack(self.store.get(sha), q, h), truth, free) for h, (sha, _) in e.items()}
+            bar = {l: round(x, 3) for l, x in nilai.score(free, truth, free).items()}
+            if gone: away[q] = gone
             board.add(q, scores, {h: x for h, (_, x) in e.items()}, owner, bar); log += [(q, h, s) for h, s in sorted(scores.items())]
-            self.say(f'round {q} settled,', sum(x is not None for v in truth.values() for x in v), 'of', len(SATS) * len(HOURS), 'moments usable')
-        self.pending, self.board, self.r = pending, board, r; self.save(); return log
+            self.say(f'round {q} settled,', sum(x is not None for v in truth.values() for x in v), 'of', len(SATS) * len(HOURS), 'moments usable', *(f'| without {x}' for x in gone))
+        self.pending, self.board, self.r, self.away = pending, board, r, {q: v for q, v in away.items() if q in {x[0] for x in board.rounds}}; self.save(); return log
 
     async def weights(self, client, lane) -> dict:
         """uid -> weight. The burned part goes to the owner's uid, whose miner emission the chain burns."""
