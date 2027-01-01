@@ -3,6 +3,7 @@ python janji.py        the expectation, from the seasons of November and Decembe
 python janji.py putus  the same expectation with the third and the fourth round missed, as happened (log in bukti-janji-putus.txt)
 python janji.py baru   the same two rounds missed, and the rules of 1 January: miner and yardstick state the correlation of their misses, the miner from the fifth round on (log in bukti-janji-baru.txt)
 python janji.py esa    the same again, if GFZ stays away the whole time: every round judged by the two Sentinels only (log in bukti-janji-esa.txt)
+python janji.py halaman   the live numbers next to both later expectations -> data/testnet/janji.json for papan.html
 python janji.py cek    the same numbers from the live rounds, next to the published expectation (`cek putus`, `cek baru`, `cek esa`: next to the later ones)
 Every stretch of 24 rounds in those seasons is played with the real pay rules, against the free starter model, each time from an empty table. The range is the lowest and the
 highest result of these stretches. They overlap and come from two calm months only, so a storm, an outage or plain luck can still lead outside. A miss will be shown as a miss."""
@@ -32,16 +33,24 @@ def season(name, past, prior, lean=False, sats=N.SATS) -> list:
         if z[0]: out.append(z)
     return out
 
+def live(d):
+    """(rounds so far, the numbers of NAMES for the miner with the most rounds, or None while it is too early)"""
+    R = d['rounds'][:LENGTH]; h = max({h for x in R for h in x['scores']}, key=lambda h: sum(h in x['scores'] for x in R), default=None)
+    return len(R), result([(dict(zip(N.LANES, x['scores'][h])) if h in x['scores'] else None, dict(zip(N.LANES, x['yardstick']))) for x in R]) if len(R) >= N.MIN_N else None
+told = lambda file: re.findall(r'(-?[\d.]+) to (-?[\d.]+|later)\s*$', open(file).read(), re.M)
+
 def show(v, k): return 'later' if k == 2 and v > LENGTH else f'{v:.0f}' if k in (1, 2) else f'{v:.2f}'
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['halaman']:
+        n, q = live(json.load(open('data/testnet/papan.json'))); E = [[' to '.join(x) for x in told(f'bukti-janji-{f}.txt')] for f in ('baru', 'esa')]
+        json.dump(dict(rounds=n, length=LENGTH, need=N.MIN_N, rows=[[m, show(q[k], k) if q else None, a, b] for k, (m, a, b) in enumerate(zip(NAMES, *E))]), open('data/testnet/janji.json', 'w')); sys.exit()
     if sys.argv[1:2] == ['cek']:
         FILE = f'bukti-janji-{sys.argv[2]}.txt' if sys.argv[2:] in (['putus'], ['baru'], ['esa']) else FILE
-        d = json.load(open('data/testnet/papan.json')); R = d['rounds'][:LENGTH]; h = max({h for x in R for h in x['scores']}, key=lambda h: sum(h in x['scores'] for x in R), default=None); print(len(R), 'of', LENGTH, 'rounds settled')
-        if len(R) < N.MIN_N: sys.exit(f'too early: at least {N.MIN_N} rounds are needed')
-        q = result([(dict(zip(N.LANES, x['scores'][h])) if h in x['scores'] else None, dict(zip(N.LANES, x['yardstick']))) for x in R]); told = re.findall(r'(\S+) to (\S+)\s*$', open(FILE).read(), re.M)
-        for k, (n, v, (a, b)) in enumerate(zip(NAMES, q, told)):
-            f = lambda x: LENGTH + 1 if x == 'later' else float(x); say = '' if len(R) < LENGTH else 'as expected' if f(a) - .005 <= v <= f(b) + .005 else 'OUTSIDE'; print(f'{n:50}{show(v, k):>7}   expected {a} to {b}   {say}')
+        n, q = live(json.load(open('data/testnet/papan.json'))); print(n, 'of', LENGTH, 'rounds settled')
+        if not q: sys.exit(f'too early: at least {N.MIN_N} rounds are needed')
+        for k, (m, v, (a, b)) in enumerate(zip(NAMES, q, told(FILE))):
+            f = lambda x: LENGTH + 1 if x == 'later' else float(x); say = '' if n < LENGTH else 'as expected' if f(a) - .005 <= v <= f(b) + .005 else 'OUTSIDE'; print(f'{m:50}{show(v, k):>7}   expected {a} to {b}   {say}')
         sys.exit()
     half = {s: [[x / 2 for x in r] for r in v] for s, v in N.REF.items()}; new = sys.argv[1:] in (['baru'], ['esa']); sats = [s for s in N.SATS if sys.argv[1:] != ['esa'] or L.SOURCE[s] == 'esa']
     play = lambda lean: [season('kalibrasi', [], half, lean, sats), season('buta', jujur.backtest('kalibrasi.jsonl'), json.load(open('data/sigma_model.json')), lean, sats)]; S = play(False)

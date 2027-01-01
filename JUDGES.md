@@ -20,6 +20,8 @@ Every line below has one claim, what stands behind it, and what is still missing
 
 **Useful beyond our satellites:** their misses, known soon after they happen, [about halve the typical drift of yesterday's forecast](README.md#it-also-helps-satellites-that-are-not-in-it) for satellites that are not in the network. Calm weeks; mixed in one of two storms.
 
+**No wallet needed:** open models forecast every round before it starts, in a [live league](https://pugarhuda.github.io/edar/model.html) run by GitHub.
+
 **One picture:** [where the satellites really were, against what the forecast promised](https://pugarhuda.github.io/edar/sasaran.html#storm), in calm weeks and in two solar storms.
 
 ## What is not there yet
