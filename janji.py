@@ -1,12 +1,14 @@
 """What we expect of our own miner on the testnet, written down before the first round was settled.
 python janji.py        the expectation, from the seasons of November and December 2026 (seconds; log in bukti-janji.txt)
-python janji.py cek    the same numbers from the live rounds, next to the published expectation
+python janji.py putus  the same expectation with the third and the fourth round missed, as happened (log in bukti-janji-putus.txt)
+python janji.py cek    the same numbers from the live rounds, next to the published expectation (`cek putus`: next to the one with the two missed rounds)
 Every stretch of 24 rounds in those seasons is played with the real pay rules, against the free starter model, each time from an empty table. The range is the lowest and the
 highest result of these stretches. They overlap and come from two calm months only, so a storm, an outage or plain luck can still lead outside. A miss will be shown as a miss."""
 import json, re, sys
 import numpy as np
 import jujur, langit as L, nilai as N
 LENGTH = 24; FILE = 'bukti-janji.txt'
+GONE = (2, 3)     # the live rounds 35308800 and 35323200 got no forecast: GFZ could not be reached and our miner waited for it
 NAMES = ['position: mean lead over the free model (nats)', 'position: rounds better than the free model', 'position: paid for the first time in round', 'position: share of the pot after 24 rounds',
          'honesty: mean score', 'honesty: share of the pot after 24 rounds']
 
@@ -31,7 +33,8 @@ def season(name, past, prior) -> list:
 def show(v, k): return 'later' if k == 2 and v > LENGTH else f'{v:.0f}' if k in (1, 2) else f'{v:.2f}'
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['cek']:
+    if sys.argv[1:2] == ['cek']:
+        FILE = 'bukti-janji-putus.txt' if sys.argv[2:] == ['putus'] else FILE
         d = json.load(open('data/testnet/papan.json')); R = d['rounds'][:LENGTH]; h = max({h for x in R for h in x['scores']}, key=lambda h: sum(h in x['scores'] for x in R), default=None); print(len(R), 'of', LENGTH, 'rounds settled')
         if len(R) < N.MIN_N: sys.exit(f'too early: at least {N.MIN_N} rounds are needed')
         q = result([(dict(zip(N.LANES, x['scores'][h])) if h in x['scores'] else None, dict(zip(N.LANES, x['yardstick']))) for x in R]); told = re.findall(r'(\S+) to (\S+)\s*$', open(FILE).read(), re.M)
@@ -39,5 +42,7 @@ if __name__ == '__main__':
             f = lambda x: LENGTH + 1 if x == 'later' else float(x); say = '' if len(R) < LENGTH else 'as expected' if f(a) - .005 <= v <= f(b) + .005 else 'OUTSIDE'; print(f'{n:50}{show(v, k):>7}   expected {a} to {b}   {say}')
         sys.exit()
     half = {s: [[x / 2 for x in r] for r in v] for s, v in N.REF.items()}; S = [season('kalibrasi', [], half), season('buta', jujur.backtest('kalibrasi.jsonl'), json.load(open('data/sigma_model.json')))]
-    Q = np.array([result(o[i:i + LENGTH]) for o in S for i in range(len(o) - LENGTH + 1)]); print(f'our miner after the first {LENGTH} testnet rounds, from {len(Q)} stretches of past rounds\n{"":50} median   lowest to highest')
+    gone = GONE if sys.argv[1:] == ['putus'] else ()
+    Q = np.array([result([(None if k in gone else m, y) for k, (m, y) in enumerate(o[i:i + LENGTH])]) for o in S for i in range(len(o) - LENGTH + 1)])
+    print(f'our miner after the first {LENGTH} testnet rounds, from {len(Q)} stretches of past rounds{", rounds 3 and 4 missed" if gone else ""}\n{"":50} median   lowest to highest')
     for k, n in enumerate(NAMES): print(f'{n:50}{show(np.median(Q[:, k]), k):>7}   {show(Q[:, k].min(), k)} to {show(Q[:, k].max(), k)}')

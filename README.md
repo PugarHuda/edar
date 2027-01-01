@@ -239,6 +239,8 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **What we expect of the testnet was written down before the first round was settled** (`janji.py`, `bukti-janji.txt`; the commit shows when): over the
   first 24 rounds our miner leads the free model by 0.32 to 0.54 on position, is first paid for it between round 6 and round 23, and ends with 0 to 0.24 of
   that pot and 0 to 0.47 of the honesty pot. `python janji.py cek` puts the live numbers next to it. A miss will be shown as a miss.
+  **Added on 1 January, still before the first round was settled:** rounds 3 and 4 got no forecast, because GFZ could not be reached and our miner waited for it. With those two
+  missed, the same calculation gives a lead of 0.27 to 0.50, the first pay for position at round 10 at the earliest (median 24) and 0 to 0.21 of that pot (`bukti-janji-putus.txt`). The first expectation stays as it was.
 - **A missed round was punished too hard, found on 31 December.** One miss in 24 rounds took about nine tenths of an honest miner's position pay, for two weeks.
   Now it costs about a quarter, and who is missing in the newest round is not paid (`absen.py`, `bukti-absen.txt`). Changed before the first testnet round was settled.
 - **Pay starts late.** On real data the better model was first paid for its position after 15 rounds in November and 11 in December (6 to 8 days), and the pay came and went until about round 20.

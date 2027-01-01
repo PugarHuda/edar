@@ -18,7 +18,7 @@ jobs:
       - name: a season of attacks gives the published result
         run: python -B serangan.py | diff --strip-trailing-cr - bukti-serangan.txt
       - name: the expectation for the testnet is still the published one
-        run: python -B janji.py | diff --strip-trailing-cr - bukti-janji.txt
+        run: python -B janji.py | diff --strip-trailing-cr - bukti-janji.txt && python -B janji.py putus | diff --strip-trailing-cr - bukti-janji-putus.txt
       - name: the price of a missed round is what we say
         run: python -B absen.py | diff --strip-trailing-cr - bukti-absen.txt
       - name: more accounts in one round bring nothing
