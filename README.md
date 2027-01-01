@@ -9,10 +9,10 @@
 
 **Check your own orbit files, in your browser:** https://pugarhuda.github.io/edar/periksa.html
 
-**Demo page:** https://pugarhuda.github.io/edar/halaman.html (close approaches of 23 Dec 2026 and the blind test) ·
-**Report card:** https://pugarhuda.github.io/edar/rapor.html · **Testnet results:** https://pugarhuda.github.io/edar/papan.html · **Promise against reality:** https://pugarhuda.github.io/edar/sasaran.html ·
-**Testnet NetUID: 823** (registered 30 Dec 2026) · **Mine:** [MINER.md](MINER.md) · **Attack it:** [BREAK.md](BREAK.md) · **Dataset:** [Hugging Face](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts) ·
-**Plan and costs:** [MAINNET.md](MAINNET.md) · **Score a round in your browser:** https://pugarhuda.github.io/edar/ronde.html · **Status:** https://pugarhuda.github.io/edar/status.html · **Open models:** https://pugarhuda.github.io/edar/model.html
+**Testnet results (NetUID 823):** https://pugarhuda.github.io/edar/papan.html · **Daily report card on others:** https://pugarhuda.github.io/edar/rapor.html · **Technical report, five minutes:** [REPORT.md](REPORT.md)
+
+Take part: [mine](MINER.md) · [attack it](BREAK.md) · [dataset](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts) · [plan and costs](MAINNET.md).
+More pages: [demo](https://pugarhuda.github.io/edar/halaman.html) · [promise against reality](https://pugarhuda.github.io/edar/sasaran.html) · [score a round in your browser](https://pugarhuda.github.io/edar/ronde.html) · [open models](https://pugarhuda.github.io/edar/model.html) · [status](https://pugarhuda.github.io/edar/status.html)
 
 Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
 to other operators in August 2026. Edar does something else. It is an independent judge of orbit forecasts: how close they were,
@@ -246,6 +246,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `satelit_baru.py`, `jadwal.py` | test of five more satellites: precise enough, is there room to win, and do they help on the clock of the live rounds? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `pusat.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts, and of five GPS centres one by one |
 | `realisme.py` | the test of stated uncertainty from NASA's handbook for operators (appendix I), on Starlink and on our own models; log in `bukti-nasa.txt` |
+| `besok.py` | can the fault in Starlink's uncertainty be forecast? The daily numbers, and the condition under which a league for it is worth building |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data. The page also makes fingerprints of forecasts, to publish before the outcome is known |
 | `TESTED.md`, `deck.html` | what others tried and found; slides |
 | `evm/`, `Dockerfile` | optional: a deposit behind a forecast, on the testnet EVM; practice and mining in a container |
@@ -297,9 +298,11 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   rounded to 3 decimals. If two validators still fall on different sides of a rounding step, the smaller one takes over the majority state.
 - **Starlink is not scored.** On 23-24 Dec 2026 we compared the operator's own forecasts of 150 random Starlink satellites with its
   next two files (300 comparisons, 8 and 16 h ahead). The typical along-track error was 7-10 times smaller than the stated sigma
-  suggests, the cross-track error 1.6-2.2 times larger. One fixed factor per axis repairs most of that, so there is little left to
-  compete on, and the truth would come from the operator itself. It covers one day, and 24 h ahead was not measured
-  (`bukti-starlink.txt`). The daily report card (`rapor.py`) continues this measurement; it does not touch the pay.
+  suggests, the cross-track error 1.6-2.2 times larger (`bukti-starlink.txt`). The truth would come from the operator itself, so it does not touch the pay; the daily report card (`rapor.py`) continues the measurement.
+- **A second claim we took back, on 2 January.** Here we used to say that one fixed factor per axis repairs most of Starlink's fault. That came from one day. Over ten days the factor
+  along the track, 8 hours ahead, moved between 0.15 and 0.72. Narrowed with the factors known at the time, 53% of the next forecasts in the worst group missed by more than three sigmas,
+  against 14% as stated (`besok.py`, [every day](https://pugarhuda.github.io/edar/rapor.html#besok)). So our checker only widens an uncertainty now, and never narrows it. Whether tomorrow's factor can be forecast at all
+  is open: the condition that decides it was written down before the data exist.
 - **Tried and dropped:** paying for a mix of forecasts (on real data the mix was worse than the best one alone), and space
   weather as a signal for the sigmas in the calm autumn (rank correlation at most 0.3). In storms it does help, see above. A *forecast* of the storm
   (NOAA, as issued at the time) did not help: honesty rose by 0.01 to 0.04 in January and fell in July, November and December

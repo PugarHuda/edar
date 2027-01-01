@@ -11,3 +11,7 @@ Starlink, 2026-12-31, 24 h ahead (498): typical miss along the track 522 > 453 m
 Starlink, 2027-01-01, 8 h ahead (200): typical miss along the track 40 > 41 m
 Starlink, 2027-01-01, 16 h ahead (200): typical miss along the track 132 > 119 m
 Starlink, 2027-01-01, 24 h ahead (400): typical miss along the track 346 > 309 m
+wider by the density forecast, chosen on January, storm hours of July (51): score -0.75 > -0.75
+wider by the density forecast, chosen on July, storm hours of January (119): score -0.82 > -0.82
+steering, score in November per step: 0 0.11, 0.05 0.12, 0.1 0.12, 0.2 0.10, 0.4 0.05, 0.8 -0.08
+steering, December: without 0.51, with step 0.05 0.52

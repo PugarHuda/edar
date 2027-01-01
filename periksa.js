@@ -96,10 +96,12 @@ function cost(rows, { size = 20, other = 20, limit = 1e-4, fix = [1, 1, 1] } = {
   }
   const n = Object.keys(by).length; return { moves: moves / n, missed: Math.min(1, +(missed / n).toFixed(9)) }
 }
-function repair(name, text, B) { // the same file with every covariance stretched by the factors of summary(), per direction; correlations stay, and it stays a covariance
+function repair(name, text, B) { // the same file with every covariance widened by the factors of summary(), per direction; correlations stay, and it stays a covariance
+  // Never narrower: on Starlink a factor below 1 did not last. Narrowed that way, up to 53% of the next forecasts missed by more than three sigmas (besok.py)
   // A miss along the track belongs to a speed error up and down, and the other way round, so the speeds get those factors. ponytail: the factor jumps between two rows of the table, interpolate if that ever hurts
   const segs = parse(name, text), eol = /\r\n/.test(text) ? '\r\n' : '\n', L = text.split(/\r?\n/), ax = [0, 1, 2], files = Math.min(...B.map(b => b.files)); let n = 0
-  const factor = h => B.reduce((a, b) => { const d = x => Math.max(0, x.from - h, h - x.to); return d(b) < d(a) || h >= b.from && h < b.to ? b : a }).ratio
+  const factor = h => B.reduce((a, b) => { const d = x => Math.max(0, x.from - h, h - x.to); return d(b) < d(a) || h >= b.from && h < b.to ? b : a }).ratio.map(x => Math.max(1, x))
+  if (B.every(b => b.ratio.every(x => x <= 1))) throw Error(`${name}: in no direction was the uncertainty too narrow, so the file stays as it is`)
   const put = (I, g, t, cf) => { // I: the lines with the numbers of one covariance
     const v = I.flatMap(i => L[i].trim().split(/\s+/).map(Number)); if (v.length !== 21 || !v.every(isFinite)) throw Error(`${name}: a covariance does not have 21 numbers`)
     const f = factor((t - g.t0) / 3600), q = [f, [f[1], f[0], f[2]]]; let M
@@ -112,7 +114,7 @@ function repair(name, text, B) { // the same file with every covariance stretche
   if (segs[0].later) for (let i = 0; i + 3 < L.length; i++) { const w = L[i].trim().split(/\s+/); if (w.length === 7 && /^\d{13}\./.test(w[0])) { const g = segs[0]; put([i + 1, i + 2, i + 3], g, g.x[n][0], 'RTN'); i += 3 } }
   else { let k = -1, on = false, e, cf, I = [], seg = null; const used = segs.slice()
     for (let i = 0; i < L.length; i++) { const l = L[i].trim(), kv = /^(\w+)\s*=\s*(.*)$/.exec(l)
-      if (l === 'COVARIANCE_START') { on = true; seg = used[k]; cf = seg?.frame; I = []; L[i] += `${eol}COMMENT Uncertainty rescaled with pugarhuda.github.io/edar/periksa.html, factors measured on ${files} or more files` }
+      if (l === 'COVARIANCE_START') { on = true; seg = used[k]; cf = seg?.frame; I = []; L[i] += `${eol}COMMENT Uncertainty widened with pugarhuda.github.io/edar/periksa.html, factors measured on ${files} or more files` }
       else if (l === 'COVARIANCE_STOP') on = false
       else if (l === 'META_START') k++
       else if (!on || !l || l.startsWith('COMMENT')) continue
