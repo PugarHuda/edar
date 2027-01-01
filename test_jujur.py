@@ -21,5 +21,12 @@ s = Store(tempfile.mkdtemp()); x = [7e6, 0, 0, 0, 5000., 5500.]; row = [[7e6 + 5
 for r, h in ((10, 'me'), (20, 'me'), (10, 'other'), (10**6, 'me')): s.put(N.pack(r, h, {'GF1': row}))
 s.put(b'{"round": 10}'); (s.dir/J.LOG).write_text('{"round": 20, "sat"')
 assert J.learn(s, 'me', 'm', start, 200000, 0, T) == 2 and J.learn(s, 'me', 'm', start, 200000, 0, T) == 0
+s2 = Store(tempfile.mkdtemp()); ask = []; s2.put(N.pack(10, 'me', {'GF1': row})); s2.put(N.pack(30000, 'me', {'GF1': row})); L2 = lambda now, f: J.learn(s2, 'me', 'm', start, now, 0, f); got = lambda *a: ask.append(a[2:]) or [x] * len(a[2])
+assert L2(4 * 3600, got) == 1 and len(ask[0][0]) == 2 and ask[0][1] == 10 + 3 * 3600                     # only the lead times that have passed
+assert L2(4 * 3600, got) == 0 and L2(200000, got) == 2 and len(J.known('m', s2.dir)) == 2 and all(all(h['e']) for h in J.known('m', s2.dir))      # later lines replace earlier ones
+def gone(*a): ask.append(a); raise OSError
+s3 = Store(tempfile.mkdtemp()); ask.clear(); [s3.put(N.pack(r, 'me', {'GF1': row, 'S1C': row})) for r in (10, 20, 30)]
+assert J.learn(s3, 'me', 'm', start, 200000, 0, lambda sat, *a: gone(sat, *a) if sat == 'GF1' else [x] * 5) == 3 and len(ask) == 1 and ask[0][1] == 30    # a source that is away is asked once, newest first
+q = J.seen([dict(sat='GF1', t0=0, e=[[1, 1, 1]] * 5)], 11 * 3600); assert [bool(e) for e in q[0]['e']] == [True, True, False, False, False] and J.seen([dict(sat='GF1', t0=0, e=[[1, 1, 1]] * 5)], 3600) == []
 k = J.known('m', s.dir); assert len(k) == 2 and k[0]['e'][0] == [5, 0, 0] and k[0]['e'][4] is None and J.known('other model', s.dir) == []
 print('ok')

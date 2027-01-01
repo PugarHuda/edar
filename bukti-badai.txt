@@ -7,8 +7,8 @@ storm free starter model             98                                 41.0    
 storm better model                   98                                 12.8    29.2    82.1   321.7   622.3      6.6   7.3   9.2  12.6   6.7
 storm official GFZ prediction        98                                 22.7    52.4   137.1   498.4  1660.7
 
-honesty score of the better model         fixed   + storm   learned   + storm
-January 2026, storm (chose the 15)         -0.67     -0.46     -0.52     -0.48    
-July 2026, storm                           -0.48     -0.32     -0.45     -0.32    
-November 2026, calm                        +0.14     +0.15     +0.09     +0.11    
-December 2026, calm                        +0.37     +0.37     +0.41     +0.42    
+honesty score of the better model         fixed   + storm   learned   + storm   + sooner
+January 2026, storm (chose the 15)         -0.67     -0.46     -0.52     -0.48     -0.47    
+July 2026, storm                           -0.48     -0.32     -0.45     -0.32     -0.30    
+November 2026, calm                        +0.14     +0.15     +0.09     +0.11     +0.12    
+December 2026, calm                        +0.37     +0.37     +0.41     +0.42     +0.42    
