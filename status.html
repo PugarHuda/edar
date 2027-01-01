@@ -16,6 +16,8 @@ button,select{font:inherit;min-height:44px;padding:8px 16px;border:2px solid var
 <div id="outbox" hidden><h2>Outages</h2><div class="sheet"><table><thead><tr><th>Source</th><th>From (UTC)</th><th>To (UTC)</th><th>Hours</th></tr></thead><tbody id="out"></tbody></table></div></div>
 <h2>Every round</h2><p>Two rounds a day, also the ones that went wrong.</p>
 <div class="sheet"><table><thead><tr><th>Round</th><th>Forecast starts (UTC)</th><th>Forecasts</th><th>State</th></tr></thead><tbody id="rounds"></tbody></table></div>
+<div id="fire" hidden><h2>Engine burns we found</h2><p>Seen in the public orbits only: a change of speed above 1 mm/s that gravity does not explain. Moments after a burn are not scored, because nobody could have known. <a href="https://github.com/PugarHuda/edar/blob/main/data/mesin.json">As a file</a>, made by <a href="https://github.com/PugarHuda/edar/blob/main/mesin.py">mesin.py</a> every eight hours.</p>
+<div class="sheet"><table><thead><tr><th>Satellite</th><th>First minute (UTC)</th><th>Last minute (UTC)</th></tr></thead><tbody id="burns"></tbody></table></div></div>
 <h2>When a source stays away</h2><p>Validators wait two days. Then they vote on chain, and with more than half of the stake a round is judged without the satellites of that source. Until then nothing is settled and the weights stay as they were. Miners keep handing in forecasts for the satellites they can see.</p>
 </main><script>
 const $=i=>document.getElementById(i),td=a=>{const r=document.createElement('tr');for(const v of a){const c=document.createElement('td');c.textContent=v;r.append(c)}return r},get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})
@@ -28,4 +30,6 @@ Promise.all([get('data/testnet/status.json'),get('data/testnet/papan.json')]).th
  $('rounds').append(...R.map(([r,n,t])=>td([r,start(r),n,n===0?t+'; no miner handed in':t])))
  $('head').textContent=away.length?away.join(' and ')+' cannot be reached':'Everything works';$('lead').textContent=`${d.rounds.length} rounds settled, ${d.waiting.length} waiting. Testnet subnet ${d.netuid}.`+(away.length?' Rounds wait until the source is back, or until the validators vote.':'')
 }).catch(()=>{$('lead').textContent='The status could not be loaded.'})
+const SAT={S1C:'Sentinel-1C',S1D:'Sentinel-1D',GF1:'GRACE-FO 1',GF2:'GRACE-FO 2',TSX:'TerraSAR-X'},when=t=>new Date(Date.UTC(2026,0,1)+t*1000).toISOString().slice(0,16).replace('T',' ')
+get('data/mesin.json').then(d=>{if(d.events.length){$('burns').append(...d.events.slice(-12).reverse().map(x=>td([SAT[x.sat],when(x.start),when(x.end)])));$('fire').hidden=false}}).catch(()=>{})
 </script></body></html>

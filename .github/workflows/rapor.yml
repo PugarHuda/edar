@@ -13,12 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q numpy==2.5.1 scipy==1.18.1 sgp4==2.27
-      - run: python test_rapor.py && python test_gps.py
+      - run: python test_rapor.py && python test_gps.py && python test_pusat.py && python test_mesin.py
       - run: python rapor.py
       - if: always()
         run: python gps.py || (sleep 120; python gps.py)
       - if: always()
+        run: python pusat.py
+      - if: always()
+        run: python mesin.py
+      - if: always()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/rapor && git commit -m "Report card $(date -u +%F\ %H:%M)" && git pull --rebase && git push
+          git add data/rapor data/mesin.json && git commit -m "Report card $(date -u +%F\ %H:%M)" && git pull --rebase && git push

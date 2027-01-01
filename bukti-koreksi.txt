@@ -1,0 +1,17 @@
+median miss along the track in metres: as forecast > after the correction (share of cases that got better, number of cases) [placebo]
+free model   Sentinel-1  6 h   Dec: 2 > 2 (76%, 68) [2 > 2]   Jan storm: too few   Jul storm: too few
+free model   Sentinel-1 12 h   Dec: 4 > 3 (77%, 62) [3 > 3]   Jan storm: too few   Jul storm: too few
+free model   Sentinel-1 24 h   Dec: 8 > 4 (81%, 54) [8 > 10]   Jan storm: too few   Jul storm: too few
+free model   GRACE-FO    6 h   Dec: 19 > 18 (89%, 61) [15 > 16]   Jan storm: 23 > 21 (67%, 30) [86 > 96]   Jul storm: 27 > 87 (40%, 20) [26 > 108]
+free model   GRACE-FO   12 h   Dec: 46 > 47 (85%, 54) [35 > 36]   Jan storm: 64 > 53 (67%, 30) [189 > 251]   Jul storm: 69 > 265 (50%, 20) [75 > 384]
+free model   GRACE-FO   24 h   Dec: 159 > 64 (87%, 39) [84 > 126]   Jan storm: 190 > 87 (47%, 15)   Jul storm: too few
+free model   TerraSAR-X  6 h   Dec: 4 > 12 (32%, 22) [3 > 13]   Jan storm: 17 > 9 (71%, 17) [49 > 97]   Jul storm: 42 > 114 (30%, 10)
+free model   TerraSAR-X 12 h   Dec: 13 > 14 (36%, 22) [11 > 25]   Jan storm: 45 > 20 (65%, 17) [85 > 287]   Jul storm: 113 > 225 (40%, 10)
+better model Sentinel-1  6 h   Dec: 1 > 1 (75%, 68) [1 > 1]   Jan storm: too few   Jul storm: too few
+better model Sentinel-1 12 h   Dec: 2 > 1 (73%, 62) [2 > 1]   Jan storm: too few   Jul storm: too few
+better model Sentinel-1 24 h   Dec: 7 > 4 (80%, 54) [5 > 5]   Jan storm: too few   Jul storm: too few
+better model GRACE-FO    6 h   Dec: 8 > 6 (72%, 61) [6 > 9]   Jan storm: 11 > 13 (53%, 30) [43 > 109]   Jul storm: 16 > 15 (55%, 20) [28 > 83]
+better model GRACE-FO   12 h   Dec: 24 > 12 (78%, 54) [18 > 22]   Jan storm: 44 > 27 (60%, 30) [174 > 357]   Jul storm: 36 > 46 (65%, 20) [97 > 302]
+better model GRACE-FO   24 h   Dec: 77 > 44 (64%, 39) [75 > 83]   Jan storm: 109 > 29 (73%, 15)   Jul storm: too few
+better model TerraSAR-X  6 h   Dec: 5 > 2 (73%, 22) [5 > 7]   Jan storm: 18 > 10 (59%, 17) [24 > 53]   Jul storm: 16 > 9 (50%, 10)
+better model TerraSAR-X 12 h   Dec: 13 > 5 (77%, 22) [12 > 15]   Jan storm: 32 > 20 (65%, 17) [89 > 147]   Jul storm: 33 > 15 (50%, 10)
