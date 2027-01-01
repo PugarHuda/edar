@@ -1,0 +1,1 @@
+[{"hours": 8, "n": 949, "scale": 1.59, "passes": 0.87, "verdict": "realistic", "ratio": [0.41, 0.36, 2.18]}, {"hours": 16, "n": 848, "scale": 1.04, "passes": 0.09, "verdict": "not realistic", "ratio": [0.28, 0.2, 1.44]}, {"hours": 24, "n": 898, "scale": 0.77, "passes": 0.0, "verdict": "not realistic", "ratio": [0.24, 0.2, 0.83]}]

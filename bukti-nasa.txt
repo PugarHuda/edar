@@ -1,0 +1,13 @@
+Starlink, 8 h ahead, against its own later files           {'n': 949, 'scale': 1.59, 'passes': 0.87} realistic
+Starlink, 16 h ahead, against its own later files          {'n': 848, 'scale': 1.04, 'passes': 0.09} not realistic
+Starlink, 24 h ahead, against its own later files          {'n': 898, 'scale': 0.77, 'passes': 0.0} not realistic
+our better model with learned sigmas, December, 1 h        {'n': 173, 'scale': 0.91, 'passes': 0.87} realistic
+free model with the reference as sigma, December, 1 h      {'n': 173, 'scale': 4.29, 'passes': 0.96} realistic
+our better model with learned sigmas, December, 3 h        {'n': 165, 'scale': 0.84, 'passes': 0.47} not realistic
+free model with the reference as sigma, December, 3 h      {'n': 165, 'scale': 4.59, 'passes': 0.92} realistic
+our better model with learned sigmas, December, 6 h        {'n': 151, 'scale': 0.84, 'passes': 0.43} not realistic
+free model with the reference as sigma, December, 6 h      {'n': 151, 'scale': 1.28, 'passes': 0.96} realistic
+our better model with learned sigmas, December, 12 h       {'n': 143, 'scale': 0.83, 'passes': 0.29} not realistic
+free model with the reference as sigma, December, 12 h     {'n': 143, 'scale': 2.72, 'passes': 0.96} realistic
+our better model with learned sigmas, December, 24 h       {'n': 112, 'scale': 0.82, 'passes': 0.18} not realistic
+free model with the reference as sigma, December, 24 h     {'n': 112, 'scale': 0.92, 'passes': 0.48} not realistic

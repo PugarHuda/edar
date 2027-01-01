@@ -24,4 +24,8 @@ assert.deepEqual(P.cost(Q(300), { other: 0 }), { moves: 0, missed: 1 })         
 // the badge names the worst of the three directions, says who checked, and does not exist for a handful of files
 const row = (files, ...ratio) => ({ from: 6, to: 12, files, ratio }), B = P.badge(row(24, 1.1, .4, 1.05), '2026-12-31'); assert(B.includes('0.40 times') && B.includes('24 files') && B.includes('checked by its owner') && B.includes('2026-12-31'), B)
 assert(P.badge(row(24, 1.1, 1.3, 2.8), 'x').includes('2.80 times')); assert.equal(P.badge(row(19, 1, 1, 1), 'x'), ''); assert(!/<script|onload/.test(B))
+// NASA's test: the same numbers as realisme.py, which is checked against scipy; the whole covariance counts, also its correlation
+assert(Math.abs(P.cvm([.2, 1, 2.5, 3, 7]) - -0.01591900410016169) < 1e-9); { const M = [[4, -6, 0], [-6, 25, 0], [0, 0, 9]]; assert(Math.abs(P.weigh(M, [1, 7, -2]) - 5.210069444444445) < 1e-12); assert.equal(P.weigh([[1, 2, 0], [2, 1, 0], [0, 0, 1]], [1, 1, 1]), null) }
+const Z = k => Array.from({ length: 600 }, () => (k * g()) ** 2 + (k * g()) ** 2 + (k * g()) ** 2); for (const k of [.4, 1, 2]) { const q = P.nasa(Z(k)); assert(Math.abs(q.scale / k - 1) < .06 && (q.passes > .5) === (k === 1), JSON.stringify([k, q])) } assert.equal(P.nasa([1, 2]), null)
+assert(s.nasa.n === 300 && s.nasa.passes < .5, JSON.stringify(s.nasa))
 console.log('ok')

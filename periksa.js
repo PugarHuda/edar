@@ -46,7 +46,7 @@ const FIXED = /^(ITRF|WGS|EFG|ECEF|GTOD|TDR|GRC)/i
 function rtn(s, frame) { const r = s.slice(0, 3), v = s.slice(3), w = 7.292115e-5; if (FIXED.test(frame)) { v[0] -= w * r[1]; v[1] += w * r[0] }
   const R = unit(r), C = unit(cross(r, v)); return [R, cross(C, R), C] }
 function compare(F, G) { // -> {rows: [{h, e, s, file}], notes}; F: forecasts, G: what really happened
-  const rows = [], notes = new Set()
+  const rows = [], notes = new Set(), axes = [0, 1, 2]
   for (const f of F) {
     if (!f.cov.length) { notes.add(`${f.name} states no uncertainty, so it was left out.`); continue }
     const same = G.filter(g => g.id === f.id && g.name !== f.name); if (!same.length) { notes.add(`No reference for ${f.name} (object ${f.id}).`); continue }
@@ -55,22 +55,32 @@ function compare(F, G) { // -> {rows: [{h, e, s, file}], notes}; F: forecasts, G
       const cand = fit.filter(g => g.x[0][0] > f.x[0][0] || !g.later).filter(g => !g.later || t - g.x[0][0] < 3600) // a newer forecast is only a reference at its start
       let y = null; for (const g of cand) if (y = at(g.x, t)) break
       const p = at(f.x, t); if (!y || !p) continue
-      const A = rtn(y, f.frame), d = [0, 1, 2].map(i => p[i] - y[i]); let v
-      if (/^(RTN|RSW|QSW|UVW|RIC)/i.test(cf)) v = [P[0][0], P[1][1], P[2][2]]
-      else if (cf === f.frame) v = A.map(a => dot(a, P.map(r => dot(r, a))))
+      const A = rtn(y, f.frame), d = axes.map(i => p[i] - y[i]); let M
+      if (/^(RTN|RSW|QSW|UVW|RIC)/i.test(cf)) M = P
+      else if (cf === f.frame) M = A.map(a => A.map(b => dot(a, P.map(r => dot(r, b)))))
       else { notes.add(`${f.name}: covariance frame ${cf} is not supported.`); break }
-      if (!v.every(q => q > 0)) { notes.add(`${f.name}: skipped a covariance that is zero or negative.`); continue }
-      rows.push({ h: (t - f.t0) / 3600, e: A.map(a => dot(a, d) * 1000), s: v.map(q => Math.sqrt(q) * 1000), file: f.name })
+      const v = axes.map(i => M[i][i]), e = A.map(a => dot(a, d)); if (!v.every(q => q > 0)) { notes.add(`${f.name}: skipped a covariance that is zero or negative.`); continue }
+      rows.push({ h: (t - f.t0) / 3600, e: e.map(x => x * 1000), s: v.map(q => Math.sqrt(q) * 1000), d2: weigh(M, e), file: f.name })
     }
   }
   return { rows, notes: [...notes] }
+}
+function weigh(M, e) { // squared distance of the error in units of its whole covariance; null if that is not a covariance
+  const c = [cross(M[1], M[2]), cross(M[2], M[0]), cross(M[0], M[1])], det = dot(M[0], c[0]), q = det > 0 && M[0][0] * M[1][1] > M[0][1] ** 2 ? dot(e, c.map(r => dot(r, e))) / det : null; return q >= 0 ? q : null
+}
+const erf = x => { let t = x, s = x; for (let n = 1; n < 200 && Math.abs(t) > 1e-17 * Math.abs(s); n++) { t *= -x * x / n; s += t / (2 * n + 1) } return x > 5 ? 1 : 2 / Math.sqrt(Math.PI) * s }
+const chi3 = x => erf(Math.sqrt(x / 2)) - Math.sqrt(2 * x / Math.PI) * Math.exp(-x / 2)
+function cvm(d) { const n = d.length, w = [...d].sort((a, b) => a - b).reduce((s, x, i) => s + (chi3(x) - (2 * i + 1) / (2 * n)) ** 2, 1 / (12 * n)); return (w - .4 / n + .6 / n ** 2) * (1 + 1 / n) }
+function nasa(d) { // the test of NASA's conjunction assessment handbook, as in realisme.py: share of samples of 50 that fit at 1%
+  if (d.length < 20) return null; let seed = 7; const u = () => (seed = seed * 16807 % 2147483647) / 2147483647, q = d.length <= 50 ? [d] : Array.from({ length: 400 }, () => Array.from({ length: 50 }, () => d[Math.floor(u() * d.length)]))
+  return { n: d.length, scale: Math.sqrt(d.reduce((a, b) => a + b) / d.length / 3), passes: q.filter(x => cvm(x) < .743).length / q.length }
 }
 const BINS = [[0, 2], [2, 6], [6, 12], [12, 24.01], [24.01, 72], [72, 1e9]]
 function summary(rows) { // ratio = true size of the error / stated size. Every file counts once per bin, however many rows it has.
   return BINS.map(([a, b]) => { const q = rows.filter(r => r.h >= a && r.h < b); if (!q.length) return null
     const by = {}; for (const r of q) (by[r.file] ??= []).push(r)
     const per = f => median(Object.values(by).map(rs => median(rs.map(f))))
-    return { from: a, to: b, files: Object.keys(by).length, points: q.length, miss: per(r => Math.sqrt(dot(r.e, r.e))), sigma: [0, 1, 2].map(k => per(r => r.s[k])), ratio: [0, 1, 2].map(k => 1.4826 * per(r => Math.abs(r.e[k] / r.s[k]))) } }).filter(Boolean)
+    return { from: a, to: b, files: Object.keys(by).length, points: q.length, miss: per(r => Math.sqrt(dot(r.e, r.e))), sigma: [0, 1, 2].map(k => per(r => r.s[k])), ratio: [0, 1, 2].map(k => 1.4826 * per(r => Math.abs(r.e[k] / r.s[k]))), nasa: nasa(Object.values(by).map(rs => rs[rs.length >> 1].d2).filter(x => x != null)) } }).filter(Boolean)
 }
 function cost(rows, { size = 20, other = 20, limit = 1e-4, fix = [1, 1, 1] } = {}) { // -> {moves per real hit, share of the hits missed}; as in keputusan.py
   // Another satellite, known to `other` metres, crosses from every side, equally likely at every distance. Every file counts the same.
@@ -89,4 +99,4 @@ function cost(rows, { size = 20, other = 20, limit = 1e-4, fix = [1, 1, 1] } = {
 function badge(b, day) { // SVG for the operator's own site. It names the worst direction, and that the owner did the check. '' if there are too few files to say anything
     if (b.files < 20) return ''; const w = b.ratio.reduce((x, y) => Math.abs(Math.log(y)) > Math.abs(Math.log(x)) ? y : x), a = `True orbit error: ${w.toFixed(2)} times the stated one`, c = `worst direction, ${b.from} to ${Math.round(b.to)} h ahead, ${b.files} files, ${day}, checked by its owner with Edar`
     return `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="64" viewBox="0 0 560 64" role="img" aria-label="${a}; ${c}" style="max-width:560px;font-family:Segoe UI,Helvetica,Arial,sans-serif"><rect width="560" height="64" rx="4" fill="#10253a"/><text x="18" y="28" style="font-size:19px;font-weight:600;fill:#fff">${a}</text><text x="18" y="49" style="font-size:13px;fill:#c4d3df">${c}</text></svg>` }
-if (typeof module !== 'undefined') module.exports = { T, parse, at, rtn, compare, summary, cost, badge, BINS }
+if (typeof module !== 'undefined') module.exports = { T, cvm, weigh, nasa, parse, at, rtn, compare, summary, cost, badge, BINS }

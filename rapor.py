@@ -7,6 +7,7 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 import langit as L
 from tabrakan import frame, get, parse
+from realisme import d2, realism, verdict
 D = pathlib.Path(__file__).parent/'data/rapor'; N = 100; KEEP = 27 * 3600; ROW = 473  # bytes per minute in a file
 sat = lambda f: f.split('_')[1]; made = lambda f: int(f.split('_')[5])                # seconds, grows with every new file
 
@@ -30,6 +31,12 @@ def summary(rows):
     return [dict(day=d, hours=h, n=len(c), miss=round(float(np.median([np.linalg.norm(x[1]) for x in c])), 1), ratio=ratio([x[1] for x in c], [x[2] for x in c]).round(3).tolist(),
                  sigma=np.median([x[2] for x in c], 0).round(1).tolist()) for (d, h), c in sorted(out.items()) if len(c) >= 30]
 
+def nasa(rows):
+    """NASA's test on the whole position (realisme.py) per lead time, all days together, next to the ratio per axis: faults in two directions can hide each other in one number"""
+    G = {}
+    for r in rows: G.setdefault(min((8, 16, 24), key=lambda c: abs(c - r['c'][0])), []).append(r['c'])
+    return [dict(hours=h, **(x := realism([d2(k[1], k[2]) for k in c])), verdict=verdict(x), ratio=ratio([k[1] for k in c], [k[2] for k in c]).round(2).tolist()) for h, c in sorted(G.items()) if len(c) >= 50]
+
 def load(): return [json.loads(l) for f in sorted(D.glob('20*.jsonl')) for l in f.open()]
 
 def run(now):
@@ -45,5 +52,5 @@ def run(now):
     print(len(M), 'satellites,', len(todo), 'compared,', len(good), 'ok', {r for r in R if isinstance(r, str)}); return len(todo), len(good)
 
 if __name__ == '__main__':
-    todo, good = run(time.time()); S = summary(load()); (D/'ringkas.json').write_text(json.dumps(S)); print(*S[-6:], sep='\n')
+    todo, good = run(time.time()); S = summary(load()); (D/'ringkas.json').write_text(json.dumps(S)); Q = nasa(load()); (D/'nasa.json').write_text(json.dumps(Q)); print(*S[-6:], *Q, sep='\n')
     if todo and good < .8 * todo: sys.exit('too many failures')

@@ -116,6 +116,13 @@ so this is not a blind test, and cases from the same day are not independent. Al
 Researchers of University College London argued in 2025 that the community needs such [a reference network](https://amostech.com/TechnicalPapers/2025/Poster/Bhattarai.pdf) of satellites with public precise orbits, to test orbit forecasts in a
 transparent and repeatable way. Edar is a small one that runs, with a market that looks for the best forecast.
 
+## Is our own uncertainty honest?
+
+NASA's [handbook for satellite operators](https://www.nasa.gov/wp-content/uploads/2026/08/ca-handbook-volume2-nasa-sp-20205011318-rev2-vol2.pdf) (August 2026, appendix I) says how to test a stated uncertainty. Of the uncertainties that
+operators compute themselves it says "the situation is much more uneven". `python realisme.py` runs that test on Starlink's public files and on us (log in `bukti-nasa.txt`).
+**We do not pass it everywhere.** In the calm weeks of December our better model stated errors about a fifth too wide, and from 3 hours ahead on fewer than half of the samples of 50 pass. We leave it as it is: in November a wider
+uncertainty scored better, and tuning on December would spoil the one month we kept apart. It is room for another miner.
+
 ## What it is worth to an operator
 
 An operator moves a satellite when the computed chance of a hit is too high. We took the real errors of the blind test, 12 and 24 hours ahead, and let made-up
@@ -217,7 +224,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
-`test_gudang.py` (downloads from strangers), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py` (report card),
+`test_gudang.py` (downloads from strangers), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py`, `test_realisme.py` (report card),
 `test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `test_skor.py` (two programs, one set of rules; needs node), `test_garansi.py`, `test_latihan.py`, `test_papan_model.py`, `test_status.py`, `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
@@ -231,6 +238,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `biaya_salah.py` | what a wrong uncertainty costs an operator, in a simple model |
 | `satelit_baru.py`, `jadwal.py` | test of five more satellites: precise enough, is there room to win, and do they help on the clock of the live rounds? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `pusat.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts, and of five GPS centres one by one |
+| `realisme.py` | the test of stated uncertainty from NASA's handbook for operators (appendix I), on Starlink and on our own models; log in `bukti-nasa.txt` |
 | `periksa.html`, `periksa.js`, `contoh.py` | check of an operator's own files; example data. The page also makes fingerprints of forecasts, to publish before the outcome is known |
 | `TESTED.md`, `deck.html` | what others tried and found; slides |
 | `evm/`, `Dockerfile` | optional: a deposit behind a forecast, on the testnet EVM; practice and mining in a container |
