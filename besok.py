@@ -2,7 +2,7 @@
 True size of the error divided by the stated size is a factor per direction. If it stayed the same, one repair would do for ever. It does not. So for every group of forecasts (same lead time, made in
 the same 8 hours) we ask what somebody could have said when they were made, from the files that were out by then:
   stated  trust the file, factor 1        past  the factor of everything known so far        last  the factor of the newest group known        widen  as `past`, but never below 1
-Measured per rule: how many times the factor was off (along, across, up and down; 1.0 is perfect), and how many errors were larger than three stated sigmas (honest: about 0.8%).
+Measured per rule: how many times the factor was off (up, along, sideways; 1.0 is perfect), and how many errors were larger than three stated sigmas (honest: about 0.8%).
 Condition, written on 2 January 2027 before these data exist: with 20 groups or more per lead time after that day, `last` must be off by at least 20% less than `past` along the track at two of the
 three lead times. Then there is something to compete on and a league for it is worth building. Otherwise not."""
 import json
