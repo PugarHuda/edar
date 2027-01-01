@@ -238,7 +238,9 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **Five satellites.** Five more are tested, but on the clock of our rounds they would not help yet, see `MAINNET.md`. TanDEM-X, next to TerraSAR-X, is left out: it fired its engine nearly every day of the week we checked. Forecasts are only scored where precise public orbits exist. Debris is screened with catalogue
   positions, which are off by about 1 km (measured on our own satellites; debris can be worse). Dead satellites are only partly listed.
 - **Burns cannot be predicted**, so forecasts hold only while the engine is off. Pushes below 1 mm/s stay unnoticed.
-- **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out.
+- **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out. On 31 December 2026 GFZ [took its systems off the public
+  network](https://www.gfz.de/) because of security risks and named no date of return. It is our source for GRACE-FO 1 and 2 and TerraSAR-X. Until it is back every round waits 48 hours, then the
+  validators vote, and the round is judged by the two Sentinels. We have no second open source for the other three.
 - **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.19 of the pot on
   average in December. The miner then learned its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
   November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free
@@ -248,6 +250,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   that pot and 0 to 0.47 of the honesty pot. `python janji.py cek` puts the live numbers next to it. A miss will be shown as a miss.
   **Added on 1 January, still before the first round was settled:** rounds 3 and 4 got no forecast, because GFZ could not be reached and our miner waited for it. With those two
   missed, the same calculation gives a lead of 0.27 to 0.50, the first pay for position at round 10 at the earliest (median 24) and 0 to 0.21 of that pot (`bukti-janji-putus.txt`). The first expectation stays as it was.
+  If GFZ stays away the whole time and only the two Sentinels count, the lead is 0.46 to 0.69, the first pay for position comes at round 13 at the earliest (median 22) and the share of that pot is 0 to 0.34 (`bukti-janji-esa.txt`).
   The same day the rules changed once more, also before the first round was settled: the forecast may state how much its errors up and along the track belong together, and the yardstick
   does so. With that: honesty score -0.03 to 0.54, 0.00 to 0.31 of the honesty pot, position unchanged (`bukti-janji-baru.txt`). This last one is what we will be measured by.
 - **A missed round was punished too hard, found on 31 December.** One miss in 24 rounds took about nine tenths of an honest miner's position pay, for two weeks.

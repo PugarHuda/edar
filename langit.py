@@ -36,7 +36,14 @@ def get(url: str) -> bytes:
         time.sleep(2 + 3 * i)
 
 def files(sat: str, a: float, b: float, now: float) -> list:
-    """[(published, start, end, url)] of the arcs that touch a..b and were out at `now`, first published first."""
+    """[(published, start, end, url)] of the arcs that touch a..b and were out at `now`, first published first.
+    Nothing at all for these days: then the ten days before must show that the archive is there. A server with somebody else's page (GFZ off the net,
+    31 December 2026) says 404 too, and that is an outage."""
+    out = listed(sat, a, b, now)
+    if not out and not listed(sat, a - 10 * 86400, a, now): raise OSError(f'{sat}: the archive shows no files at all')
+    return sorted(x for x in set(out) if x[1] < b and x[2] > a and x[0] <= now)
+
+def listed(sat: str, a: float, b: float, now: float) -> list:
     out = []; days = [a - 86400 + 86400 * i for i in range(int((b - a) // 86400) + 4)]
     for d in days:
         if d > min(b + 2 * 86400, now + 86400): break
@@ -50,7 +57,7 @@ def files(sat: str, a: float, b: float, now: float) -> list:
                 # these names contain times such as 040060; the zone of the listing (CET) only shifts `published`
                 f = lambda x, y: sec(x, '%Y%m%d') + int(y[:2]) * 3600 + int(y[2:4]) * 60 + int(y[4:]) - LEAP
                 out.append((sec(p, '%Y-%m-%d %H:%M'), f(s1, s2), f(e1, e2), u + n))
-    return sorted(x for x in set(out) if x[1] < b and x[2] > a and x[0] <= now)
+    return out
 
 def arc(url: str) -> np.ndarray:
     """(n, 7): time, position, velocity."""

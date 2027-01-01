@@ -20,10 +20,16 @@ def positions(sat, now, t0, model=None, targets=TARGETS):
     return q[k], t0 - t[-1]
 
 def activity(now, days=90) -> list:
-    """[(end of the 3 hours, ap)]: how disturbed the upper atmosphere was, GFZ Potsdam (CC BY 4.0). No answer is no reason to miss a round."""
-    try: j = json.loads(L.get('https://kp.gfz.de/app/json/?index=ap&start=' + L.stamp(now - days * 86400, '%Y-%m-%dT%H:%M:%SZ') + '&end=' + L.stamp(now, '%Y-%m-%dT%H:%M:%SZ')))
-    except (OSError, ValueError) as e: print('space weather unknown:', repr(e)[:100], flush=True); return []
-    return [(L.sec(d, '%Y-%m-%dT%H:%M:%SZ') + 10800, float(v)) for d, v in zip(j['datetime'], j['ap']) if v is not None and v >= 0]
+    """[(end of the 3 hours, ap)]: how disturbed the upper atmosphere was, GFZ Potsdam (CC BY 4.0). If GFZ cannot be reached: the estimate of NOAA, which goes back
+    a week. No answer is no reason to miss a round."""
+    def gfz():
+        j = json.loads(L.get('https://kp.gfz.de/app/json/?index=ap&start=' + L.stamp(now - days * 86400, '%Y-%m-%dT%H:%M:%SZ') + '&end=' + L.stamp(now, '%Y-%m-%dT%H:%M:%SZ')))
+        return [(L.sec(d, '%Y-%m-%dT%H:%M:%SZ') + 10800, float(v)) for d, v in zip(j['datetime'], j['ap']) if v is not None and v >= 0]
+    def noaa(): return [(L.sec(x['time_tag'], '%Y-%m-%dT%H:%M:%S') + 10800, float(x['a_running'])) for x in json.loads(L.get('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')) if x['a_running'] is not None]
+    for ask in (gfz, noaa):
+        try: return ask()
+        except (OSError, ValueError, KeyError, TypeError) as e: print('space weather unknown:', ask.__name__, repr(e)[:100], flush=True)
+    return []
 
 def forecast(now, t0, name='model_awal', folder=None) -> dict:
     """{sat: rows for nilai.pack}. Sigmas: data/sigma_<model>.json (else REF), corrected by the misses

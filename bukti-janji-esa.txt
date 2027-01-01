@@ -1,0 +1,8 @@
+our miner after the first 24 testnet rounds, from 18 stretches of past rounds, rounds 3 and 4 missed, rules of 1 January, two Sentinels only
+                                                   median   lowest to highest
+position: mean lead over the free model (nats)       0.60   0.46 to 0.69
+position: rounds better than the free model            16   14 to 18
+position: paid for the first time in round             22   13 to later
+position: share of the pot after 24 rounds           0.16   0.00 to 0.34
+honesty: mean score                                  0.35   -0.02 to 0.51
+honesty: share of the pot after 24 rounds            0.18   0.00 to 0.33

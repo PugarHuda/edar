@@ -1,6 +1,16 @@
 """python test_langit.py  (no network: made-up arcs)"""
 import numpy as np
 import langit as L
+# a server that answers, but with somebody else's page: GFZ took its systems off the net on 31 December 2026, and the server of its notice says 404 to every address.
+# That must be an outage, which validators vote on, and never "no data". A real gap of some days is still a gap
+DAY = 86400; day = lambda d: f'<a href="GFZOP_NRT_L64_G_{L.stamp(d)}_000000_{L.stamp(d)}_120000_v01.sp3.gz">x</a> {L.stamp(d, "%Y-%m-%d")} 13:00'
+def site(have): L.get = lambda u: next((day(d).encode() for d in have if L.stamp(d, '/%Y/%j/') in u), b'')
+def ask():
+    try: return len(L.files('GF1', 300 * DAY, 301 * DAY, 400 * DAY))
+    except OSError: return 'away'
+real = L.get; site([300 * DAY]); assert ask() == 1
+site([296 * DAY]); assert ask() == 0                                                                     # the archive is there, these days are not
+site([]); assert ask() == 'away'; L.get = lambda u: b'<h1>The GFZ is currently not available.</h1>'; assert ask() == 'away'; L.get = real
 t = np.arange(0., 14400, 10); w = 1e-3
 def orbit(t): return np.c_[7e6 * np.cos(w * t), 7e6 * np.sin(w * t), 0 * t, -7e3 * np.sin(w * t), 7e3 * np.cos(w * t), 0 * t]
 x = np.c_[t, orbit(t)]; g = np.arange(63., 14000, 60); assert np.abs(L.at(x, g) - orbit(g)).max() < 1e-4          # interpolation

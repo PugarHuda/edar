@@ -4,6 +4,18 @@ import jujur, model_awal, ramal                         # imported here: loading
 def positions(s, *_):
     if s[:2] != 'S1': time.sleep(.5); raise OSError('timed out')
     return [[1, 2, 3]] * 5, 0
+# solar storms: when GFZ cannot be reached, the same index from NOAA; without both, no reason to miss a round
+import json, langit as L
+def only(name, text):
+    def get(u):
+        if name not in u: raise OSError('timed out')
+        return text
+    return get
+real = L.get; L.get = only('noaa', b'[{"time_tag":"2026-12-31T15:00:00","Kp":3.67,"a_running":22,"station_count":6},{"time_tag":"2026-12-31T18:00:00","Kp":3.0,"a_running":null}]')
+assert ramal.activity(L.sec('20270101T000000')) == [(L.sec('20261231T180000'), 22.)]
+L.get = only('gfz', b'{"datetime": ["2026-12-31T15:00:00Z"], "ap": [22]}'); assert ramal.activity(L.sec('20270101T000000')) == [(L.sec('20261231T180000'), 22.)]
+L.get = only('nobody', b''); assert ramal.activity(0) == []
+L.get = only('noaa', b'<html>'); assert ramal.activity(0) == []; L.get = only('noaa', b'{"x": 1}'); assert ramal.activity(0) == []; L.get = real
 def activity(*_): time.sleep(.5); return []
 ramal.positions, ramal.activity = positions, activity
 T = time.time(); out = ramal.forecast(3e7, 3e7); took = time.time() - T
