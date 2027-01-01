@@ -1,0 +1,8 @@
+53 real warnings. 38 with a chance above 1 in 10 million: largest difference 0.03%, median 0.0039%
+same side of the limit of 1 in 10,000 as NASA: 53 of 53
+
+stated / real uncertainty   of 20 above the limit, gone   of 33 below the limit, now above
+        0.33                             11                                0
+        0.50                              7                                0
+        2.00                              4                                2
+        3.00                              4                                2

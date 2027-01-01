@@ -21,7 +21,8 @@ and whether their stated uncertainty was honest. Miners compete to pass that tes
 GNSS Service (December 2026), the true error was 2.3 to 3.2 times larger than stated, judged by the orbits measured a day later.
 
 Operators move satellites out of the way of predicted collisions. Most warnings are false, because the predicted positions
-are uncertain and the stated uncertainty is often wrong. The main unknown is the drag of the upper atmosphere, which changes
+are uncertain and the stated uncertainty is often wrong. NASA's handbook of August 2026 calls realistic
+uncertainty "an elusive achievement for many providers" ([who needs a referee](DETAILS.md#who-needs-a-referee)). The main unknown is the drag of the upper atmosphere, which changes
 from day to day. Nobody can look up tomorrow's drag, so this never becomes a solved task: there is always something to win.
 
 ## Check it yourself

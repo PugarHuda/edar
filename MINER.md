@@ -33,6 +33,9 @@ over, so a model could look the answer up, and we read the code before we believ
 and it joins the **live league**: twice a day GitHub lets every merged model forecast the next round of the subnet and publishes the result before the round starts (`liga.py`).
 The rules are the same and no wallet is needed. Nobody is paid there; the page shows what the rules would have given.
 
+**Seasons.** Every 28 rounds (two weeks) are a season. The first one runs from 30 December 2026 to 13 January 2027. The best average in each mechanism is its champion, if luck is ruled out at 99%; otherwise there is none. It is a title and
+pays nothing extra. Standing on the [results page](https://pugarhuda.github.io/edar/papan.html). Joining late is fine for the pay, which goes round by round, but a round you were not there for counts against the title.
+
 **Then join.** You need a testnet wallet with a little test TAO. **No server, no public IP, no open port:** your whole forecast is sealed on the chain itself, and the chain
 opens it when the round starts. A laptop behind any router will do; it only has to be on twice a day, in the last 15 minutes before a round. Handing in cost 0.0004 test TAO when we tried. NetUID **823**.
 

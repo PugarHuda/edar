@@ -114,6 +114,21 @@ So being three times too careful more than doubles the manoeuvres, and being thr
 If it is only known to 100 m, the gain shrinks: 301 moves instead of 443. The passes are made up, only the errors are real, and GFZ makes its prediction for laser
 stations, not for this. The learned uncertainty was thought of after December.
 
+**Real warnings instead of made-up passes.** NASA's team for collision warnings (CARA) publishes 53 real ones with the full uncertainty of both objects. `python uji_nasa.py` computes the chance of a hit for
+each of them: ours differs from NASA's by 0.03% at most, and is on the same side of 1 in 10,000 in all 53 (log in `bukti-cara.txt`). 20 of them are above that limit. With an uncertainty stated half as large as it is,
+7 of the 20 warnings disappear; at a third, 11. Stated twice as large, 4 disappear and 2 others appear. NASA chose these warnings to test methods, hard cases included, so the shares are an example, not a rate.
+
+## Who needs a referee
+
+An operator can get warnings from several services at once. NASA's [handbook](https://www.nasa.gov/wp-content/uploads/2026/08/ca-handbook-volume2-nasa-sp-20205011318-rev2-vol2.pdf) (August 2026, appendix L) describes what happens then:
+- Results from several companies create "significant operational difficulties in trying to adjudicate among them".
+- Realistic uncertainty "is an elusive achievement for many providers", and showing it takes "a rigorous V&V effort" (testing against known orbits).
+- Testing one source against another "requires several months' worth of data and is complicated to perform".
+- NASA's own remedy for tracking data: companies regularly track calibration satellites "for which precision ephemerides are available", and are compared with those.
+
+Edar does the last point for forecasts, in public and twice a day: satellites with precise orbits, everybody on the same moments, a score for the stated uncertainty, and a proof at 99% instead of a first impression.
+NASA itself is not a customer in waiting. The same appendix says that for now it takes only raw tracking data from companies, no finished orbits. The ones who have to choose are operators without NASA's staff. None of them has told us yet that they would pay.
+
 ## What it is good for: close approaches
 
 `tabrakan.py` flies our satellites through 31,000 catalogued objects, including debris, and lists what comes within 5 km in the
@@ -203,7 +218,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
 `test_segel.py` (the sealed forecast, and what strangers could put there), `test_gudang.py` (downloads from other validators), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_ekspor.py` (the file for TraCSS against its specification), `test_rapor.py`, `test_gps.py`, `test_realisme.py` (report card),
-`test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `test_skor.py` (two programs, one set of rules; needs node), `test_garansi.py`, `test_latihan.py`, `test_papan_model.py`, `test_status.py`, `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
+`test_hasil.py` (published results), `test_musim.py` (seasons; needs node), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `test_skor.py` (two programs, one set of rules; needs node), `test_garansi.py`, `test_latihan.py`, `test_papan_model.py`, `test_status.py`, `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
 |---|---|
@@ -214,6 +229,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `simpul.py` | miner and validator |
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
+| `uji_nasa.py` | our chance of a hit against NASA's, on 53 real warnings |
 | `biaya_salah.py` | what a wrong uncertainty costs an operator, in a simple model, and what it does to one real warning |
 | `satelit_baru.py`, `jadwal.py` | test of five more satellites: precise enough, is there room to win, and do they help on the clock of the live rounds? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `pusat.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts, and of five GPS centres one by one |
