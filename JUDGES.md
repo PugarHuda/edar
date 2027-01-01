@@ -16,7 +16,7 @@ Every line below has one claim, what stands behind it, and what is still missing
 
 **Do not trust our program:** [score a round in your browser](https://pugarhuda.github.io/edar/ronde.html) with the same rules written a second time, and compare the positions with ESA's own files. Random forecasts, broken files and whole seasons give the same numbers in both (`test_skor.py`). [Status](https://pugarhuda.github.io/edar/status.html) shows every round, also the missed ones.
 
-**Outsiders:** [what Loophole (subnet 770) tried, the hole it found, and the fix](TESTED.md). **Slides:** [eight of them](https://pugarhuda.github.io/edar/deck.html).
+**Outsiders:** [what Loophole (subnet 770) tried, the hole it found, and the fix](TESTED.md), and [the same story in its own README](https://github.com/mryavascann/loophole#four-teams-changed-their-rule-after-our-check). **Slides:** [eight of them](https://pugarhuda.github.io/edar/deck.html).
 
 **One picture:** [where the satellites really were, against what the forecast promised](https://pugarhuda.github.io/edar/sasaran.html#storm), in calm weeks and in two solar storms.
 
