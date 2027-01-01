@@ -18,7 +18,7 @@ def play(begin, broken=(), refused=()):
         return NS(success=True)
     async def thread(f, *a): return f(*a)
     def learn(*_): raise Stop
-    simpul.asyncio = NS(sleep=sleep, to_thread=thread); bt.timelock.current_round = lambda: now[0]; ramal.forecast, R.commit, jujur.learn = forecast, commit, learn; simpul.say = lambda *a: 0
+    simpul.asyncio = NS(sleep=sleep, to_thread=thread, wait_for=lambda x, s: x); bt.timelock.current_round = lambda: now[0]; ramal.forecast, R.commit, jujur.learn = forecast, commit, learn; simpul.say = lambda *a: 0
     class Done(BaseException): pass
     put = Store.put; out = []
     def keep(self, b): out.append(json.loads(b)['sat']['S1C'][0][0]); return put(self, b)

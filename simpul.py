@@ -62,7 +62,8 @@ async def miner(c, a, w):
             while bt.timelock.current_round() <= r + a.grace: await asyncio.sleep(1)
             await asyncio.sleep(3 * a.grace / 2)
             for b in made[-1:] if fine else made: store.put(b)         # to learn from; no clear answer from the chain: any of them may be the one that counts
-            try: say('learned from', await asyncio.to_thread(jujur.learn, store, hk, a.model, lambda q: R.start(q, a.grace), R.sky(time.time()), R.LAG, langit.truth), 'settled forecasts of my own')
+            while bt.timelock.current_round() < R.next_round(a.every, a.early) - a.early - 600: await asyncio.sleep(1)    # half an hour before the next entry: the later, the more is known
+            try: say('learned from', await asyncio.wait_for(asyncio.to_thread(jujur.learn, store, hk, a.model, lambda q: R.start(q, a.grace), R.sky(time.time()), R.LAG, langit.truth), 1500), 'forecasts of my own')
             except Exception as e: say('could not learn from old forecasts, next round again:', repr(e)[:200])
         except Exception as e: say(f'round {r} failed:', repr(e)[:300]); await asyncio.sleep(5)
 

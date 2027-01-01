@@ -15,3 +15,9 @@ wider by the density forecast, chosen on January, storm hours of July (51): scor
 wider by the density forecast, chosen on July, storm hours of January (119): score -0.82 > -0.82
 steering, score in November per step: 0 0.11, 0.05 0.12, 0.1 0.12, 0.2 0.10, 0.4 0.05, 0.8 -0.08
 steering, December: without 0.51, with step 0.05 0.52
+two models far apart, chosen on November (0.4): December 0.51 > 0.47, January -0.36 > -0.38, July -0.14 > -0.22
+two models far apart, chosen on January (0): November 0.20 > 0.20, December 0.51 > 0.51, July -0.14 > -0.14
+two models far apart, chosen on July (0): November 0.20 > 0.20, December 0.51 > 0.51, January -0.36 > -0.36
+large misses the day before, chosen on November (0.2): December 0.51 > 0.50, January -0.36 > -0.39, July -0.14 > -0.13
+large misses the day before, chosen on January (0): November 0.20 > 0.20, December 0.51 > 0.51, July -0.14 > -0.14
+large misses the day before, chosen on July (0.2): November 0.20 > 0.21, December 0.51 > 0.50, January -0.36 > -0.39

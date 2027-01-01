@@ -42,10 +42,10 @@ def table(R):
 
 def honesty(days, ap, learn):
     """Mean score per round of the better model; every forecast knows only what was out by then."""
-    import jujur
+    import jujur                                          # learn 1: from forecasts that are over (32 hours); 2: from every lead time that has passed
     SG = json.load(open('data/sigma_model.json')); H = [dict(sat=r['sat'], t0=r['t0'], e=r['serius']) for r in days if r.get('serius')]; out = []
     for t in sorted({h['t0'] for h in H}):
-        S = jujur.sigmas([h for h in H if learn and h['t0'] <= t - 32 * 3600], t - 1800, SG, ap=ap); z = [nilai.item(h['e'][i], S[h['sat']][i], nilai.REF[h['sat']][i])['yakin'] for h in H if h['t0'] == t for i in range(5) if h['e'][i]]
+        S = jujur.sigmas(jujur.seen(H, t - 1800) if learn == 2 else [h for h in H if learn and h['t0'] <= t - 32 * 3600], t - 1800, SG, ap=ap); z = [nilai.item(h['e'][i], S[h['sat']][i], nilai.REF[h['sat']][i])['yakin'] for h in H if h['t0'] == t for i in range(5) if h['e'][i]]
         if z: out.append(np.mean(z))
     return np.mean(out)
 
@@ -60,6 +60,6 @@ if __name__ == '__main__':
     for when, name, n, e, q in T:
         print(f'{when:6}{name:26}{n:7}{"":29}' + ''.join(f'{x:8.1f}' for x in e) + ('   ' + ''.join(f'{x:6.1f}' for x in q) if name[0] != 'o' else ''))
     ap = [(L.sec(d + 'T000000') + 10800 * (i + 1), v) for d, x in json.load(open('data/ap.json')).items() for i, v in enumerate(x) if v >= 0]; read = lambda f: [json.loads(l) for l in open(f'data/{f}.jsonl')]
-    print(f"\n{'honesty score of the better model':42}fixed   + storm   learned   + storm")
+    print(f"\n{'honesty score of the better model':42}fixed   + storm   learned   + storm   + sooner")
     for name, D in (('January 2026, storm (chose the 15)', [r for r in R if r['t0'] < 60 * 86400]), ('July 2026, storm', [r for r in R if r['t0'] > 60 * 86400]), ('November 2026, calm', read('kalibrasi')), ('December 2026, calm', read('buta'))):
-        print(f'{name:42}' + ''.join(f'{honesty(D, a, l):+6.2f}    ' for l in (0, 1) for a in ((), ap)))
+        print(f'{name:42}' + ''.join(f'{honesty(D, a, l):+6.2f}    ' for l, a in ((0, ()), (0, ap), (1, ()), (1, ap), (2, ap))))

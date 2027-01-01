@@ -33,7 +33,7 @@ def activity(now, days=90) -> list:
 
 def forecast(now, t0, name='model_awal', folder=None) -> dict:
     """{sat: rows for nilai.pack}. Sigmas: data/sigma_<model>.json (else REF), corrected by the misses
-    of this model that had settled by now, see jujur.py; `folder` is that of the miner."""
+    of this model that were known by now, see jujur.py; `folder` is that of the miner."""
     import importlib, pathlib
     import jujur, nilai
     f = pathlib.Path(__file__).parent/f'data/sigma_{name}.json'; sig = json.loads(f.read_text()) if f.exists() else nilai.REF; m = importlib.import_module(name)
@@ -42,7 +42,7 @@ def forecast(now, t0, name='model_awal', folder=None) -> dict:
         except Exception as e: print(f"no forecast for {s}: {e!r}", flush=True)
     with ThreadPoolExecutor() as ex:                     # all at once: a source that hangs must not make the others late
         ap = ex.submit(activity, now); P = dict(zip(L.SATS, ex.map(one, L.SATS)))
-    sig = jujur.sigmas([h for h in jujur.known(name, folder) if h['t0'] <= now - 32 * 3600], now, sig, ap=ap.result(), lean=True)
+    sig = jujur.sigmas(jujur.seen(jujur.known(name, folder), now), now, sig, ap=ap.result(), lean=True)
     return {s: [[*(round(float(v), 3) for v in x), *g] for x, g in zip(p, sig[s])] for s, p in P.items() if p is not None}
 
 AGE = 600      # s before t0; a miner reads its files later than that (about 7 minutes before t0), so the yardstick has no head start
