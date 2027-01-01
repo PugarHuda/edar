@@ -2,6 +2,9 @@
 
 You predict where five satellites will be 1, 3, 6, 12 and 24 hours from now, and how sure you are. A CPU is enough.
 
+**Right now it is two satellites.** GFZ, the source for GRACE-FO 1 and 2 and TerraSAR-X, [went off the public network](https://www.gfz.de/) on 31 December 2026. Until it is back, practice and
+the model arena leave those three out and score Sentinel-1C and 1D. Nothing in your model has to change.
+
 **Practice first, without a wallet.** This replays recent days with only the files that were out at the time, and scores you with
 the real rules:
 

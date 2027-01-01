@@ -2,12 +2,31 @@
 python latihan.py MODULE [ROUNDS]    MODULE has tebak(t, x, sat, T), like model_awal.py; ROUNDS: 6 to 28, default 10, 12 h apart
 Replays the last days exactly as a miner would have seen them and applies the rules of the subnet (nilai.py), as if you were alone with
 the free model. More rounds are slower and surer; on the subnet your lead is measured over up to 28."""
-import json, os, sys, time
+import json, os, socket, sys, time, urllib.parse
 from concurrent.futures import ProcessPoolExecutor
 import langit as L
 import nilai
 import ramal
 from nilai import LANES, SATS, Board
+
+HOSTS = [L.S3, L.GFZ, 'https://kp.gfz.de/']
+def silent(urls=HOSTS, connect=socket.create_connection) -> list:
+    """Servers that cannot be reached now. Practice asks once, here: waiting for a dead one at every forecast takes a quarter of an hour. A node keeps asking."""
+    def dead(h):
+        for _ in range(2):
+            try:
+                with connect((h, 443), timeout=10): return False
+            except OSError: pass
+        return True
+    return [h for h in map(lambda u: urllib.parse.urlsplit(u).hostname, urls) if dead(h)]
+
+def skip(hosts):
+    """From now on these servers fail at once (runs in every worker)."""
+    get = L.get
+    def quick(url):
+        if urllib.parse.urlsplit(url).hostname in hosts: raise OSError('server cannot be reached')
+        return get(url)
+    L.get = quick
 
 def one(a):
     s, t0, name = a; now = t0 - 600
@@ -31,7 +50,8 @@ def play(rounds):
 def main(name, n):
     last = (L.from_unix(time.time()) - max(ramal.TARGETS) - 9 * 3600) // 43200 * 43200; S = [last - 43200 * i for i in range(n)][::-1]
     R = []; print(f'{n} rounds, {5 * n} forecasts each by your model and the free one; expect several minutes', flush=True)
-    with ProcessPoolExecutor(4) as ex:
+    away = silent(); print('cannot be reached now, its satellites are left out:', *away, flush=True) if away else None
+    with ProcessPoolExecutor(4, initializer=skip, initargs=(away,)) as ex:
         for x in ex.map(one, [(s, t, name) for t in S for s in SATS]): R.append(x); print(f'\r{len(R)}/{5 * n}', end='', flush=True)
     print()
     rounds = []
