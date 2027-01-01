@@ -1,0 +1,40 @@
+name: live league
+# Twice a day every model in models/ forecasts the next round of the subnet, hours before the satellites get there. Rules and reasons: liga.py
+# Models are code of strangers: they run with a read-only token and no secrets, and only checked numbers reach the machine that may write.
+on: {schedule: [{cron: '12 1,13 * * *'}, {cron: '7 2,14 * * *'}], workflow_dispatch: {}}      # twice, because GitHub sometimes skips or delays a run
+permissions: {contents: read}
+concurrency: liga
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy==2.5.1 scipy==1.18.1
+      - run: |
+          mkdir keluar; echo > keluar/.ada
+          for f in models/*.py; do timeout 240 python -B liga.py ramal "$(basename "$f" .py)" keluar || echo "no forecast: $f"; done
+      - uses: actions/upload-artifact@v4
+        with: {name: keluar, path: keluar, include-hidden-files: true}
+  seal:
+    needs: forecast
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy==2.5.1 scipy==1.18.1
+      - uses: actions/download-artifact@v4
+        with: {name: keluar, path: /tmp/keluar}
+      - run: |
+          save() { git add data/liga; git diff --cached --quiet || { git commit -qm "$1"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done; }; }
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python -B test_liga.py
+          python -B liga.py terima /tmp/keluar; save 'Live league: forecasts of the next round'
+          python -B liga.py nilai; save 'Live league: scores'

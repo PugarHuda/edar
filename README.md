@@ -221,6 +221,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `status.py`, `status.html` | which sources can be reached, and every round, also the missed ones |
 | `garansi.py` | the verdict behind a deposit, computed from the published rounds |
 | `papan_model.py`, `model.html` | ranking of the open models |
+| `liga.py`, `data/liga/` | live league: the open models forecast every round of the subnet before it starts, without a wallet |
 | `laser.py` | the truth against laser distances measured from the ground |
 | `badai.py` | the forecasts and their uncertainty in two solar storms |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts, and widens it in a storm; test in `bukti-jujur.txt` |

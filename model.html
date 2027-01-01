@@ -12,11 +12,18 @@ button,select{font:inherit;min-height:44px;padding:8px 16px;border:2px solid var
 <div class="name"><a href="halaman.html">Edar</a></div>
 <h1>Open models, ranked</h1><p id="lead">Loading.</p>
 <div class="sheet"><table><thead><tr><th>Model</th><th>Lead, position</th><th>Lead, honesty</th><th>Rounds better than free</th><th>Scored on</th></tr></thead><tbody id="rows"></tbody></table></div>
-<h2>Add yours</h2><p>Open a pull request with <code>models/yourname.py</code>, starting from <a href="https://github.com/PugarHuda/edar/blob/main/models/contoh.py">this example</a>. GitHub scores it on the last 10 rounds and shows the table in the pull request. You need no wallet. After it is merged it is scored again every Monday and Thursday.</p>
-<p>This is practice. The days are already over, so a model can be tuned to them, and nobody is paid here. Pay needs forecasts that were on chain before the satellites got there: <a href="papan.html">testnet results</a>.</p>
+<h2>The live league</h2><p id="live">Loading.</p>
+<div class="sheet" id="season" hidden><table><thead><tr><th>Model</th><th>Lead, position</th><th>Lead, honesty</th><th>Rounds better than free</th><th>Would earn</th></tr></thead><tbody id="league"></tbody></table></div>
+<p style="margin-top:20px">Twice a day every model here forecasts the next round of the subnet, before the satellites get there. GitHub runs the models and shows when each <a href="https://github.com/PugarHuda/edar/tree/main/data/liga">forecast file</a> was pushed, so nobody can tune to the answer. The rules are those of the subnet. Nobody is paid: the last column is the share of each of the two prizes (position, honesty) that the rules would give.</p>
+<h2>Add yours</h2><p>Open a pull request with <code>models/yourname.py</code>, starting from <a href="https://github.com/PugarHuda/edar/blob/main/models/contoh.py">this example</a>. GitHub scores it on the last 10 rounds and shows the table in the pull request. You need no wallet. After it is merged it joins the live league with the next round, and the first table is made again every Monday and Thursday.</p>
+<p>The first table is practice. Those days are already over, so a model can be tuned to them, and nobody is paid here. Pay needs forecasts that were on chain before the satellites got there: <a href="papan.html">testnet results</a>.</p>
 </main><script>
 const $=i=>document.getElementById(i),td=a=>{const r=document.createElement('tr');for(const v of a){const c=document.createElement('td');c.textContent=v;r.append(c)}return r},s=x=>(x>0?'+':'')+x.toFixed(2)
 fetch('data/model.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{$('lead').textContent='Average lead over the free starter model on past days. 0 is equal to it, +0.69 means half its error.'
  $('rows').append(...d.map(m=>{const r=td([m.name,s(m.position-m.free[0]),s(m.honesty-m.free[1]),`${m.better} of ${m.rounds}`,m.day]),a=document.createElement('a');a.href='https://github.com/PugarHuda/edar/blob/main/models/'+m.name+'.py';a.textContent=m.name;r.firstChild.replaceChildren(a);return r}))
 }).catch(()=>{$('lead').textContent='No model has been scored yet. The next run is on Monday or Thursday.'})
+fetch('data/liga/papan.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const n=d.rounds.filter(q=>q.free).length,w=d.waiting.length
+ $('live').textContent=(n?`${n} ${n==1?'round':'rounds'} scored`:'No round is over yet')+`, ${w} sealed and waiting. A round is scored 32 hours after its start.`+(n<6?' The rules pay nothing before 6 rounds.':'')
+ $('season').hidden=!d.table.length;$('league').append(...d.table.map(m=>td([m.name,s(m.position),s(m.honesty),`${m.better} of ${m.rounds}`,`${m.earn[0]}% and ${m.earn[1]}%`])))
+}).catch(()=>{$('live').textContent='The first forecasts have not been published yet.'})
 </script></body></html>
