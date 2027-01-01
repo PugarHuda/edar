@@ -18,7 +18,22 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Serve the file to some validators only, or from a server that hangs | Gone since 2 January: the whole forecast is on chain, validators download nothing from miners | `segel.py`, `test_rantai.py` |
 | Seal junk, a broken entry or somebody else's entry | The entry names its author and round; what cannot be read does not count | `test_segel.py`, `test_rantai.py` |
 | A hostile validator as file server for the state: wrong bytes, redirects, endless data, addresses in the home network | Size and time limits, hash check, no redirects, public addresses only | `test_gudang.py` |
-| A lying minority validator | The state needs more than half of the validator stake | `test_rantai.py` |
+| A lying minority validator | The state needs more than half of the validator stake; see the next table | `test_rantai.py` |
+
+**And if a validator lies?** Anybody can run the watchdog `python awasi.py` and the recount `python hasil.py periksa`; GitHub runs both after every result.
+
+| Lie | What happens |
+|---|---|
+| Signs another result than the others | It does not count without more than half of the stake, and the watchdog names the validator |
+| Signs the right result, but pays somebody else | The watchdog compares the weights on chain with the pay that follows from the scores |
+| Leaves out the forecast of a miner it does not like | The forecast stands on chain, whole and with its time. The watchdog names it, also when all validators leave it out |
+| More than half of the stake signs wrong scores together | They win on chain. The recount from the public orbit files shows it to everybody |
+| Gives a newcomer a false state | The newcomer only takes the state that the majority signed (its hash is on chain) |
+| Reads the sealed forecasts early and tells a friend | It cannot: the key does not exist before the round |
+| Says that ESA or GFZ is away when it is not | **Open.** It takes more than half of the stake and two days of waiting. The page then shows the round as judged without that source, but nothing checks the claim |
+| Does no work and copies the majority state | **Open.** It is paid like the others |
+
+Played in `test_awasi.py`, `test_rantai.py` and `test_hasil.py`. At the moment both testnet validators are ours, so nobody has had a reason to lie yet. The idea for this table comes from [Last Ping](https://github.com/furkan3152/last-ping).
 
 **What we publish is watched as well.** After every result GitHub compares our files with the chain (`awasi.py`). On 31 December we changed one digit of a published forecast on a
 test branch: the watchdog [turned red](https://github.com/PugarHuda/edar/actions/runs/52900014010).
@@ -62,6 +77,9 @@ would earn more, and so would luck. The idea for this table comes from [Assay](h
 - The same outage showed that leaving out a satellite cost far more than leaving out a whole round: -2 against 0.25 below the free model. An honest miner that could not reach GFZ
   lost three of its five satellites that way. Now a satellite that is left out counts like a missed round. It opens no door: of 210 random attacks that leave out satellites 0 won
   (`cari_serangan.py 150 leave`). Changed on 1 January, before the first testnet round was settled.
+
+- On 2 January the watchdog turned red on ourselves. We had added a field to the state of the validators, and the copy we published had that field, but the one signed on chain did not. The content was the
+  same, the bytes were not. Now the signed bytes are published.
 
 **Known to be open**
 - **Staggered accounts pay a little for real skill.** We let dice invent attacks (`cari_serangan.py`, log in `bukti-arena.txt`). 100 without skill earned exactly 0. Of 200 that

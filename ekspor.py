@@ -1,7 +1,10 @@
 """Forecast in the format operators already read (CCSDS Orbit Ephemeris Message, 502.0-B): python ekspor.py [folder of a validator] -> data/oem/
 One file per satellite: a position and velocity every minute for 24 h, and the uncertainty at the five lead times.
+Also data/ocm/: the same as an Orbit Comprehensive Message, the format TraCSS takes (specification 002, release 2.1), with an uncertainty for every minute. TraCSS is the free warning service of the
+US Office of Space Commerce. Only the operator of a satellite can hand one in there: the lines with FILL_IN are theirs. We have not handed in any.
 After tabrakan.py also data/cdm/: every close approach in its list as a collision warning (CDM), the format operators get from others."""
 import json, math, pathlib, sys, time
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import langit as L, ramal, tabrakan
 IDS = dict(S1C='2024-235A', S1D='2025-251A', GF1='2018-047A', GF2='2018-047B', TSX='2007-026A')
@@ -22,6 +25,25 @@ def oem(s, now, t0, rows=None, start=None) -> str:
     out += ['COVARIANCE_STOP']
     return '\n'.join(out) + '\n'
 
+# EME2000 is turned against GCRF by three tiny constant angles (IERS Conventions 2010, 5.4.4), up to 0.8 m in low orbit
+MAS = math.pi / 648e6; TURN = np.array([[1, -14.6 * MAS, 16.617 * MAS], [14.6 * MAS, 1, 6.8192 * MAS], [-16.617 * MAS, -6.8192 * MAS, 1]])
+def spread(s, lead, rows=None):
+    """[(3x3 covariance in km2, radial along across) per lead time]. Between the lead times of the forecast the sigmas follow a straight line on a log scale; before the first they stay as they are"""
+    if not rows: sg = np.array([tabrakan.ours(s, x) for x in lead]); c = np.zeros(len(lead))
+    else:
+        h = np.log(ramal.TARGETS); x = np.log(np.maximum(lead, 600)); sg = np.exp([np.interp(x, h, np.log([r[3 + k] for r in rows])) for k in range(3)]).T; c = np.interp(x, h, [r[6] if len(r) > 6 else 0 for r in rows])
+    C = np.zeros((len(lead), 3, 3)); C[:, range(3), range(3)] = (sg / 1e3)**2; C[:, 0, 1] = C[:, 1, 0] = c * sg[:, 0] * sg[:, 1] / 1e6; return C
+
+def ocm(s, now, t0, rows=None, start=None) -> str:
+    f = lambda t: L.stamp(t, '%Y-%m-%dT%H:%M:%S'); T, Y = tabrakan.path(s, now, t0, rows, start); Y = np.c_[Y[:, :3] @ TURN.T, Y[:, 3:] @ TURN.T]; a, b = T[5], T[-6]      # five records on both sides, to interpolate
+    out = ['CCSDS_OCM_VERS = 3.0', f'CREATION_DATE = {f(now)}', 'ORIGINATOR = FILL_IN', f'MESSAGE_ID = {NUMBER[s]}_{f(now)}', '', 'META_START', f'OBJECT_NAME = {NAMES[s]}', f'INTERNATIONAL_DESIGNATOR = {IDS[s]}', f'OBJECT_DESIGNATOR = {NUMBER[s]}']
+    out += [f'ORIGINATOR_{k} = FILL_IN' for k in ('PHONE', 'EMAIL', 'ADDRESS')] + ['OPERATOR = UNKNOWN', 'OWNER = UNKNOWN', 'COUNTRY = UNKNOWN', 'TIME_SYSTEM = UTC', f'EPOCH_TZERO = {f(T[0])}', 'OCM_DATA_ELEMENTS = ORB, COV', f'START_TIME = {f(a)}', f'STOP_TIME = {f(b)}', 'META_STOP', '']
+    # CANDIDATE: looked at once, nobody else gets a warning because of it
+    out += ['TRAJ_START', 'TRAJ_ID = 1', 'TRAJ_BASIS = CANDIDATE', 'CENTER_NAME = EARTH', 'TRAJ_REF_FRAME = EME2000', f'USEABLE_START_TIME = {f(a)}', f'USEABLE_STOP_TIME = {f(b)}', 'TRAJ_TYPE = CARTPV', 'TRAJ_UNITS = [km,km,km,km/s,km/s,km/s]']
+    out += [f(t) + ''.join(f' {x / 1e3:.6f}' for x in y[:3]) + ''.join(f' {x / 1e3:.9f}' for x in y[3:]) for t, y in zip(T, Y)] + ['TRAJ_STOP', '']
+    out += ['COV_START', 'COV_ID = 1', 'COV_REF_FRAME = RSW_INERTIAL', 'COV_TYPE = CARTP', 'COV_ORDERING = LTM', 'COV_UNITS = [km,km,km]']
+    out += [f(t) + ''.join(f' {c[i][j]:.8e}' for i in range(3) for j in range(i + 1)) for t, c in zip(T, spread(s, T - (t0 if start is None else start), rows))] + ['COV_STOP']; return '\n'.join(out) + '\n'
+
 AX = ('R', 'T', 'N', 'RDOT', 'TDOT', 'NDOT'); SPEED = 1.1e-3         # rad/s in low orbit
 def cdm(x, now) -> str:
     """One close approach of tabrakan.py as a CCSDS Conjunction Data Message (508.0-B), the format in which operators get their warnings."""
@@ -39,7 +61,13 @@ def cdm(x, now) -> str:
 if __name__ == '__main__':
     now = L.from_unix(time.time()); t0 = math.ceil(now / 60) * 60.; b = tabrakan.best(sys.argv[1]) if len(sys.argv) > 1 else None
     D = pathlib.Path(__file__).parent/'data/oem'; D.mkdir(exist_ok=True)
-    for s in L.SATS: (D/f'{s}.oem').write_text(oem(s, now, t0, b and b[1].get(s), b and b[0])); print(D/f'{s}.oem')
+    O = D.parent/'ocm'; O.mkdir(exist_ok=True)
+    def write(s):
+        for p, f in ((D/f'{s}.oem', oem), (O/f'{s}.ocm', ocm)):
+            p.unlink(missing_ok=True)                                  # never leave yesterday's forecast behind
+            try: p.write_text(f(s, now, t0, b and b[1].get(s), b and b[0])); print(p, flush=True)
+            except OSError as e: return print('no forecast for', s, '-', L.SOURCE[s], 'cannot be reached:', repr(e)[:80], flush=True)
+    with ThreadPoolExecutor(5) as ex: list(ex.map(write, L.SATS))      # one source that hangs must not hold up the others
     P = pathlib.Path(__file__).parent/'data/tabrakan.json'; P = [x for x in json.loads(P.read_text())['close'] if 'state' in x] if P.exists() else []; C = D.parent/'cdm'; C.mkdir(exist_ok=True)
     for f in C.glob('*.cdm'): f.unlink()                             # yesterday's list
     for x in P: (C/f"{x['sat']}_{x['id'][0]}_{L.stamp(x['tca'], '%Y%m%dT%H%M%S')}.cdm").write_text(cdm(x, now))

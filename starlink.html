@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif}
 main{max-width:980px;margin:0 auto;padding:28px 24px 72px}h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;font-weight:600;letter-spacing:-.015em;margin:0 0 14px;max-width:24ch;text-wrap:balance}
 h2{font-size:27px;line-height:1.15;font-weight:600;margin:60px 0 10px}p{max-width:66ch;margin:0 0 14px}.soft{color:var(--soft)}a{color:inherit}.name{font-size:21px;font-weight:600;margin-bottom:34px}.name a{text-decoration:none}
-.sheet{background:var(--sheet);border-radius:3px;padding:18px;margin-top:26px;overflow-x:auto}svg{display:block;width:100%;min-width:560px;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}.v{fill:var(--ink);font-weight:600}
+.sheet{background:var(--sheet);border-radius:3px;padding:18px;margin-top:26px;overflow-x:auto}.sheet+p{margin-top:16px}svg{display:block;width:100%;min-width:560px;height:auto}text{font-family:inherit;fill:var(--soft);font-size:15px}.v{fill:var(--ink);font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
 </style></head><body><main>
 <div class="name"><a href="halaman.html">Edar</a></div>
@@ -20,6 +20,12 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 <h2>The obvious repair makes it worse</h2>
 <p>On the first day the stated uncertainty along the track was almost seven times too large. So divide it by seven? We built that, and offered it to others. Then we tried it on files of a week later, and the fault had moved. In the worst group, 53% of the forecasts then missed by more than three times the repaired uncertainty. Left alone it was 14%, and under 1% would be honest.</p>
 <p>We took the tool back. Our <a href="periksa.html">checker</a> now only ever makes an uncertainty wider.</p>
+<h2>What it decides: one real warning</h2>
+<p>On 23 December 2026 TerraSAR-X and the Russian satellite RASSVET-3 6 passed each other at 15 km a second. From public data we computed a miss of 336 m. How sure is that? The catalogue does not say, so we measured how wrong it is for our own five satellites: about 200 m across the flight direction. Many operators move when the chance of a hit is above 1 in 10,000.</p>
+<div class="sheet"><table><tr><th>Uncertainty of the other satellite</th><th>Computed chance of a hit</th><th>Decision</th></tr>
+<tr><td>200 m, as measured</td><td>1 in 822</td><td>Move</td></tr><tr><td>100 m, half as large as it is</td><td>1 in 13,700</td><td>Stay</td></tr><tr><td>20 m, if somebody could forecast it that well</td><td>practically none</td><td>Stay</td></tr></table></div>
+<p>The second row is the dangerous one. Nothing about the pass has changed, only the claim, and the warning is gone. The third row is the one worth paying for: the false alarm disappears because the forecast is better, not because somebody says so.</p>
+<p class="soft">We do not know what either operator did. Both satellites together are taken as 20 m wide. The numbers come from <a href="https://github.com/PugarHuda/edar/blob/main/biaya_salah.py">biaya_salah.py</a>.</p>
 <h2>What is left</h2>
 <p>The uncertainty itself has to be forecast, new every day, by somebody who loses something when it is wrong. That is what <a href="halaman.html">Edar</a> pays for on Bittensor: where a satellite will be, and, as a separate prize, how honestly the forecaster says how sure it is.</p>
 <p>Whether tomorrow's fault in Starlink's files can be forecast too, we do not know yet. We wrote down what would convince us before looking, and <a href="rapor.html#besok">the count is public</a>.</p>

@@ -28,4 +28,10 @@ broken('weights', chain(lambda c: c['weights']['posisi'].update(v1={2: 1.})))   
 x = json.loads((D/'papan.json').read_text()); x['rounds'][2]['scores']['ani'][0] = 2.; broken('scores', papan=x)
 x = json.loads((D/'papan.json').read_text()); x['pay']['posisi']['ani'] = 1.; files(papan=x); assert any('pay' in t for t in bad()); files()
 hid = chain(lambda c: c['entries'].update(eve=[(R[8], 'ab' * 32, 0)])); assert not bad(hid) and any('eve' in t for ok, t in awasi.compare(hid, D) if ok is None)   # handed in no file, or we hide it: named
+# lies of a single validator, and of all of them together
+broken('ANOTHER', chain(lambda c: c['states']['v2'].update({R[7]: 'cd' * 32})))          # 40% of the stake signs something else: it does not count, and it is named
+out = lambda r, t, whole=True: chain(lambda c: c['entries'].update(eve=[(r, 'ab' * 32, t, whole)])); q = R[3]; on = awasi.deadline(q) - 9
+broken('LEFT OUT', out(q, on)); assert not bad(out(q, LATE(q))) and not bad(out(q, on, False)) and not bad(out(R[8], awasi.deadline(R[8]) - 9))    # late, without the forecast itself, or newer than the state: proves nothing
+wait = json.dumps(json.loads(state) | {'pending': {str(R[7]): {'ani': ['aa', 'b']}}}); w = {'states': {v: {R[7]: sha(wait)} for v in ('v1', 'v2')}}; files(state=wait)
+assert not bad(C | w) and any('LEFT OUT' in t for t in bad(out(R[7], awasi.deadline(R[7]) - 9) | w)); files()                                     # also before the round is settled
 print('ok')

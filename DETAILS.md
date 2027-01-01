@@ -119,7 +119,10 @@ stations, not for this. The learned uncertainty was thought of after December.
 `tabrakan.py` flies our satellites through 31,000 catalogued objects, including debris, and lists what comes within 5 km in the
 next 24 hours, with the chance of a hit. For Starlink it reads the operator's own prediction and uncertainty. On 23 Dec 2026 it
 found all 15 approaches that CelesTrak SOCRATES lists for our satellites, within about a second (`bukti-tabrakan.txt`).
-`ekspor.py` writes forecasts as CCSDS OEM files and every close approach as a CDM, the format in which operators get their warnings; `halaman.py` makes a demo page. With the folder of a validator, both the list
+`ekspor.py` writes forecasts as CCSDS OEM files and every close approach as a CDM, the format in which operators get their warnings.
+It also writes them as OCM, the only format that [TraCSS](https://space.commerce.gov/traffic-coordination-system-for-space-tracss/) takes, the free warning service of the US Office of Space Commerce. Its
+[specification](https://space.commerce.gov/wp-content/uploads/2026/01/TraCSS_SE_SPEC_002_v2.1.pdf) recommends an uncertainty for every position, because without it there is no chance of a collision to compute. `test_ekspor.py` checks our file against the
+mandatory fields of that specification. We have not handed one in: only the operator of a satellite can. `halaman.py` makes a demo page. With the folder of a validator, both the list
 and the export use the newest forecast of the best miner; without it they use our own model.
 
 ## A round
@@ -199,7 +202,7 @@ times the speed of life the yardstick saw orbits 10 hours fresher than the miner
 (`bukti-lokal-4-satelit.txt`).
 
 Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), `test_rantai.py` (validator state),
-`test_segel.py` (the sealed forecast, and what strangers could put there), `test_gudang.py` (downloads from other validators), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_rapor.py`, `test_gps.py`, `test_realisme.py` (report card),
+`test_segel.py` (the sealed forecast, and what strangers could put there), `test_gudang.py` (downloads from other validators), `test_ramal.py` (a source that hangs), `test_simpul.py` (an early and a fresher entry), `test_tabrakan.py` (collision math), `test_ekspor.py` (the file for TraCSS against its specification), `test_rapor.py`, `test_gps.py`, `test_realisme.py` (report card),
 `test_hasil.py` (published results), `test_awasi.py` (watchdog), `test_laser.py` (laser distances), `test_badai.py` (storms), `test_jujur.py` (learned uncertainty), `test_periksa.js` (checker, needs node), `test_skor.py` (two programs, one set of rules; needs node), `test_garansi.py`, `test_latihan.py`, `test_papan_model.py`, `test_status.py`, `uji_lokal.py` (whole subnet; `uji_lokal.py bayar` checks the split between two paid miners, log in `bukti-bayar.txt`).
 
 | File | |
@@ -211,7 +214,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `simpul.py` | miner and validator |
 | `ramal.py`, `model_awal.py`, `model.py` | forecast, starter model, better model |
 | `tabrakan.py`, `ekspor.py`, `halaman.py` | close approaches, CCSDS export, demo page |
-| `biaya_salah.py` | what a wrong uncertainty costs an operator, in a simple model |
+| `biaya_salah.py` | what a wrong uncertainty costs an operator, in a simple model, and what it does to one real warning |
 | `satelit_baru.py`, `jadwal.py` | test of five more satellites: precise enough, is there room to win, and do they help on the clock of the live rounds? |
 | `rapor.py`, `gps.py`, `gps_esa.py`, `pusat.py`, `rapor.html` | daily report card on the stated uncertainty of Starlink and GPS forecasts, and of five GPS centres one by one |
 | `realisme.py` | the test of stated uncertainty from NASA's handbook for operators (appendix I), on Starlink and on our own models; log in `bukti-nasa.txt` |

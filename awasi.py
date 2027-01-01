@@ -1,7 +1,8 @@
 """Watchdog: do the files we publish agree with the chain? It needs no wallet and no node of ours, and runs on GitHub after every new result.
 python awasi.py [NETUID]          (python hasil.py periksa scores the forecasts again; this looks at everything around them)
   forecast  every published forecast is the one its miner sealed on chain, before the deadline
-  state     the state of the validators (all scores, who came first) is the one that more than half of the validator stake signed on chain
+  state     the state of the validators (all scores, who came first) is the one that more than half of the validator stake signed on chain; who signed another one is named
+  left out  no forecast that stands on chain, whole and on time, is missing in that state
   scores    the results page shows the scores of that state
   pay       the pay on the page follows from those scores by the rules (nilai.py)
   weights   the weights that the validators set on chain are that pay, and the rest is burned
@@ -33,6 +34,11 @@ def compare(c, D=D):
         if not any(r in s for s in c['states'].values()): say(None, f'{r} state is not opened, or no longer shown, by the chain'); continue
         yes = sum(c['stake'].get(h, 0) for h, s in c['states'].items() if s.get(r) == sha); ok = d['round'] == r and 2 * yes > sum(c['stake'].values())
         say(ok, f'{r} state is ' + ('' if ok else 'NOT ') + 'the one signed by a majority of the validator stake'); pays.append({l: B.pay(l) for l in nilai.LANES})
+        for h, s in c['states'].items():
+            if ok and s.get(r, sha) != sha: say(False, f'{r} {h[:8]} signed ANOTHER state than the majority')
+        known = {int(q): e for q, e in d['pending'].items()} | {q: s for q, s, _ in d['rounds']}
+        for h, e in c['entries'].items():                                                # only entries with the whole forecast prove something (x[3]); of the older kind the file may never have been handed out
+            for q in sorted({x[0] for x in e if x[0] in known and h not in known[x[0]] and x[3:] == (True,) and x[2] <= deadline(x[0])}): say(False, f'{q} {h[:8]} is on chain, whole and on time, but was LEFT OUT')
         if ok: ok = all(page.get(q, [s, y]) == [s, y] for q, s, y in d['rounds']); say(ok, f'{r} scores on the page ' + ('are' if ok else 'are NOT') + ' those of the state')
     B = nilai.Board(); states = sorted((D/'state').glob('*.json')); since = json.loads(states[-1].read_bytes())['since'] if states else {}
     for x in P['rounds']:                                                               # seniority of accounts newer than the newest open state: first round, place inside it unknown
@@ -61,7 +67,7 @@ async def read(netuid, network='test'):
                         if not (x := R.entry(' '.join(f), int(f[1]), h)): continue
                         f[2] = R.digest(x)
                     if b not in t: t[b] = int(await c.query(R.NOW, block=b)) / 1000
-                    E.setdefault(h, []).append((int(f[1]), f[2], t[b]))
+                    E.setdefault(h, []).append((int(f[1]), f[2], t[b], f[0] == 'edar2'))
             for _, f in await opened(h, R.STATE):
                 if len(f) == 3 and f[0] == 'edar1-state' and f[1].isascii() and f[1].isdigit(): S.setdefault(h, {}).setdefault(int(f[1]), f[2])
         stake = {n.hotkey: n.total_stake.rao for n in (await c.subnets.metagraph(netuid=netuid)).neurons if n.validator_permit}; W = {}
