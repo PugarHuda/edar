@@ -37,29 +37,34 @@ def known(name, folder=None) -> list:
         try: r = json.loads(l)
         except ValueError: continue                                  # half a line after a power cut
         if r.get('model') == name and r.get('sat') in KIND: h.append(r)
-    return h
+    return list({(r.get('round', ('past', r['t0'])), r['sat']): r for r in h}.values())
 
 def table() -> dict:
     """{sat: [correlation per lead time]} of the free model in November: public and free, so the yardstick states it and nobody is paid for it. Written once to data/miring.json"""
     R = sigmas(backtest('kalibrasi.jsonl', 'awal'), 0, N.REF, (PRIOR, 1e15, CUT), lean=True); return {s: [round(r[3], 2) for r in v] for s, v in R.items()}
 
+def seen(hist, now, lag=8 * 3600) -> list:
+    """What could be known at `now`: a lead time counts once its moment is `lag` old, not only when the whole forecast is over. In four periods the score of honesty went up by 0.00 to 0.02, never down (badai.py)"""
+    return [h for h in ({**h, 'e': [e if h['t0'] + x * 3600 <= now - lag else None for x, e in zip(N.HOURS, h['e'])]} for h in hist) if any(h['e'])]
+
 def learn(store, hotkey, name, start, now, lag, truth) -> int:
-    """Measure the own forecasts that have settled since the last time. Not urgent: call it after a round, never before a deadline."""
-    f = store.dir/LOG; done = set(); n = 0
+    """Measure the lead times of the own forecasts that have passed since the last time; a later line for the same forecast replaces the earlier one. Newest first, and a source
+    that is away is asked once. It may take long, so the caller stops waiting for it well before a deadline."""
+    f = store.dir/LOG; done = {}; n = 0; todo = []; away = set()
     for l in f.read_text().splitlines() if f.exists() else []:
-        try: r = json.loads(l); done.add((r['round'], r['sat']))
+        try: r = json.loads(l); done[r['round'], r['sat']] = r.get('leads', len(N.HOURS))
         except (ValueError, KeyError): pass
     for p in sorted(store.dir.iterdir()):
         try: j = json.loads(store.get(p.name) or b''); r = j['round']; sat = N.unpack(store.get(p.name), r, hotkey)
         except (ValueError, KeyError, TypeError): continue           # not a forecast
-        if not sat or start(r) + max(N.HOURS) * 3600 + lag > now: continue
-        for s in sorted(sat):
-            if (r, s) in done: continue
-            try: T = truth(s, start(r), [h * 3600 for h in N.HOURS], start(r) + max(N.HOURS) * 3600 + lag)
-            except OSError: continue                                 # that source is away: the other satellites can still be learned from
-            e = [None if x is None else [round(v, 3) for v in N.rtn(list(map(float, x)), q[:3])] for x, q in zip(T, sat[s])]
-            with open(f, 'a') as o: o.write('\n' + json.dumps(dict(round=r, sat=s, t0=start(r), model=name, e=e)) + '\n')
-            n += 1
+        k = sum(start(r) + h * 3600 + lag <= now for h in N.HOURS); todo += [(r, s, k, sat[s]) for s in sorted(sat or ()) if k > done.get((r, s), 0)]
+    for r, s, k, p in sorted(todo, key=lambda x: -x[0]):
+        if s in away: continue
+        try: T = truth(s, start(r), [h * 3600 for h in N.HOURS[:k]], start(r) + N.HOURS[k - 1] * 3600 + lag)
+        except OSError: away.add(s); continue                        # that source is away: the other satellites can still be learned from
+        e = [None if x is None else [round(v, 3) for v in N.rtn(list(map(float, x)), q[:3])] for x, q in zip(T, p)] + [None] * (len(N.HOURS) - k)
+        with open(f, 'a') as o: o.write('\n' + json.dumps(dict(round=r, sat=s, t0=start(r), model=name, leads=k, e=e)) + '\n')
+        n += 1
     return n
 
 def season(R, past, prior, settings, who='serius', lean=False, bar=N.REF):

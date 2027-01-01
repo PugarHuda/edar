@@ -291,6 +291,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   If GFZ stays away the whole time and only the two Sentinels count, the lead is 0.46 to 0.69, the first pay for position comes at round 13 at the earliest (median 22) and the share of that pot is 0 to 0.34 (`bukti-janji-esa.txt`).
   The same day the rules changed once more, also before the first round was settled: the forecast may state how much its errors up and along the track belong together, and the yardstick
   does so. With that: honesty score -0.03 to 0.54, 0.00 to 0.31 of the honesty pot, position unchanged (`bukti-janji-baru.txt`). This last one is what we will be measured by.
+  On 2 January, again before the first settled round, our own miner got a small improvement that is not in that calculation: it learns from every lead time as soon as it has passed (`jujur.py`, last column of `bukti-badai.txt`). The rules did not change.
 - **A missed round was punished too hard, found on 31 December.** One miss in 24 rounds took about nine tenths of an honest miner's position pay, for two weeks.
   Now it costs about a quarter, and who is missing in the newest round is not paid (`absen.py`, `bukti-absen.txt`). Changed before the first testnet round was settled.
 - **Pay starts late.** On real data the better model was first paid for its position after 15 rounds in November and 11 in December (6 to 8 days), and the pay came and went until about round 20.

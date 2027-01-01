@@ -44,7 +44,7 @@ GFZ makes its prediction to point lasers, which needs less accuracy than we ask 
 
 The first line is a warning about the test itself. It passes although one direction is stated about 2.2 times too narrow and another almost 3 times too wide. Two faults can hide each other in one number, so we always show the three directions as well.
 
-**Storms** (`badai.py`). In the storms of January and July 2026 the better model still beat the official prediction at every lead time, but its errors along the track were 6.6 to 12.6 times what it stated. Widening with the measured storm index helps and does not repair it. This is the largest open problem.
+**Storms** (`badai.py`). In the storms of January and July 2026 the better model still beat the official prediction at every lead time, but its errors along the track were 6.6 to 12.6 times what it stated. Widening with the measured storm index helps, and so does learning from every lead time as soon as it has passed instead of after the whole forecast (honesty score of July -0.48 > -0.32 > -0.30). Neither repairs it. This is the largest open problem.
 
 ## What did not work
 
@@ -55,6 +55,8 @@ The first line is a warning about the test itself. It passes although one direct
 | NOAA's density forecast, to move the position | large misses smaller, typical ones about twice as large | `bukti-dicoba.txt` |
 | NOAA's density forecast, to widen the uncertainty in a storm | no gain | `bukti-dicoba.txt` |
 | Steer all sigmas up or down after every round (adaptive conformal prediction) | +0.01 in score, not worth it | `bukti-dicoba.txt` |
+| Take it as a warning when our two models are far apart (an idea from NASA's work on conflicting solutions) | no gain | `bukti-dicoba.txt` |
+| Widen everything after large misses on the day before | no gain | `bukti-dicoba.txt` |
 | Let Starlink satellites correct each other | 0 to 15% on most days | `bukti-dicoba.txt` |
 | Pay for a mix of forecasts | worse than the best one alone | `README.md` |
 
