@@ -53,5 +53,6 @@ Both can turn out worse, and the alpha price can fall to nothing. We would show 
   for every validator and miner, so they are not in the rules. Until then a source that stays away is [voted away](README.md), and the round counts with the rest.
 - **GPS is a later candidate.** All 32 satellites have a public forecast and a public measured orbit a day later (`gps.py` already reads both). It is
   not scored yet: the forecasts are already good to centimetres, so we first have to check that there is room to win.
-- **More miners.** 128 places. A forecast is about 3 KB, so the load on validators grows slowly.
+- **More miners.** 128 places. A forecast is 605 characters on chain, and validators download nothing from miners, so more miners hardly cost them anything.
+- **Room on chain.** One sealed entry holds about six satellites. More would be spread over several entries: an account has room for about three per epoch.
 - **More validators.** They need no trust in us: same public files, same rules, same state hash.

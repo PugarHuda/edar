@@ -3,6 +3,7 @@ python hasil.py ekspor FOLDER_OF_A_VALIDATOR NETUID   -> data/testnet/papan.json
                                                          also of rounds that nobody can know the answer to yet
 python hasil.py periksa [ROUND]                       scores the published forecasts again, from the public orbit files"""
 import gzip, hashlib, json, math, pathlib, re, sys, time
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import langit as L
 import nilai, ramal
@@ -16,6 +17,13 @@ def truths(r, truth, away=()):
 def misfit(f, T):
     """error / stated sigma and that sigma in metres, for every moment: [[radial, along, across, s_radial, s_along, s_across, hours ahead], ...]"""
     return [[*(round(e / x, 3) for e, x in zip(nilai.rtn(T[s][i], f[s][i][:3]), f[s][i][3:])), *(round(x, 2) for x in f[s][i][3:6]), HOURS[i]] for s in SATS if s in f for i in range(len(HOURS)) if T[s][i] is not None]
+
+def sources(r, away=()) -> dict:
+    """{name of a public orbit file: SHA-256}: all files that the truth of this round is read from. If ESA or GFZ ever replaces one, anybody can see that it is another file"""
+    t0 = start(r); U = sorted({f[3] for s in SATS if L.SOURCE[s] not in away for f in L.files(s, t0 - L.PRE, t0 + max(HOURS) * 3600 + 600, t0 + max(HOURS) * 3600 + LAG)})
+    with ThreadPoolExecutor(6) as ex: B = list(ex.map(L.get, U))
+    if not all(B): raise OSError('a listed orbit file is gone')
+    return {u.rsplit('/', 1)[1]: hashlib.sha256(b).hexdigest() for u, b in zip(U, B)}
 
 def newest(sat, now):
     """(folder, name) of the official GFZ prediction (CPF, made for laser stations) that was out at `now`, or None."""
@@ -35,7 +43,7 @@ def misses(sets, T):
     """{who: {sat: [distance to the measured position in metres, or None, per lead time]}}"""
     return {w: {s: [None if y is None else round(math.dist(p[:3], y[:3]), 2) for p, y in zip(f[s], T[s])] for s in SATS if f.get(s)} for w, f in sets.items()}
 
-def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air=ramal.activity):
+def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air=ramal.activity, prints=sources):
     from gudang import Store
     S = Store(folder); d = json.loads(S.get((S.dir/'HEAD').read_text())); B = Board(d['since'], d['rounds']); done = {r for r, *_ in B.rounds}
     for p in S.dir.glob('round-*.json'):                            # collected, but the state waits for an older round
@@ -58,7 +66,7 @@ def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air
         try:
             gone = d.get('away', {}).get(str(r), []); T = truths(r, truth, gone); t0 = start(r); q = {h: unpack(b.encode(), r, h) for h, b in f.items()}
             free = bar(t0, [s for s in SATS if L.SOURCE[s] not in gone]); M[str(r)] = misses({**q, 'free': free, 'official': {s: gfz(s, t0 - ramal.AGE, t0) for s in SATS if L.SOURCE[s] not in gone}}, T); Z[str(r)] = {h: misfit(v, T) for h, v in {**q, 'free': free}.items()}
-            (D/'benar').mkdir(exist_ok=True); (D/f'benar/{r}.json').write_text(json.dumps(dict(start=start(r), truth={s: [None if x is None else list(map(float, x)) for x in v] for s, v in T.items()}, free=free)))      # for ronde.html
+            (D/'benar').mkdir(exist_ok=True); (D/f'benar/{r}.json').write_text(json.dumps(dict(start=start(r), truth={s: [None if x is None else list(map(float, x)) for x in v] for s, v in T.items()}, free=free, sources=prints(r, gone))))      # for ronde.html
         except Exception as e: print('round not measured yet:', r, repr(e)[:100])
     for r in sorted(done - set(map(int, W))):                        # strongest ap (3-hourly storm index) during the flight
         if q := [v for e, v in air(start(r) + 97200, 2) if start(r) < e < start(r) + 97200]: W[str(r)] = max(q)
@@ -66,7 +74,7 @@ def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air
                pay={l: B.pay(l) for l in LANES}, need=nilai.MIN_N)
     (D/'papan.json').write_text(json.dumps(out)); print(len(out['rounds']), 'settled rounds,', len(out['waiting']), 'waiting')
 
-def check(only=None, truth=L.truth, bar=ramal.yardstick):
+def check(only=None, truth=L.truth, bar=ramal.yardstick, prints=sources):
     """Number of scores that differ from the published ones, the yardstick included."""
     bad = n = 0
     P = json.loads((D/'papan.json').read_text())
@@ -78,6 +86,8 @@ def check(only=None, truth=L.truth, bar=ramal.yardstick):
         for h, s in x['scores'].items():
             q = nilai.score(unpack(f[h].encode(), r, h), T, free) if h in f else None; ok = q is not None and all(abs(q[l] - v) < 1e-4 for l, v in zip(LANES, s)); bad += not ok; n += 1
             print(r, h[:8], 'same' if ok else 'DIFFERENT', q, '| sha256 on chain should be', hashlib.sha256(f.get(h, '').encode()).hexdigest())
+        if only and (was := json.loads((D/f'benar/{r}.json').read_text()).get('sources')):       # many downloads, so only when one round is asked for
+            new = prints(r, gone); odd = sorted(k for k in was.keys() | new.keys() if was.get(k) != new.get(k)); print(len(was), 'orbit files,', 'all the same as when the round was scored' if not odd else 'CHANGED SINCE: ' + ' '.join(odd))
     print(n, 'scores checked,', bad, 'different'); return bad
 
 if __name__ == '__main__':

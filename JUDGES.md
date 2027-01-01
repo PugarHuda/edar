@@ -10,9 +10,9 @@ Every line below has one claim, what stands behind it, and what is still missing
 | Incentive design, 30 | Only a lead over the free model that is proven at 99% is paid. The rest is burned. | [What people can try, and what it earned](BREAK.md). Attack it yourself with four lines of Python: `python arena.py arena/contoh.py` |
 | Technical execution, 25 | The subnet runs on testnet (NetUID 823), and a watchdog on GitHub scores every settled round again from public files. | [Live results](https://pugarhuda.github.io/edar/papan.html), [watchdog](https://github.com/PugarHuda/edar/actions/workflows/awasi.yml), [six rounds with six processes on a local chain](https://github.com/PugarHuda/edar/actions/workflows/chain.yml) |
 | Market, 15 | Published uncertainty is often wrong. In 57 GPS forecasts of December 2026 the true error was 2.3 to 3.2 times the stated one. Of five GPS centres, one by one, only one states an accuracy that clearly fits. | [Daily report card](https://pugarhuda.github.io/edar/rapor.html), [what a wrong uncertainty costs in manoeuvres](README.md#what-it-is-worth-to-an-operator) |
-| Bittensor fit, 10 | Nobody can look up tomorrow's air drag, so the task stays open. Entries are sealed on chain before the satellites get there. | [Chain features we use](README.md#bittensor-primitives) |
-| Scalability, 10 | A CPU is enough for miners and validators, and all data is free. | [Costs, and what limits the number of satellites](MAINNET.md) |
-| Go to market, 10 | Operators can check their own forecasts today, in the browser; the files do not leave their computer. | [The checker](https://pugarhuda.github.io/edar/periksa.html), [steps, each with a condition to stop](MAINNET.md#steps-each-with-a-condition) |
+| Bittensor fit, 10 | Nobody can look up tomorrow's air drag, so the task stays open. Whole forecasts are sealed on chain before the satellites get there, so a miner needs no server and no open port. | [Chain features we use](README.md#bittensor-primitives) |
+| Scalability, 10 | A CPU is enough for miners and validators, all data is free, and validators download nothing from miners. | [Costs, and what limits the number of satellites](MAINNET.md) |
+| Go to market, 10 | Operators can check their own forecasts today, in the browser, and get the next one back with a repaired uncertainty; the files do not leave their computer. | [The checker](https://pugarhuda.github.io/edar/periksa.html), [steps, each with a condition to stop](MAINNET.md#steps-each-with-a-condition) |
 
 **Do not trust our program:** [score a round in your browser](https://pugarhuda.github.io/edar/ronde.html) with the same rules written a second time, and compare the positions with ESA's own files. Random forecasts, broken files and whole seasons give the same numbers in both (`test_skor.py`). [Status](https://pugarhuda.github.io/edar/status.html) shows every round, also the missed ones.
 
@@ -21,6 +21,8 @@ Every line below has one claim, what stands behind it, and what is still missing
 **Useful beyond our satellites:** their misses, known soon after they happen, [about halve the typical drift of yesterday's forecast](README.md#it-also-helps-satellites-that-are-not-in-it) for satellites that are not in the network. Calm weeks; mixed in one of two storms.
 
 **No wallet needed:** open models forecast every round before it starts, in a [live league](https://pugarhuda.github.io/edar/model.html) run by GitHub.
+
+**Would we pass our own test?** [Not everywhere](README.md#is-our-own-uncertainty-honest). We ran the test from NASA's handbook for operators on ourselves and show the result.
 
 **One picture:** [where the satellites really were, against what the forecast promised](https://pugarhuda.github.io/edar/sasaran.html#storm), in calm weeks and in two solar storms.
 
