@@ -37,7 +37,10 @@ def misses(sets, T):
 
 def export(folder, netuid, truth=L.truth, bar=ramal.yardstick, gfz=official, air=ramal.activity):
     from gudang import Store
-    S = Store(folder); d = json.loads(S.get((S.dir/'HEAD').read_text())); B = Board(d['since'], d['rounds']); done = {r for r, *_ in B.rounds}; wait = {int(r): {h: v[0] for h, v in e.items()} for r, e in d['pending'].items()}; F = {}
+    S = Store(folder); d = json.loads(S.get((S.dir/'HEAD').read_text())); B = Board(d['since'], d['rounds']); done = {r for r, *_ in B.rounds}
+    for p in S.dir.glob('round-*.json'):                            # collected, but the state waits for an older round
+        if (r := int(p.stem[6:])) > d['round']: d['pending'][str(r)] = json.loads(p.read_text())[1]
+    wait = {int(r): {h: v[0] for h, v in e.items()} for r, e in d['pending'].items()}; F = {}
     for p in S.dir.iterdir():
         b = S.get(p.name)
         try: j = json.loads(b or b''); r, h = j['round'], j['hotkey']
