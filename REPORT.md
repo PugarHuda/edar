@@ -57,6 +57,7 @@ The first line is a warning about the test itself. It passes although one direct
 | Steer all sigmas up or down after every round (adaptive conformal prediction) | +0.01 in score, not worth it | `bukti-dicoba.txt` |
 | Take it as a warning when our two models are far apart (an idea from NASA's work on conflicting solutions) | no gain | `bukti-dicoba.txt` |
 | Widen everything after large misses on the day before | no gain | `bukti-dicoba.txt` |
+| Let the better model forget the drag of past days faster | good for the large misses of the Sentinels, worse for GRACE-FO; no gain overall | `bukti-hambatan.txt` |
 | Let Starlink satellites correct each other | 0 to 15% on most days | `bukti-dicoba.txt` |
 | Pay for a mix of forecasts | worse than the best one alone | `DETAILS.md` |
 

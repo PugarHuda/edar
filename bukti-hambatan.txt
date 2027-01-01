@@ -1,0 +1,18 @@
+An idea that failed (2 January 2027): let the better model forget the drag faster. In model.py the drag of the last days fades back to its
+average with TAU = 10 days. Tried: TAU = 3 and TAU = 1, on all rounds of November (calibration) and December (blind test), everything else unchanged.
+Gain = average of log(miss now / miss with the new value) over all lead times of a round; +0.10 is a miss about 10% smaller; t over rounds.
+GRACE-FO 2 was left out, it flies in the orbit of GRACE-FO 1. The GFZ server was away: the list of its files was rebuilt from saved copies, each taken as
+out 6800 s after its end; for two rounds that we checked this gives the old forecasts again, to the millimetre.
+
+               November                      December
+TAU = 3 days   S1C+S1D  +0.037 (t  0.7)      +0.094 (t  1.7)
+               GF1      -0.180 (t -1.7)      -0.056 (t -0.5)
+               TSX      +0.046 (t  0.3)      -0.150 (t -1.3)
+               all      -0.001 (t  0.0)      +0.008 (t  0.1)
+TAU = 1 day    S1C+S1D  -0.027 (t -0.3)      +0.172 (t  1.7)
+               GF1      -0.413 (t -2.8)      -0.191 (t -1.2)
+               TSX      +0.082 (t  0.6)      -0.193 (t -1.4)
+               all      -0.100 (t -1.5)      -0.007 (t -0.1)
+
+On the Sentinels alone the large misses did shrink (root mean square at 12 h in December 2.61 > 2.21 m with TAU = 1), which looked good at first.
+The typical miss hardly changed, no gain is proven, and the lower satellites get worse. So the model stays as it is.
