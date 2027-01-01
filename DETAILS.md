@@ -88,6 +88,7 @@ can only start when GFZ, the source for both, is back. All numbers, also the bad
 
 Researchers of University College London argued in 2025 that the community needs such [a reference network](https://amostech.com/TechnicalPapers/2025/Poster/Bhattarai.pdf) of satellites with public precise orbits, to test orbit forecasts in a
 transparent and repeatable way. Edar is a small one that runs, with a market that looks for the best forecast.
+The idea to put orbits on Bittensor is not ours alone: [OrbitGuard](https://github.com/dexterhere-2k/OrbitGuard) described such a subnet in February 2026, as a design without code. We found it on 2 January 2027.
 
 ## Is our own uncertainty honest?
 
@@ -230,6 +231,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 | `koreksi.py`, `luar.py` | do the misses of some satellites correct the forecast of another? Also on five satellites outside the network; log in `bukti-koreksi.txt` |
 | `jujur.py` | the miner learns its uncertainty from its own settled forecasts, and widens it in a storm; test in `bukti-jujur.txt` |
 | `latihan.py`, `models/` | practice for miners; a pull request with a model is scored by GitHub |
+| `tameng.py` | every defence switched off once, and the better model with one satellite or source left out; log in `bukti-tameng.txt` |
 | `absen.py` | what a missed round costs, and why not more |
 | `antre.py` | why more accounts in the same round bring nothing |
 | `sasaran.py`, `sasaran.html` | picture of the stated uncertainty against where the satellites were |
@@ -247,6 +249,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out. On 31 December 2026 GFZ [took its systems off the public
   network](https://www.gfz.de/) because of security risks and named no date of return. It is our source for GRACE-FO 1 and 2 and TerraSAR-X. Until it is back every round waits 48 hours, then the
   validators vote, and the round is judged by the two Sentinels. We have no second open source for the other three.
+  On the rounds of December our better model would earn about the same with the two Sentinels alone: 0.13 for the position and 0.18 for honesty, against 0.13 and 0.19 with all five (`tameng.py`). Without the Sentinels it would earn nothing for the position.
 - **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.19 of the pot on
   average in December. The miner then learned its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
   November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free

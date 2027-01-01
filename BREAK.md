@@ -27,6 +27,20 @@ test branch: the watchdog [turned red](https://github.com/PugarHuda/edar/actions
 made. Free models, 100 lucky accounts (five seasons), 20 clones, false sigmas, skipped rounds and skipped satellites earned 0 to 0.01 of the
 pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It is one month and one pair of models, so not a proof.
 
+**Is every defence needed?** `python tameng.py` switches one off at a time and plays the attack it is there for, on the same rounds (log: `bukti-tameng.txt`). Share of the emission for the position and for honesty:
+
+| Switched off | Attack | Attacker earns, with the defence | without it | Honest miner, with it | without it |
+|---|---|---|---|---|---|
+| Proof at 99% | 100 accounts with the free model, hoping for luck | 0.00 and 0.00 | **0.06 and 0.02** | 0.13 and 0.19 | 0.61 and 0.39 |
+| Pay only for what is better than the miners before | 20 clones of the good miner | 0.00 and 0.00 | **0.08 and 0.18** | 0.13 and 0.19 | 0.05 and 0.01 |
+| Pay only for who is there | A good model that stops after 15 rounds | 0.01 and 0.01 | **0.05 and 0.01** | 0.10 and 0.17 | 0.10 and 0.17 |
+| A satellite left out costs something | Leave out the two hard ones | 0.00 and 0.00 | **0.03 and 0.05** | 0.11 and 0.17 | 0.02 and 0.13 |
+| A missed round costs something | Hand in every second round | 0.00 and 0.00 | 0.00 and 0.01 | 0.11 and 0.18 | 0.11 and 0.15 |
+| The free model runs along every round | Hand in the free model | 0.00 and 0.00 | 0.00 and 0.00 | 0.13 and 0.19 | 0.31 and 0.20 |
+
+The last one stopped no attack here. It costs our own miner more than half of its pay for the position, because December was easier than the fixed table, and days that are easy for everybody are not skill. Proof at 99% is expensive as well: without it the honest miner
+would earn more, and so would luck. The idea for this table comes from [Assay](https://github.com/AncungAulia/assay).
+
 **Found and fixed so far**
 - A copy of the starter model earned about 5% in the blind test and cut the total pay from 0.86 to 0.32. Now it earns nothing.
 - With `--local`, any stranger could make a validator call devices in its home network. Now only its own address is allowed.
