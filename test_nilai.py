@@ -55,6 +55,15 @@ def power_cut(n):
 assert power_cut(0) > power_cut(1) > .7 * power_cut(0) and power_cut(14) < .3 * power_cut(0), [power_cut(n) for n in (0, 1, 14)]   # one missed round costs something, not two weeks of proof
 assert 'gone' not in play({'gone': 1., 'x': .1}, n=60, stop={'gone': 10}).since              # and loses seniority
 lucky = sum(bool(play({'starter': 0.}, n=28, common=0, seed=s).pay('posisi')) for s in range(300)); print('lucky starter paid in', lucky, 'of 300'); assert lucky <= 9
+# the same forecast again in accounts that start on other days brings its owner exactly nothing, next to an honest miner as well
+def days(starts, seed, lane='posisi'):
+    g = random.Random(seed); B = N.Board(); pay = []
+    for r in range(34):
+        x, y = .3 + g.gauss(0, .5), .5 + g.gauss(0, .5); s = {f'a{b:02d}': {l: x for l in N.LANES} for b in starts if r >= b}
+        if r >= 8: s['good'] = {l: y for l in N.LANES}
+        B.add(r, s, {h: h for h in s}); pay.append(sum(v for h, v in B.pay(lane).items() if h != 'good'))
+    return pay
+assert all(days([0], s) == days([0, 2, 4, 6, 8, 11, 14, 20], s) for s in range(30)) and any(max(days([0], s)) > 0 for s in range(30))
 # "proven at 99%" has to hold with six rounds as well: a miner as good as the yardstick passes in about 1 of 100 seasons
 def lucky(n, seasons=4000):
     g = random.Random(5); k = 0

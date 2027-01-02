@@ -5,7 +5,7 @@ left out of every round. Both were made after the rules, so they explain them; t
 The first idea is from Assay (subnet 743), the second from Clearance (756), both in this hackathon."""
 import contextlib
 from concurrent.futures import ProcessPoolExecutor
-import langit as L, nilai as N, serangan as S
+import hoki, langit as L, nilai as N, serangan as S
 from serangan import FREE, miner
 
 class Alone(N.Board):
@@ -36,6 +36,7 @@ good = {'good': miner(seed=1)}; crowd = {f'x{i}': miner(FREE, luck=.3, seed=i) f
 CASES = [('proof at 99%', dict(T99=dict.fromkeys(N.T99, 0.)), '100 accounts with the free model, hoping for luck', {**good, **crowd}, {}),
          ('only what is better than the miners before', dict(Board=Alone), '20 clones of the good miner, 5 rounds later', {**good, **clones}, {h: 5 for h in clones}),
          ('the free model runs along every round', dict(Board=Fixed), 'hand in the free model', {**good, 'x': miner(FREE)}, {}),
+         ('the best start day for everybody', dict(Board=hoki.FirstDay, T99=hoki.T1), 'a half-way model in 8 accounts, one every two rounds', {**good, **{f'x{i}': miner(.45) for i in range(8)}}, {'good': 10, **{f'x{i}': 2 * i for i in range(8)}}),
          ('pay only for who is there', dict(Board=Gone), 'the good model, stops working after 15 rounds', {**good, 'x': miner(seed=3, skip=lambda k: k >= 15)}, {'good': 1}),
          ('a missed round costs something', dict(MISS=0.), 'hand in only every second round', {**good, 'x': miner(skip=lambda k: k % 2)}, {'good': 1}),
          ('a satellite left out costs something', dict(MISS=0.), 'leave out GRACE-FO, the hard satellites', {**good, 'x': miner(leave=('GF1', 'GF2'))}, {'good': 1})]
@@ -51,8 +52,8 @@ def fewer(gone):
 if __name__ == '__main__':
     OUT = [(), *((s,) for s in N.SATS), ('GF1', 'GF2', 'TSX'), ('S1C', 'S1D')]; name = lambda g: 'nothing' if not g else 'GFZ (GF1, GF2, TSX)' if len(g) == 3 else 'ESA (S1C, S1D)' if len(g) == 2 else g[0]
     with ProcessPoolExecutor(4) as ex: A = list(ex.map(defence, [(i, off) for i in range(len(CASES)) for off in (False, True)])); B = list(ex.map(fewer, OUT))
-    print(f"what the attacker earns on posisi and yakin, and the honest miner next to it\n{'defence switched off':46}{'attack':52}{'attacker, with it':>20}{'without':>14}{'honest, with it':>20}{'without':>14}")
+    print(f"what the attacker earns on posisi and yakin, and the honest miner next to it\n{'defence switched off':46}{'attack':56}{'attacker, with it':>20}{'without':>14}{'honest, with it':>20}{'without':>14}")
     f = lambda v: f'{v[0]:.2f} {v[1]:.2f}'
-    for i, c in enumerate(CASES): a, b = A[2 * i:2 * i + 2]; print(f'{c[0]:46}{c[2]:52}{f(a[:2]):>20}{f(b[:2]):>14}{f(a[2:]):>20}{f(b[2:]):>14}')
+    for i, c in enumerate(CASES): a, b = A[2 * i:2 * i + 2]; print(f'{c[0]:46}{c[2]:56}{f(a[:2]):>20}{f(b[:2]):>14}{f(a[2:]):>20}{f(b[2:]):>14}')
     print(f"\nwhat the better model earns alone\n{'left out of every round':28}posisi yakin")
     for g, v in zip(OUT, B): print(f'{name(g):28}{v[0]:6.2f}{v[1]:6.2f}')

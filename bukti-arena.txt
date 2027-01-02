@@ -4,17 +4,22 @@
   attack 97: +0.000 against the best single account, 0.000 of the pot
   attack 96: +0.000 against the best single account, 0.000 of the pot
   attack 95: +0.000 against the best single account, 0.000 of the pot
-200 random attacks with part of our better model | 4 beat the arena | most earned 0.236
-  attack 103: +0.035 against the best single account, 0.095 of the pot
-  attack 157: +0.031 against the best single account, 0.072 of the pot
-  attack 189: +0.025 against the best single account, 0.159 of the pot
-  attack 182: +0.022 against the best single account, 0.033 of the pot
-  attack 27: +0.017 against the best single account, 0.060 of the pot
+200 random attacks with part of our better model | 0 beat the arena | most earned 0.196
+  attack 68: +0.017 against the best single account, 0.090 of the pot
+  attack 166: +0.016 against the best single account, 0.094 of the pot
+  attack 189: +0.015 against the best single account, 0.118 of the pot
+  attack 97: +0.010 against the best single account, 0.107 of the pot
+  attack 9: +0.008 against the best single account, 0.196 of the pot
 
-31 December 2026, after the new rule for missed rounds: accounts that also stay away for a tenth to half of the rounds (python cari_serangan.py 100 gaps; ... 60 noskill gaps)
-100 random attacks with part of our better model that also skip rounds | 0 beat the arena | most earned 0.084
+accounts that also stay away for a tenth to half of the rounds (python cari_serangan.py 100 gaps; ... 60 noskill gaps)
+100 random attacks with part of our better model that also skip rounds | 0 beat the arena | most earned 0.137
 60 random attacks without any skill that also skip rounds | 0 beat the arena | most earned 0.000
 
-1 January 2027, after the new rule for a satellite that is left out: most accounts leave out one to four satellites (python cari_serangan.py 150 leave; ... 60 noskill leave)
-150 random attacks with part of our better model that leave out satellites | 0 beat the arena | most earned 0.160
+most accounts leave out one to four satellites (python cari_serangan.py 150 leave; ... 60 noskill leave)
+150 random attacks with part of our better model that leave out satellites | 0 beat the arena | most earned 0.156
 60 random attacks without any skill that leave out satellites | 0 beat the arena | most earned 0.000
+
+one half-way model in 2 to 16 accounts that start 1 to 5 rounds apart (python cari_serangan.py days)
+100 plans with one model in several accounts on different days |   0 beat the arena | most earned 0.195
+
+2 January 2027, all of it with the proof that takes the best start day. Before, 4 of the 200 random attacks with skill won, by up to 0.035.

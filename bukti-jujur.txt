@@ -1,13 +1,13 @@
 chosen on November: (5, 604800, 5)
 November, fixed guess   score -0.177, paid 0.00 on average and 0.00 at the end
 November, learned       score  0.014, paid 0.00 on average and 0.00 at the end
-December, fixed table   score  0.365, paid 0.19 on average and 0.39 at the end
-December, learned       score  0.399, paid 0.28 on average and 0.45 at the end
+December, fixed table   score  0.365, paid 0.17 on average and 0.36 at the end
+December, learned       score  0.399, paid 0.23 on average and 0.41 at the end
 December, the free model with learned sigmas score -0.069, paid 0.00 on average and 0.00 at the end
 the better model: learned beats fixed in 26 of 38 rounds
 with the correlation, for the miner and for the yardstick:
 November, learned       score  0.106, paid 0.00 on average and 0.00 at the end
-December, learned       score  0.505, paid 0.28 on average and 0.42 at the end
+December, learned       score  0.505, paid 0.20 on average and 0.38 at the end
 December, the free model with learned numbers score  0.094, paid 0.00 on average and 0.00 at the end
-December, a miner that does not state it score  0.399, paid 0.13 on average and 0.26 at the end
+December, a miner that does not state it score  0.399, paid 0.08 on average and 0.22 at the end
 stating it helps in 38 of 38 rounds
