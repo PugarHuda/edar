@@ -32,7 +32,7 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Gives a newcomer a false state | The newcomer only takes the state that the majority signed (its hash is on chain) |
 | Reads the sealed forecasts early and tells a friend | It cannot: the key does not exist before the round |
 | Says that ESA or GFZ is away when it is not | It takes more than half of the stake and two days of waiting, and the page names the round as judged without that source. The [live league](https://pugarhuda.github.io/edar/model.html) reads the same sources for every round, on GitHub: if it could read the source in those two days, the watchdog turns red (from round 35352000 on) |
-| Does no work and copies the majority state | **Open.** It is paid like the others |
+| Does no work and copies the majority state | Results are sealed until the next round, so there is nothing on chain to copy in time. Who seals its own only after the others are open is named by the watchdog (a validator that was just restarted looks the same, so it is a note and not an alarm). Still open: a friend that passes the result on in private |
 
 Played in `test_awasi.py`, `test_rantai.py` and `test_hasil.py`. At the moment both testnet validators are ours, so nobody has had a reason to lie yet. The idea for this table comes from [Last Ping](https://github.com/furkan3152/last-ping).
 
@@ -99,6 +99,8 @@ would earn more, and so would luck. The idea for this table comes from [Assay](h
   clones took up to 0.03 from the honest miner. So we left the rule as it is.
   We also tried a yardstick that rises: an open model half way to our better one replaces the free model. That removes the middling account, but the pot is measured from the
   yardstick, so in the same season the position pay of the better newcomer fell from 0.04 to 0. Dropped too.
+  On 2 January we tried a third way: a newcomer may also prove its step through the free model, its own lead over it minus the best lead before. In December the better miner then earned 0.05 instead of 0.02 for
+  the position, but in November still nothing, and 20 noisy clones took 0.03. The conditions were written down first, and it missed them (`tengah.py`, `bukti-tengah.txt`).
 - Whoever holds more than half of the validator stake decides the state, and can vote a source away. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.
 

@@ -24,6 +24,8 @@ Every line below has one claim, what stands behind it, and what is still missing
 
 **Would we pass our own test?** [Not everywhere](DETAILS.md#is-our-own-uncertainty-honest). We ran the test from NASA's handbook for operators on ourselves and show the result.
 
+**Two minutes, no reading:** [how sure would you be?](https://pugarhuda.github.io/edar/tebak.html) Ten real cases against our model show why a stated uncertainty is worth paying for.
+
 **One picture:** [where the satellites really were, against what the forecast promised](https://pugarhuda.github.io/edar/sasaran.html#storm), in calm weeks and in two solar storms.
 
 ## What is not there yet

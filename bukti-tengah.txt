@@ -1,0 +1,8 @@
+share of the pot for posisi and yakin                                      rule in use         with the second way
+                                                                  others    good miner        others    good miner
+November: the good miner alone                               0.000 0.000   0.010 0.015   0.000 0.000   0.010 0.015
+November: a half-way miner was there ten rounds before       0.039 0.038   0.000 0.000   0.039 0.038   0.000 0.000
+November: 20 clones of the good miner with a little noise    0.003 0.000   0.010 0.015   0.000 0.000   0.010 0.015
+December: the good miner alone                               0.000 0.000   0.093 0.171   0.000 0.000   0.093 0.171
+December: a half-way miner was there ten rounds before       0.053 0.110   0.016 0.052   0.034 0.109   0.047 0.058
+December: 20 clones of the good miner with a little noise    0.000 0.000   0.093 0.171   0.029 0.000   0.081 0.171

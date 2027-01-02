@@ -21,6 +21,8 @@ jobs:
         run: python -B janji.py | diff --strip-trailing-cr - bukti-janji.txt && python -B janji.py putus | diff --strip-trailing-cr - bukti-janji-putus.txt && python -B janji.py baru | diff --strip-trailing-cr - bukti-janji-baru.txt && python -B janji.py esa | diff --strip-trailing-cr - bukti-janji-esa.txt && python -B janji.py kini | diff --strip-trailing-cr - bukti-janji-kini.txt && python -B janji.py kini-esa | diff --strip-trailing-cr - bukti-janji-kini-esa.txt
       - name: what each defence is good for
         run: python -B tameng.py | diff --strip-trailing-cr - bukti-tameng.txt
+      - name: the second way of proof fails as we say
+        run: python -B tengah.py | diff --strip-trailing-cr - bukti-tengah.txt
       - name: so is the path to it, round by round
         run: python -B janji.py jalur && git diff --exit-code data/jalur.json
       - name: the price of a missed round is what we say

@@ -34,6 +34,9 @@ out = lambda r, t, whole=True: chain(lambda c: c['entries'].update(eve=[(r, 'ab'
 broken('LEFT OUT', out(q, on)); assert not bad(out(q, LATE(q))) and not bad(out(q, on, False)) and not bad(out(R[8], awasi.deadline(R[8]) - 9))    # late, without the forecast itself, or newer than the state: proves nothing
 wait = json.dumps(json.loads(state) | {'pending': {str(R[7]): {'ani': ['aa', 'b']}}}); w = {'states': {v: {R[7]: sha(wait)} for v in ('v1', 'v2')}}; files(state=wait)
 assert not bad(C | w) and any('LEFT OUT' in t for t in bad(out(R[7], awasi.deadline(R[7]) - 9) | w)); files()                                     # also before the round is settled
+# who signs only after the results of the others are open may have copied them: named, but a restart looks the same, so it is no alarm
+q = lambda a, b: [(ok, t) for ok, t in awasi.compare(C | {'signed': {'v1': {R[7]: a}, 'v2': {R[7]: b}}}, D) if 'signed' in t and 'result' in t]
+assert [ok for ok, _ in q(100., 112.)] == [True, True]; assert [ok for ok, _ in q(100., 124.)] == [True, None] and 'v2' in q(100., 124.)[1][1] and not bad()
 # a source voted away, although the league on GitHub had fresh files from it in the two days of waiting
 (D.parent/'liga').mkdir(exist_ok=True); gone = {'away': {str(R[2]): ['gfz']}}; g = json.dumps(json.loads(state) | gone); w = {'states': {v: {R[7]: sha(g)} for v in ('v1', 'v2')}}; files(state=g)
 league = lambda r, sats: (D.parent/f'liga/{r}.json').write_text(json.dumps({'forecasts': {'free': dict.fromkeys(sats, 0)}}))

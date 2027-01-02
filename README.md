@@ -12,6 +12,8 @@
 **Testnet results (NetUID 823):** https://pugarhuda.github.io/edar/papan.html · **Daily report card on others:** https://pugarhuda.github.io/edar/rapor.html · **Technical report, five minutes:** [REPORT.md](REPORT.md)
 
 Take part: [mine](MINER.md) · [attack it](BREAK.md) · [dataset](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts) · [plan and costs](MAINNET.md).
+**Play it first:** [how sure would you be?](https://pugarhuda.github.io/edar/tebak.html) Ten real cases against our model, two minutes.
+
 More pages: [demo](https://pugarhuda.github.io/edar/halaman.html) · [Starlink says how sure it is, we checked](https://pugarhuda.github.io/edar/starlink.html) · [promise against reality](https://pugarhuda.github.io/edar/sasaran.html) · [score a round in your browser](https://pugarhuda.github.io/edar/ronde.html) · [open models](https://pugarhuda.github.io/edar/model.html) · [status](https://pugarhuda.github.io/edar/status.html)
 
 Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)

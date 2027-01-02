@@ -3,6 +3,7 @@ python awasi.py [NETUID]          (python hasil.py periksa scores the forecasts 
   forecast  every published forecast is the one its miner sealed on chain, before the deadline
   state     the state of the validators (all scores, who came first) is the one that more than half of the validator stake signed on chain; who signed another one is named
   away      a source that the validators voted away was not read by the live league either, which GitHub runs on another computer (data/liga)
+  own work  every validator sealed its result before anybody else's was open; who signed later could have copied it, and is named
   left out  no forecast that stands on chain, whole and on time, is missing in that state
   scores    the results page shows the scores of that state
   pay       the pay on the page follows from those scores by the rules (nilai.py)
@@ -40,6 +41,8 @@ def compare(c, D=D):
         if not any(r in s for s in c['states'].values()): say(None, f'{r} state is not opened, or no longer shown, by the chain'); continue
         yes = sum(c['stake'].get(h, 0) for h, s in c['states'].items() if s.get(r) == sha); ok = d['round'] == r and 2 * yes > sum(c['stake'].values())
         say(ok, f'{r} state is ' + ('' if ok else 'NOT ') + 'the one signed by a majority of the validator stake'); pays.append({l: B.pay(l) for l in nilai.LANES})
+        T = {h: s[r] for h, s in c.get('signed', {}).items() if r in s}                  # when each signature opened. They open together; a copy can only be sealed after that, so it opens at least two blocks later
+        for h, t in T.items() if len(T) > 1 else (): late = t > min(T.values()) + 12.5; say(None if late else True, f'{r} {h[:8]} signed ' + ("after another validator's result was open: late, or a copy" if late else "before anybody else's result was open"))
         for h, s in c['states'].items():
             if ok and s.get(r, sha) != sha: say(False, f'{r} {h[:8]} signed ANOTHER state than the majority')
         known = {int(q): e for q, e in d['pending'].items()} | {q: s for q, s, _ in d['rounds']}
@@ -65,7 +68,7 @@ def compare(c, D=D):
 async def read(netuid, network='test'):
     import bittensor as bt, rantai as R
     async with bt.Subtensor(network) as c:
-        u = await R.uids(c, netuid); by = {i: h for h, i in u.items()}; owner = u[await R.owner_of(c, netuid)]; E, S, t = {}, {}, {}
+        u = await R.uids(c, netuid); by = {i: h for h, i in u.items()}; owner = u[await R.owner_of(c, netuid)]; E, S, G, t = {}, {}, {}, {}
         async def opened(h, ch):
             x = await c.identity.channel_commitment(netuid=netuid, mechid=0, channel=ch, hotkey_ss58=h); return [(e['block'], str(e['data']).split(' ')) for e in (x.revealed if x else [])]
         for h in u:
@@ -76,12 +79,14 @@ async def read(netuid, network='test'):
                         f[2] = R.digest(x)
                     if b not in t: t[b] = int(await c.query(R.NOW, block=b)) / 1000
                     E.setdefault(h, []).append((int(f[1]), f[2], t[b], f[0] == 'edar2'))
-            for _, f in await opened(h, R.STATE):
-                if len(f) == 3 and f[0] == 'edar1-state' and f[1].isascii() and f[1].isdigit(): S.setdefault(h, {}).setdefault(int(f[1]), f[2])
+            for b, f in await opened(h, R.STATE):
+                if len(f) == 3 and f[0] == 'edar1-state' and f[1].isascii() and f[1].isdigit() and int(f[1]) not in S.setdefault(h, {}):
+                    if b not in t: t[b] = int(await c.query(R.NOW, block=b)) / 1000
+                    S[h][int(f[1])] = f[2]; G.setdefault(h, {})[int(f[1])] = t[b]
         stake = {n.hotkey: n.total_stake.rao for n in (await c.subnets.metagraph(netuid=netuid)).neurons if n.validator_permit}; W = {}
         for l, m in R.MECH.items():
             W[l] = {by[int(i)]: {int(a): b / sum(y for _, y in w) for a, b in w} for i, w in await c.query_map(R.S.Weights, [netuid + 4096 * m]) if w and by.get(int(i)) in stake}
-        return dict(entries=E, states={h: s for h, s in S.items() if h in stake}, stake=stake, owner=owner, uids=u, weights=W)
+        return dict(entries=E, states={h: s for h, s in S.items() if h in stake}, signed={h: s for h, s in G.items() if h in stake}, stake=stake, owner=owner, uids=u, weights=W)
 
 if __name__ == '__main__':
     q = compare(asyncio.run(read(int(sys.argv[1]) if len(sys.argv) > 1 else json.loads((D/'papan.json').read_text())['netuid']))); n = [sum(ok is x for ok, _ in q) for x in (True, False, None)]
