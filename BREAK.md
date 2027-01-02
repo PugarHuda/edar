@@ -31,7 +31,7 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | More than half of the stake signs wrong scores together | They win on chain. The recount from the public orbit files shows it to everybody |
 | Gives a newcomer a false state | The newcomer only takes the state that the majority signed (its hash is on chain) |
 | Reads the sealed forecasts early and tells a friend | It cannot: the key does not exist before the round |
-| Says that ESA or GFZ is away when it is not | **Open.** It takes more than half of the stake and two days of waiting. The page then shows the round as judged without that source, but nothing checks the claim |
+| Says that ESA or GFZ is away when it is not | It takes more than half of the stake and two days of waiting, and the page names the round as judged without that source. The [live league](https://pugarhuda.github.io/edar/model.html) reads the same sources for every round, on GitHub: if it could read the source in those two days, the watchdog turns red (from round 35352000 on) |
 | Does no work and copies the majority state | **Open.** It is paid like the others |
 
 Played in `test_awasi.py`, `test_rantai.py` and `test_hasil.py`. At the moment both testnet validators are ours, so nobody has had a reason to lie yet. The idea for this table comes from [Last Ping](https://github.com/furkan3152/last-ping).

@@ -9,7 +9,7 @@ X = [7e6, 0, 0, 0, 5000., 5500.]; row = lambda e: [[7e6 + e, 0, 0, 1, 1, 1]] * 5
 put = lambda n, b: (I/f'{n}.json').write_bytes(b); put('good', N.pack(r, 'good', free() | {'S1C': row(1)}))
 put('thief', N.pack(r, 'good', free())); put('old', N.pack(r - G.EVERY, 'old', free())); put('bad', b'{"edar": 1'); put('big', b' ' * 99999); put('bad-name!', N.pack(r, 'bad-name!', free())); put('free', N.pack(r, 'free', free()))
 # accepted only before the start, only once, and only what its own model wrote for this round; "free" is computed by the trusted machine
-assert not G.accept(I, t0 - 60, free) and not list(D.iterdir())                                          # too close to the start to be on the net before it
+assert not G.accept(I, t0 - 60, free) and not G.accept(I, t0 - 5 * H, free) and not list(D.iterdir())                                          # too close to the start to be on the net before it
 assert G.accept(I, t0 - H, free); f = json.loads((D/f'{r}.json').read_text()); assert sorted(f['forecasts']) == ['free', 'good'] and f['forecasts']['free'] == free()
 put('good', N.pack(r, 'good', free())); assert not G.accept(I, t0 - H / 2, free) and json.loads((D/f'{r}.json').read_text()) == f
 # one source away: the free model still forecasts the others

@@ -7,7 +7,7 @@ B = nilai.Board()
 for i, r in enumerate(R[:7]): B.add(r, {'ani': {'posisi': .5 + .01 * (i % 3), 'yakin': 0.}}, {'ani': 'a'}, None, {'posisi': 0., 'yakin': 0.})
 f = {r: nilai.pack(r, 'ani', {}).decode() for r in R}; pay = {l: B.pay(l) for l in nilai.LANES}; p = pay['posisi']['ani']; assert p > .5
 state = json.dumps(dict(round=R[7], since=B.since, rounds=B.rounds, pending={}))
-D = pathlib.Path(tempfile.mkdtemp())
+D = pathlib.Path(tempfile.mkdtemp())/'testnet'; D.mkdir()
 def files(papan=None, state=state, f=f):
     for d in ('ronde', 'state'): (D/d).mkdir(exist_ok=True)
     (D/'papan.json').write_text(json.dumps(papan or dict(rounds=[dict(round=r, scores=s, yardstick=b) for r, s, b in B.rounds], pay=pay, waiting=R[7:]))); (D/f'state/{R[7]}.json').write_text(state)
@@ -34,4 +34,9 @@ out = lambda r, t, whole=True: chain(lambda c: c['entries'].update(eve=[(r, 'ab'
 broken('LEFT OUT', out(q, on)); assert not bad(out(q, LATE(q))) and not bad(out(q, on, False)) and not bad(out(R[8], awasi.deadline(R[8]) - 9))    # late, without the forecast itself, or newer than the state: proves nothing
 wait = json.dumps(json.loads(state) | {'pending': {str(R[7]): {'ani': ['aa', 'b']}}}); w = {'states': {v: {R[7]: sha(wait)} for v in ('v1', 'v2')}}; files(state=wait)
 assert not bad(C | w) and any('LEFT OUT' in t for t in bad(out(R[7], awasi.deadline(R[7]) - 9) | w)); files()                                     # also before the round is settled
+# a source voted away, although the league on GitHub had fresh files from it in the two days of waiting
+(D.parent/'liga').mkdir(exist_ok=True); gone = {'away': {str(R[2]): ['gfz']}}; g = json.dumps(json.loads(state) | gone); w = {'states': {v: {R[7]: sha(g)} for v in ('v1', 'v2')}}; files(state=g)
+league = lambda r, sats: (D.parent/f'liga/{r}.json').write_text(json.dumps({'forecasts': {'free': dict.fromkeys(sats, 0)}}))
+late = R[2] + 4 * 14400; league(late, ['S1C']); league(R[2], ['GF1']); assert not bad(C | w) and any('did not read' in t for ok, t in awasi.compare(C | w, D) if ok is None)      # only the Sentinels, or before the wait began: proves nothing
+league(late, ['S1C', 'GF1']); assert any('READ' in t for t in bad(C | w)); files()
 print('ok')
