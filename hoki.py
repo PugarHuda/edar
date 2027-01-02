@@ -24,9 +24,9 @@ class FirstDay(N.Board):
 
 NEW = N.Board; RULES = {'normal': (dict.fromkeys(T1, 2.33), FirstDay), 'student': (T1, FirstDay), 'best start': (T1, NEW), 'split by 7': (N.T99, NEW), 'every look': (T01, NEW)}
 
-def looks(c, first, n=20000, R=60):
+def looks(c, first, n=40000, R=60, seed=3):
     """A miner exactly as good as the yardstick: how often its lead counts as proven at round 6, at round 28, and at any round up to 60"""
-    x = np.pad(np.random.default_rng(3).normal(size=(n, R)), ((0, 0), (1, 0))); s, q = x.cumsum(1), (x * x).cumsum(1); seen = np.zeros(n, bool); each = []
+    x = np.pad(np.random.default_rng(seed).normal(size=(n, R)), ((0, 0), (1, 0))); s, q = x.cumsum(1), (x * x).cumsum(1); seen = np.zeros(n, bool); each = []
     for r in range(N.MIN_N, R + 1):
         ok = np.zeros(n, bool); most = min(r, N.WINDOW)
         for m in [most] if first else range(N.MIN_N, most + 1): a = r - m; mean = (s[:, r] - s[:, a]) / m; sd = np.sqrt((q[:, r] - q[:, a] - m * mean**2) / (m - 1)); ok |= mean > c[m] * sd / m**.5
@@ -53,8 +53,8 @@ def crowd(seed, n=200, R=40):
     return np.mean(out)
 
 def rule(k):
-    c, N.Board = RULES[k]; N.T99 = c; a = looks(c, N.Board is FirstDay); p = np.mean([crowd(s) for s in range(12)]); n, d = ([f'{x:.2f} {y:.2f} {z:>5}' for x, y, z in real(f'data/{f}.jsonl')] for f in ('kalibrasi', 'buta'))
-    return f'{k:12}{a[0]:7.1%} {a[1]:9.1%} {a[2]:10.1%} {p:9.1%}      {n[0]:22}{d[0]:22}{d[1]}'
+    c, N.Board = RULES[k]; N.T99 = c; a = np.mean([looks(c, N.Board is FirstDay, seed=s) for s in range(6)], axis=0); p = np.mean([crowd(s) for s in range(12)]); n, d = ([f'{x:.2f} {y:.2f} {z:>5}' for x, y, z in real(f'data/{f}.jsonl')] for f in ('kalibrasi', 'buta'))
+    return f'{k:12}{a[0]:7.2%} {a[1]:9.2%} {a[2]:10.1%} {p:9.1%}      {n[0]:22}{d[0]:22}{d[1]}'
 
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor

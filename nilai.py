@@ -17,7 +17,7 @@ MISS = .25                                          # a missed round counts as t
 WINDOW = 28                                         # rounds that count (two weeks at two a day)
 MIN_N = 6                                           # rounds needed at least
 # Student t for n = 2, 3, ... 28 rounds at 1 - 0.01/7. A lead may be proven over any number of newest rounds, from MIN_N up to all: several chances to be
-# lucky. Split by 7 they stay under 1% together (0.98% at 28 rounds); see hoki.py
+# lucky. Split by 7 they stay under 1% together (0.97% at 28 rounds); see hoki.py
 T99 = dict(enumerate([222.815, 18.668, 9.042, 6.52, 5.436, 4.848, 4.483, 4.235, 4.056, 3.922, 3.817, 3.733, 3.664, 3.607,
                       3.559, 3.517, 3.481, 3.45, 3.422, 3.398, 3.376, 3.356, 3.338, 3.322, 3.307, 3.293, 3.281], 2))
 FULL = math.log(2)                                  # proven improvement that earns the whole emission
