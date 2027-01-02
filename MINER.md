@@ -26,7 +26,7 @@ Either way the miner corrects them with its own settled misses (`jujur.py`). Tha
 **Where is the most to win?** In solar storms. In the two we tested, our stated uncertainty was 7 to 13 times too small, and 24 hours ahead our better model was no better than the free
 one (`bukti-badai.txt`, errors of every forecast in `data/badai.jsonl`). Our miner now uses one simple rule for it (`storm` in `jujur.py`); it still scores below zero in a storm.
 
-**No wallet? Use the model arena.** The errors of our models on past rounds are also a
+**No wallet? Use the model arena.** The short way is in your browser: [write a model, test it, hand it in](https://colab.research.google.com/github/PugarHuda/edar/blob/main/model.ipynb) (Google Colab, about ten minutes). The errors of our models on past rounds are also a
 [dataset on Hugging Face](https://huggingface.co/datasets/PugarHuda/edar-orbit-forecasts). Open a pull request that adds `models/yourname.py` (start from
 [models/contoh.py](models/contoh.py)). GitHub scores it on the last 10 rounds and shows the table on the page of the check. It is practice: those days are
 over, so a model could look the answer up, and we read the code before we believe a score. After it is merged it stays in the [ranking](https://pugarhuda.github.io/edar/model.html), scored again twice a week,

@@ -16,3 +16,14 @@ jobs:
         working-directory: edar
       - run: . venv/bin/activate && btcli tx burned-register --help | head -20 && python simpul.py miner --help
         working-directory: edar
+  notebook:                                                     # the cells of model.ipynb, as in Colab
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy scipy
+      - run: |
+          git config --global url."$GITHUB_WORKSPACE".insteadOf https://github.com/PugarHuda/edar; mkdir ../colab && cd ../colab
+          time python "$GITHUB_WORKSPACE/buku.py" "$GITHUB_WORKSPACE/model.ipynb" | bash -e -o pipefail | tee out.txt; grep -q "better than the free model" out.txt

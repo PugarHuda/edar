@@ -10,7 +10,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:right;
 </style></head><body><main>
 <div class="name"><a href="halaman.html">Edar</a></div>
 <h1 id="head">Testnet results</h1><p id="lead">Loading.</p><p><a href="status.html">Status of every round</a> · <a href="ronde.html">Score one yourself</a> · <a href="model.html">Open models</a></p>
-<div id="open" hidden><h2>Sealed and waiting</h2><p>Each forecast was sealed on chain before it starts (up to round 35337600 only its hash). The files follow within about an hour, while most of the flight is still ahead, and the repository shows when. (The first one, round 35280000, was published 11 hours after its start.)</p>
+<div id="open" hidden><h2>Waiting</h2><p>Forecasts are sealed on chain before they start (up to round 35337600 only its hash). The files follow within about an hour, while most of the flight is still ahead, and the repository shows when. (The first one, round 35280000, was published 11 hours after its start.)</p>
 <div class="sheet"><table><thead><tr><th>Round</th><th>Forecast starts (UTC)</th><th>Result expected (UTC)</th><th>Forecasts</th></tr></thead><tbody id="wait"></tbody></table></div></div>
 <div id="told" hidden><h2>What we promised</h2><p id="toldlead"></p>
 <div class="sheet"><table><thead><tr><th>Our miner after 24 rounds</th><th>Now</th><th>Expected, five satellites</th><th>Expected, two Sentinels only</th></tr></thead><tbody id="toldrows"></tbody></table></div>
@@ -46,10 +46,11 @@ const $=i=>document.getElementById(i),td=a=>{const r=document.createElement('tr'
 fetch('data/testnet/papan.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  const R=d.rounds,M={};$('head').textContent=`Testnet subnet ${d.netuid}: ${R.length} settled round${R.length==1?'':'s'}`
  for(const r of R)for(const[h,s]of Object.entries(r.scores))(M[h]??=[]).push(s)
- $('lead').textContent=`${d.waiting.length} more round${d.waiting.length==1?' is':'s are'} waiting for the satellites to arrive. A miner needs at least ${d.need} rounds before anything counts as proven.`
+ const gone=d.waiting.filter(r=>(d.entries||{})[r]===0).length,left=d.waiting.length-gone
+ $('lead').textContent=`${left} more round${left==1?' with a forecast is':'s with a forecast are'} waiting for the satellites to arrive.${gone?' In '+gone+' other'+(gone==1?'':'s')+' nobody handed one in.':''} A miner needs at least ${d.need} rounds before anything counts as proven.`
  // drand clock of the round, plus three rounds of 12 h: the first one that starts after the last orbit files are out
  const at=(r,h)=>new Date((1692803367+3*(r+39)+h*3600)*1000).toISOString().slice(0,16).replace('T',' ')
- if(d.waiting.length){$('open').hidden=false;for(const r of d.waiting){const t=td([r,at(r,0),Date.parse(at(r,36)+'Z')<Date.now()?'late, a source is away':at(r,36),'']),a=document.createElement('a');a.textContent='open file';a.href='https://github.com/PugarHuda/edar/commits/main/data/testnet/ronde/'+r+'.json';t.lastChild.append(a);$('wait').append(t)}}
+ if(d.waiting.length){$('open').hidden=false;for(const r of d.waiting){if((d.entries||{})[r]===0){$('wait').append(td([r,at(r,0),'missed, no forecast','none']));continue}const t=td([r,at(r,0),Date.parse(at(r,36)+'Z')<Date.now()?'late, a source is away':at(r,36),'']),a=document.createElement('a');a.textContent='open file';a.href='https://github.com/PugarHuda/edar/commits/main/data/testnet/ronde/'+r+'.json';t.lastChild.append(a);$('wait').append(t)}}
  const N=r=>Math.floor((r/14400-2450)/28),now=N(Math.max(...d.waiting,...R.map(r=>r.round),35280000));$('seasons').hidden=false
  for(let n=now;n>=0;n--)$('seasonrows').append(td(season(R.filter(r=>N(r.round)==n),n,at)))
  if(!R.length)return;$('live').hidden=false;const avg=(a,k)=>(a.reduce((t,x)=>t+x[k],0)/a.length).toFixed(2),pct=(l,h)=>(100*(d.pay[l][h]||0)).toFixed(1)+'%'

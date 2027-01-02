@@ -14,23 +14,20 @@ Every line below has one claim, what stands behind it, and what is still missing
 | Scalability, 10 | A CPU is enough for miners and validators, all data is free, and validators download nothing from miners. | [Costs, and what limits the number of satellites](MAINNET.md) | More satellites than five; three of them depend on one source, which is away |
 | Go to market, 10 | Operators can check their own forecasts today, in the browser, and get the next one back, widened where it was too narrow; the files do not leave their computer. | [The checker](https://pugarhuda.github.io/edar/periksa.html), [steps, each with a condition to stop](MAINNET.md#steps-each-with-a-condition) | A first user we can name |
 
-**Do not trust our program:** [score a round in your browser](https://pugarhuda.github.io/edar/ronde.html) with the same rules written a second time, and compare the positions with ESA's own files. Random forecasts, broken files and whole seasons give the same numbers in both (`test_skor.py`). [Status](https://pugarhuda.github.io/edar/status.html) shows every round, also the missed ones.
+**See one forecast from seal to pay:** [an example with real numbers](README.md#one-forecast-from-seal-to-pay), then [score a whole round in your browser](https://pugarhuda.github.io/edar/ronde.html).
+That page has the rules written a second time, in another language, and compares the positions with ESA's own files.
 
-**Outsiders:** [two teams tested the pay rule, each found a hole, and both were fixed the same day](TESTED.md), and [the same story in its own README](https://github.com/mryavascann/loophole#four-teams-changed-their-rule-after-our-check). **Slides:** [eight of them](https://pugarhuda.github.io/edar/deck.html).
+**Outsiders:** [two teams tested the pay rule, each found a hole, and both were fixed the same day](TESTED.md). [One tells the same story in its own README](https://github.com/mryavascann/loophole#five-teams-changed-their-rule-after-our-check);
+the other ran its attacks again on the fixed rule, 0 of 96 plans won, and [added its attack to our tests](https://github.com/PugarHuda/edar/pull/2).
 
-**Two claims we took back.** Our checker used to narrow an uncertainty that was too wide. [We tested that on Starlink's next files](https://pugarhuda.github.io/edar/rapor.html#besok) and on a day that changed, more than half of the errors were larger than three sigmas. So now it only widens. And the misses of some satellites correct the forecast of others, [by about half inside the network](DETAILS.md#can-one-satellite-correct-another). On 2 January we tried the same rule on five satellites outside it, and it failed. Both are shown.
+**Two minutes, no reading:** [how sure would you be?](https://pugarhuda.github.io/edar/tebak.html) Ten real cases against our model. Or [one picture](https://pugarhuda.github.io/edar/sasaran.html#storm): where the satellites really were, against what the forecast promised.
 
-**No wallet needed:** open models forecast every round before it starts, in a [live league](https://pugarhuda.github.io/edar/model.html) run by GitHub.
-
-**Would we pass our own test?** [Not everywhere](DETAILS.md#is-our-own-uncertainty-honest). We ran the test from NASA's handbook for operators on ourselves and show the result.
-
-**Two minutes, no reading:** [how sure would you be?](https://pugarhuda.github.io/edar/tebak.html) Ten real cases against our model show why a stated uncertainty is worth paying for.
-
-**One picture:** [where the satellites really were, against what the forecast promised](https://pugarhuda.github.io/edar/sasaran.html#storm), in calm weeks and in two solar storms.
+**Would we pass our own test?** [Not everywhere](DETAILS.md#is-our-own-uncertainty-honest). And [two claims we took back](DETAILS.md#known-gaps) after testing them on new data. **Slides:** [eight of them](https://pugarhuda.github.io/edar/deck.html).
 
 ## What is not there yet
-- No operator has agreed to pay, and no price has been tested.
-- The miner and both validators on testnet are ours. A miner by somebody else is welcome: [MINER.md](MINER.md).
-- Five satellites. Five more were measured and would not help at our round length yet.
-- No testnet round is settled yet: GFZ, our source for three of the five satellites, has been unreachable since 31 December: it [took its systems off the public network](https://www.gfz.de/) because of security risks. Rounds then wait 48 hours and are judged by the two Sentinels, after a vote of the validators. What we expect was [written down before](bukti-janji.txt), [again with the two rounds we missed](bukti-janji-putus.txt), [under the rules of 1 January](bukti-janji-baru.txt), and with the stricter proof of 2 January, [for five satellites](bukti-janji-kini.txt) and [for the case that GFZ stays away](bukti-janji-kini-esa.txt), all before any result. A miss will be shown as a miss.
-- More in [Known gaps](DETAILS.md#known-gaps).
+- **No testnet round is settled yet.** GFZ, our source for three of the five satellites, [went off the public network](https://www.gfz.de/) on 31 December. Rounds then wait 48 hours and are judged by the two Sentinels, after a vote of the validators.
+  [What we expect of the first 24 rounds](bukti-janji-kini-esa.txt) was written down before any result; [older versions and why they changed](DETAILS.md#known-gaps). A miss will be shown as a miss.
+- **No operator has agreed to pay,** and no price has been tested.
+- **The miner and both validators on testnet are ours.** A miner by somebody else is welcome: [MINER.md](MINER.md).
+- **An early half-way miner earns more than a better one that comes later.** We tried four ways around it; none passed the conditions we had written down first ([BREAK.md](BREAK.md)).
+- **Five satellites.** Five more were measured and would not help at our round length yet.

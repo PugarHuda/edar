@@ -1,8 +1,12 @@
-share of the pot for posisi and yakin                                      rule in use         with the second way
-                                                                  others    good miner        others    good miner
-November: the good miner alone                               0.000 0.000   0.010 0.015   0.000 0.000   0.010 0.015
-November: a half-way miner was there ten rounds before       0.039 0.038   0.000 0.000   0.039 0.038   0.000 0.000
-November: 20 clones of the good miner with a little noise    0.003 0.000   0.010 0.015   0.000 0.000   0.010 0.015
-December: the good miner alone                               0.000 0.000   0.093 0.171   0.000 0.000   0.093 0.171
-December: a half-way miner was there ten rounds before       0.053 0.110   0.016 0.052   0.034 0.109   0.047 0.058
-December: 20 clones of the good miner with a little noise    0.000 0.000   0.093 0.171   0.029 0.000   0.081 0.171
+share of the pot for posisi and yakin                                              rule in use      through the free model    the same, no near-copies
+                                                                          others    good miner        others    good miner        others    good miner
+November: the good miner alone                                       0.000 0.000   0.010 0.015   0.000 0.000   0.010 0.015   0.000 0.000   0.010 0.015
+November: a half-way miner was there ten rounds before               0.039 0.038   0.000 0.000   0.039 0.038   0.000 0.000   0.039 0.038   0.000 0.000
+November: a half-way miner was there one round before                0.039 0.038   0.005 0.000   0.039 0.038   0.005 0.000   0.039 0.038   0.005 0.000
+November: 20 clones of the good miner with a little noise            0.003 0.000   0.010 0.015   0.003 0.000   0.010 0.015   0.003 0.000   0.010 0.015
+November: 20 accounts as good, each with its own luck                0.055 0.003   0.010 0.015   0.076 0.050   0.008 0.011   0.055 0.003   0.010 0.015
+December: the good miner alone                                       0.000 0.000   0.093 0.171   0.000 0.000   0.093 0.171   0.000 0.000   0.093 0.171
+December: a half-way miner was there ten rounds before               0.053 0.110   0.016 0.052   0.034 0.109   0.047 0.058   0.027 0.101   0.055 0.066
+December: a half-way miner was there one round before                0.053 0.110   0.016 0.056   0.035 0.106   0.050 0.073   0.026 0.086   0.059 0.093
+December: 20 clones of the good miner with a little noise            0.000 0.000   0.093 0.171   0.050 0.000   0.075 0.171   0.000 0.000   0.093 0.171
+December: 20 accounts as good, each with its own luck                0.007 0.010   0.100 0.178   0.106 0.069   0.053 0.143   0.007 0.053   0.100 0.147

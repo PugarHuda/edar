@@ -99,8 +99,11 @@ would earn more, and so would luck. The idea for this table comes from [Assay](h
   clones took up to 0.03 from the honest miner. So we left the rule as it is.
   We also tried a yardstick that rises: an open model half way to our better one replaces the free model. That removes the middling account, but the pot is measured from the
   yardstick, so in the same season the position pay of the better newcomer fell from 0.04 to 0. Dropped too.
-  On 2 January we tried a third way: a newcomer may also prove its step through the free model, its own lead over it minus the best lead before. In December the better miner then earned 0.05 instead of 0.02 for
-  the position, but in November still nothing, and 20 noisy clones took 0.03. The conditions were written down first, and it missed them (`tengah.py`, `bukti-tengah.txt`).
+  On 2 January we tried two more ways, each with its conditions written down before the first run (`tengah.py`, `bukti-tengah.txt`). First: a newcomer may also prove its step through the free model. In December
+  the better miner then earned 0.05 instead of 0.02 for the position, but 20 noisy clones took 0.05. Second: the same, but not for near-copies of an older forecast. That stopped the clones and gave the better
+  miner 0.06 instead of 0.02, but it missed our condition for a newcomer ten rounds late (0.027 gained, 0.03 asked), and 20 accounts as good, each with its own luck, took 0.05 of the honesty pot instead of 0.01.
+  So the order of registration still counts, as [Swift Bot Labs](https://github.com/PugarHuda/edar/issues/1) also found: a half-way miner that registered first earns about twice as much as the better one next to it.
+  The pay rule is now locked until the end of the hackathon, unless somebody finds a hole.
 - Whoever holds more than half of the validator stake decides the state, and can vote a source away. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.
 

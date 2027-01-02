@@ -102,16 +102,19 @@ uncertainty scored better, and tuning on December would spoil the one month we k
 An operator moves a satellite when the computed chance of a hit is too high. We took the real errors of the blind test, 12 and 24 hours ahead, and let made-up
 satellites cross from every side (`keputusan.py`, log in `bukti-keputusan.txt`). Limit 1 in 10,000, GRACE-FO and TerraSAR-X:
 
-| Forecast | Moves per hit that would really have happened | Hits nobody was warned of |
-|---|---|---|
-| Official GFZ prediction, with its typical error as uncertainty | 112 | 1.2% |
-| Free starter model | 50 | 0.8% |
-| Better model with learned uncertainty | **45** | **0.0%** |
-| The same, claiming a third of its uncertainty | 26 | 2.1% |
-| The same, claiming three times its uncertainty | 103 | 0.0% |
+| Forecast | Moves per hit that would really have happened | Hits nobody was warned of | Moves at the same safety |
+|---|---|---|---|
+| Official GFZ prediction, with its typical error as uncertainty | 112 | 1.2% | 116 |
+| Free starter model, fixed uncertainty | 50 | 0.8% | 41 |
+| Better model, fixed uncertainty | 42 | 0.2% | 27 |
+| Better model with learned uncertainty | 45 | **0.0%** | **25** |
+| The same, claiming a third of its uncertainty | 26 | 2.1% | 33 |
+| The same, claiming three times its uncertainty | 103 | 0.0% | 50 |
 
+The last column is the fair one: fewer moves are easy if more hits are missed, so there every limit is set so that 1% of the hits is missed. Most of the gain over the official prediction comes from
+the free model already; the better model takes another two fifths off, or a fifth if the other satellite is only known to 100 m.
 So being three times too careful more than doubles the manoeuvres, and being three times too sure lets hits through. This assumes the other satellite is known to 20 m.
-If it is only known to 100 m, the gain shrinks: 301 moves instead of 443. The passes are made up, only the errors are real, and GFZ makes its prediction for laser
+If it is only known to 100 m, the gain shrinks: at the same safety 261 moves, against 324 with the free model and 508 with the official prediction. The passes are made up, only the errors are real, and GFZ makes its prediction for laser
 stations, not for this. The learned uncertainty was thought of after December.
 
 **Real warnings instead of made-up passes.** NASA's team for collision warnings (CARA) publishes 53 real ones with the full uncertainty of both objects. `python uji_nasa.py` computes the chance of a hit for
@@ -119,6 +122,9 @@ each of them: ours differs from NASA's by 0.03% at most, and is on the same side
 7 of the 20 warnings disappear; at a third, 11. Stated twice as large, 4 disappear and 2 others appear. NASA chose these warnings to test methods, hard cases included, so the shares are an example, not a rate.
 
 ## Who needs a referee
+
+Close-approach warnings are already free: SpaceX opened [Stargaze](https://satnews.com/2026/08/25/spacex-expands-stargaze-free-space-safety-service-for-commercial-satellite-operators/)
+to other operators in August 2026. Edar does something else: it is an independent judge of orbit forecasts, how close they were and whether their stated uncertainty was honest.
 
 An operator can get warnings from several services at once. NASA's [handbook](https://www.nasa.gov/wp-content/uploads/2026/08/ca-handbook-volume2-nasa-sp-20205011318-rev2-vol2.pdf) (August 2026, appendix L) describes what happens then:
 - Results from several companies create "significant operational difficulties in trying to adjudicate among them".
