@@ -1,7 +1,7 @@
 // The pay rules of Edar once more, in another language, so that a mistake in one program shows in the other. Used by ronde.html; nilai.py is what the validators run.
 // Test: python test_skor.py
 const SATS = ['S1C', 'S1D', 'GF1', 'GF2', 'TSX'], LANES = ['posisi', 'yakin'], MISS = .25, WINDOW = 28, MIN_N = 6, FULL = Math.log(2), TAKE = .1, LOW = -2, HIGH = 3
-const T99 = [31.821, 6.965, 4.541, 3.747, 3.365, 3.143, 2.998, 2.896, 2.821, 2.764, 2.718, 2.681, 2.65, 2.624, 2.602, 2.583, 2.567, 2.552, 2.539, 2.528, 2.518, 2.508, 2.5, 2.492, 2.485, 2.479, 2.473] // after n = 2, 3, ... rounds
+const T99 = [222.815, 18.668, 9.042, 6.52, 5.436, 4.848, 4.483, 4.235, 4.056, 3.922, 3.817, 3.733, 3.664, 3.607, 3.559, 3.517, 3.481, 3.45, 3.422, 3.398, 3.376, 3.356, 3.338, 3.322, 3.307, 3.293, 3.281] // after n = 2, 3, ... rounds
 const REF = {S1C: [[0.085, 1.045, 0.117], [0.08, 1.417, 0.17], [0.099, 1.953, 0.185], [0.139, 5.638, 0.141], [0.261, 12.725, 0.554]], S1D: [[0.085, 1.045, 0.117], [0.08, 1.417, 0.17], [0.099, 1.953, 0.185], [0.139, 5.638, 0.141], [0.261, 12.725, 0.554]], GF1: [[0.437, 8.555, 0.256], [0.517, 15.131, 0.383], [0.608, 24.424, 0.375], [1.029, 52.814, 0.355], [2.083, 161.574, 0.676]], GF2: [[0.437, 8.555, 0.256], [0.517, 15.131, 0.383], [0.608, 24.424, 0.375], [1.029, 52.814, 0.355], [2.083, 161.574, 0.676]], TSX: [[0.222, 2.635, 0.179], [0.375, 5.297, 0.236], [0.34, 9.601, 0.437], [0.574, 26.504, 0.52], [1.236, 83.063, 0.313]]}
 const sum = a => a.reduce((x, y) => x + y, 0), lanes = f => Object.fromEntries(LANES.map(l => [l, f(l)])), round = (x, n) => Number(x.toFixed(n))
 const X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], one = a => a.map(x => x / Math.hypot(...a))
@@ -38,7 +38,8 @@ function pay(since, rounds) { // {lane: {hotkey: share}}; since: hotkey -> [firs
   rounds = rounds.slice(-WINDOW)
   return Object.fromEntries(LANES.map((l, k) => {
     const val = (h, [, s, b]) => h in s ? s[h][k] : b[k] - MISS
-    const lead = (h, best) => { const sure = bar => { const d = rounds.filter(q => q[0] >= since[h][0]).map(q => val(h, q) - bar(q)), n = d.length; if (n < MIN_N) return 0; const m = sum(d) / n; return m - T99[n - 2] * Math.sqrt(sum(d.map(x => (x - m) ** 2)) / (n - 1) / n) }
+    const lead = (h, best) => { const sure = bar => { let d = rounds.filter(q => q[0] >= since[h][0]).map(q => val(h, q) - bar(q)), top = d.length < MIN_N ? 0 : -Infinity
+      for (; d.length >= MIN_N; d = d.slice(1)) { const n = d.length, m = sum(d) / n; top = Math.max(top, m - T99[n - 2] * Math.sqrt(sum(d.map(x => (x - m) ** 2)) / (n - 1) / n)) } return top }
       return best ? sure(q => val(best, q)) : Math.min(sure(() => 0), sure(q => q[2][k])) }
     const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0, line = Object.keys(since).sort((a, b) => since[a][0] - since[b][0] || cmp(since[a][1], since[b][1]) || cmp(a, b)), L = []; let best = null
     for (const h of line) { const g = lead(h, best); if (g > .01) { L.push([h, g]); best = h } }

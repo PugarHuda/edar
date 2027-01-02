@@ -16,9 +16,10 @@ CLIP = {'posisi': (-2., 3.), 'yakin': (-2., 3.)}   # one lucky or terrible momen
 MISS = .25                                          # a missed round counts as this much worse than the yardstick; see absen.py
 WINDOW = 28                                         # rounds that count (two weeks at two a day)
 MIN_N = 6                                           # rounds needed at least
-# 99% one-sided after n = 2, 3, ... 28 rounds (Student t: with few rounds the spread itself is a guess); see hoki.py
-T99 = dict(enumerate([31.821, 6.965, 4.541, 3.747, 3.365, 3.143, 2.998, 2.896, 2.821, 2.764, 2.718, 2.681, 2.65, 2.624, 2.602, 2.583, 2.567, 2.552,
-                      2.539, 2.528, 2.518, 2.508, 2.5, 2.492, 2.485, 2.479, 2.473], 2))
+# Student t for n = 2, 3, ... 28 rounds at 1 - 0.01/7. A lead may be proven over any number of newest rounds, from MIN_N up to all: several chances to be
+# lucky. Split by 7 they stay under 1% together (0.98% at 28 rounds); see hoki.py
+T99 = dict(enumerate([222.815, 18.668, 9.042, 6.52, 5.436, 4.848, 4.483, 4.235, 4.056, 3.922, 3.817, 3.733, 3.664, 3.607,
+                      3.559, 3.517, 3.481, 3.45, 3.422, 3.398, 3.376, 3.356, 3.338, 3.322, 3.307, 3.293, 3.281], 2))
 FULL = math.log(2)                                  # proven improvement that earns the whole emission
 TAKE = .1                                           # proven lead (10% less error) that takes over the whole share of the best
 # REF[sat][hour] = one-sigma error of the starter model in metres (radial, along, across); see kalibrasi.py
@@ -87,13 +88,14 @@ class Board:
 
     def lead(self, h: str, best, k: int) -> float:
         """How much better h is than `best` (None: than REF and than the yardstick, the
-        smaller of the two), round by round since h joined: the part that is certain at 99%."""
+        smaller of the two): the part that is certain at 99%, over the newest rounds since h joined, as many of them as suit h best.
+        So nobody gains by starting the same forecast again on a better day: the older account has all the choices of the younger one."""
         # anybody can hand in the free model, so a miss a little below it opens no new door, and one power cut does not wipe out two weeks of proof
         val = lambda h, s, b: s[h][k] if h in s else b[k] - MISS
         def sure(bar):
-            d = [val(h, s, b) - bar(s, b) for r, s, b in self.rounds if r >= self.since[h][0]]; n = len(d)
-            if n < MIN_N: return 0.
-            m = sum(d) / n; return m - T99[n] * math.sqrt(sum((x - m)**2 for x in d) / (n - 1) / n)
+            d = [val(h, s, b) - bar(s, b) for r, s, b in self.rounds if r >= self.since[h][0]]
+            def low(d): n = len(d); m = sum(d) / n; return m - T99[n] * math.sqrt(sum((x - m)**2 for x in d) / (n - 1) / n)
+            return max((low(d[i:]) for i in range(len(d) - MIN_N + 1)), default=0.)
         return sure(lambda s, b: val(best, s, b)) if best else min(sure(lambda s, b: 0.), sure(lambda s, b: b[k]))
 
     def ladder(self, lane: str) -> list:
