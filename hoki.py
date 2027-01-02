@@ -1,20 +1,37 @@
-"""Is "proven at 99%" really 99%, and what does a stricter proof cost?  python hoki.py   (half a minute; log in bukti-hoki.txt)
-Three rules for the certain part of a lead, mean - c(n) * standard error after n rounds:
-  normal     c = 2.33 at every n (our rule until 31 Dec 2026)
-  student    c from the t table at 99% (the rule now)
-  every look the same at 99.9%, so that a miner without any skill passes in under 2% of whole seasons of 60 rounds, looked at every round"""
-import json
+"""Is "proven at 99%" really 99%, and what does a stricter proof cost?  python hoki.py   (under a minute; log in bukti-hoki.txt)
+A lead is certain down to mean - c(n) * standard error over n rounds. Five rules:
+  normal         all rounds since the account joined, c = 2.33 at every n (our rule until 31 Dec 2026)
+  student        the same, c from the t table at 99% (our rule until 2 Jan 2027). An owner could start the same forecast on several days and be paid for the best one
+  best start     the newest rounds, as many as suit the account best, 6 or more, so that starting again brings nothing. No correction: too many lucky ones
+  split by 7     the same, with the 1% split by 7 (our rule now). Found with 7 as the smallest whole number that keeps 1% at every number of rounds
+  every look     best start at 0.01%, so that a miner without any skill hardly ever passes in a season of 60 rounds, looked at every round"""
+import json, math
 import numpy as np
 import nilai as N, serangan as A
-T999 = [318.309, 22.327, 10.215, 7.173, 5.893, 5.208, 4.785, 4.501, 4.297, 4.144, 4.025, 3.93, 3.852, 3.787, 3.733, 3.686, 3.646, 3.61, 3.579, 3.552, 3.527, 3.505, 3.485, 3.467, 3.45, 3.435, 3.421]
-RULES = {'normal': dict.fromkeys(N.T99, 2.33), 'student': N.T99, 'every look': dict(enumerate(T999, 2))}
+T1 = [31.821, 6.965, 4.541, 3.747, 3.365, 3.143, 2.998, 2.896, 2.821, 2.764, 2.718, 2.681, 2.65, 2.624, 2.602, 2.583, 2.567, 2.552, 2.539, 2.528, 2.518, 2.508, 2.5, 2.492, 2.485, 2.479, 2.473]     # 99%
+T01 = [3183.099, 70.7, 22.204, 13.034, 9.678, 8.025, 7.063, 6.442, 6.01, 5.694, 5.453, 5.263, 5.111, 4.985, 4.88, 4.791, 4.714, 4.648, 4.59, 4.539, 4.493, 4.452, 4.415, 4.382, 4.352, 4.324, 4.299]  # 99.99%
+T1, T01 = (dict(enumerate(t, 2)) for t in (T1, T01))
 
-def looks(c, n=40000, R=60):
-    """A miner exactly as good as the yardstick: how often its lead counts as proven at round 6, at round 60, and at any round up to 60"""
+class FirstDay(N.Board):
+    """The rule until 2 January 2027: every account is judged over all its rounds, from its own first day"""
+    def lead(self, h, best, k):
+        val = lambda h, s, b: s[h][k] if h in s else b[k] - N.MISS
+        def sure(bar):
+            d = [val(h, s, b) - bar(s, b) for r, s, b in self.rounds if r >= self.since[h][0]]; n = len(d)
+            if n < N.MIN_N: return 0.
+            m = sum(d) / n; return m - N.T99[n] * math.sqrt(sum((x - m)**2 for x in d) / (n - 1) / n)
+        return sure(lambda s, b: val(best, s, b)) if best else min(sure(lambda s, b: 0.), sure(lambda s, b: b[k]))
+
+NEW = N.Board; RULES = {'normal': (dict.fromkeys(T1, 2.33), FirstDay), 'student': (T1, FirstDay), 'best start': (T1, NEW), 'split by 7': (N.T99, NEW), 'every look': (T01, NEW)}
+
+def looks(c, first, n=20000, R=60):
+    """A miner exactly as good as the yardstick: how often its lead counts as proven at round 6, at round 28, and at any round up to 60"""
     x = np.pad(np.random.default_rng(3).normal(size=(n, R)), ((0, 0), (1, 0))); s, q = x.cumsum(1), (x * x).cumsum(1); seen = np.zeros(n, bool); each = []
     for r in range(N.MIN_N, R + 1):
-        a = max(0, r - N.WINDOW); m = r - a; mean = (s[:, r] - s[:, a]) / m; sd = np.sqrt((q[:, r] - q[:, a] - m * mean**2) / (m - 1)); ok = mean > c[m] * sd / m**.5; seen |= ok; each.append(ok.mean())
-    return each[0], each[-1], seen.mean()
+        ok = np.zeros(n, bool); most = min(r, N.WINDOW)
+        for m in [most] if first else range(N.MIN_N, most + 1): a = r - m; mean = (s[:, r] - s[:, a]) / m; sd = np.sqrt((q[:, r] - q[:, a] - m * mean**2) / (m - 1)); ok |= mean > c[m] * sd / m**.5
+        seen |= ok; each.append(ok.mean())
+    return each[0], each[N.WINDOW - N.MIN_N], seen.mean()
 
 def real(f):
     """Pay of the better model on real errors, per lane: (average from round 6 on, at the end, first round with pay)"""
@@ -35,8 +52,12 @@ def crowd(seed, n=200, R=40):
         if r >= 5 and r % 3 == 0: out.append(sum(B.pay('posisi').values()))
     return np.mean(out)
 
+def rule(k):
+    c, N.Board = RULES[k]; N.T99 = c; a = looks(c, N.Board is FirstDay); p = np.mean([crowd(s) for s in range(12)]); n, d = ([f'{x:.2f} {y:.2f} {z:>5}' for x, y, z in real(f'data/{f}.jsonl')] for f in ('kalibrasi', 'buta'))
+    return f'{k:12}{a[0]:7.1%} {a[1]:9.1%} {a[2]:10.1%} {p:9.1%}      {n[0]:22}{d[0]:22}{d[1]}'
+
 if __name__ == '__main__':
-    print(f"{'':12}no skill, yet proven at        200 lucky     better model, position: mean, end, first paid round\n{'rule':12}round 6  round 60  any of 60  accounts      November              December")
-    for k, c in RULES.items():
-        N.T99 = c; a = looks(c); p = np.mean([crowd(s) for s in range(12)]); n, d = real('data/kalibrasi.jsonl')[0], real('data/buta.jsonl')[0]
-        print(f'{k:12}{a[0]:7.1%} {a[1]:9.1%} {a[2]:10.1%} {p:9.1%}      ' + '      '.join(f'{x:.2f} {y:.2f} {z:>5}' for x, y, z in (n, d)), flush=True)
+    from concurrent.futures import ProcessPoolExecutor
+    print(f"{'':12}no skill, yet proven at        200 lucky     better model: mean, end, first paid round\n{'rule':12}round 6  round 28  any of 60  accounts      position, November     position, December     honesty, December")
+    with ProcessPoolExecutor(3) as ex:
+        for x in ex.map(rule, RULES): print(x, flush=True)

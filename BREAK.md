@@ -8,10 +8,11 @@ Find a way to be paid without a better forecast, or to make honest validators di
 | Commit after seeing the others | Validators check when the chain opened it; lead times start later | `uji_lokal.py` |
 | Hand in the free model | It is the yardstick; every validator computes it itself | `test_nilai.py`, `test_rantai.py` |
 | Hand in the free model with better sigmas, learned from its misses | Earned nothing in December, also when it states the correlation of its misses: the yardstick states that too | `jujur.py` |
-| Hold a good model back and release it in ten small steps | In one season on real errors: 0.10 to 0.13 of the pot, against 0.13 to 0.19 for one account | `serangan.py` |
+| Hold a good model back and release it in ten small steps | In one season on real errors: 0.09 of the position pot and 0.20 of the honesty pot, against 0.09 and 0.17 for one account with the full model | `serangan.py` |
 | Several accounts that start in the same round, for more places in the queue | Who registered first goes first; more accounts add nothing | `antre.py`, `test_rantai.py` |
+| The same forecast in several accounts that start on different days, so that one of them misses the bad first rounds | The proof takes the best start day for every account by itself, so a second account adds exactly nothing | `test_nilai.py`, `python cari_serangan.py days`: 100 plans, 0 won |
 | 20 clones of a good miner | Each is only paid for what it adds to the one before | `test_nilai.py` |
-| Many random accounts hoping for luck | The lead must be proven at 99%. In a simulation 200 accounts got 3.8% together | `hoki.py`, `test_nilai.py` |
+| Many random accounts hoping for luck | The lead must be proven at 99%. In a simulation 200 accounts got 4.7% together | `hoki.py`, `test_nilai.py` |
 | Claim a huge or tiny sigma | The log score is best for the true sigma | `test_nilai.py` |
 | Earn once, then stop | Who is missing in the newest round is not paid | `test_nilai.py`, `absen.py` |
 | Skip the rounds you expect to lose | A missed round counts as 0.25 worse than the free model | `absen.py`; 160 random attacks that skip rounds, 0 won |
@@ -41,21 +42,23 @@ test branch: the watchdog [turned red](https://github.com/PugarHuda/edar/actions
 **In the browser:** [bend a real forecast and see the score](https://pugarhuda.github.io/edar/ronde.html#cheat), without installing anything.
 
 **A whole season of each attack, on real data.** `python serangan.py` replays the 38 rounds of 2-21 December with the errors that two real models
-made. Free models, 100 lucky accounts (five seasons), 20 clones, false sigmas, skipped rounds and skipped satellites earned 0 to 0.01 of the
-pot, and cost the honest miner at most 0.01 of it. Log: `bukti-serangan.txt`. It is one month and one pair of models, so not a proof.
+made. Free models, 100 lucky accounts (five seasons), 20 clones, false sigmas, skipped rounds and skipped satellites earned 0 to 0.02 of the
+pot. In four of five seasons the 100 lucky accounts cost the honest miner nothing, in one 0.01 and 0.04. Log: `bukti-serangan.txt`. It is one month and one pair of models, so not a proof.
 
 **Is every defence needed?** `python tameng.py` switches one off at a time and plays the attack it is there for, on the same rounds (log: `bukti-tameng.txt`). Share of the emission for the position and for honesty:
 
 | Switched off | Attack | Attacker earns, with the defence | without it | Honest miner, with it | without it |
 |---|---|---|---|---|---|
-| Proof at 99% | 100 accounts with the free model, hoping for luck | 0.00 and 0.00 | **0.06 and 0.02** | 0.13 and 0.19 | 0.61 and 0.39 |
-| Pay only for what is better than the miners before | 20 clones of the good miner | 0.00 and 0.00 | **0.08 and 0.18** | 0.13 and 0.19 | 0.05 and 0.01 |
-| Pay only for who is there | A good model that stops after 15 rounds | 0.01 and 0.01 | **0.05 and 0.01** | 0.10 and 0.17 | 0.10 and 0.17 |
-| A satellite left out costs something | Leave out the two hard ones | 0.00 and 0.00 | **0.03 and 0.05** | 0.11 and 0.17 | 0.02 and 0.13 |
-| A missed round costs something | Hand in every second round | 0.00 and 0.00 | 0.00 and 0.01 | 0.11 and 0.18 | 0.11 and 0.15 |
-| The free model runs along every round | Hand in the free model | 0.00 and 0.00 | 0.00 and 0.00 | 0.13 and 0.19 | 0.31 and 0.20 |
+| Proof at 99% | 100 accounts with the free model, hoping for luck | 0.00 and 0.00 | **0.35 and 0.20** | 0.09 and 0.17 | 0.46 and 0.32 |
+| Pay only for what is better than the miners before | 20 clones of the good miner | 0.00 and 0.00 | **0.08 and 0.15** | 0.09 and 0.17 | 0.02 and 0.02 |
+| The best start day for everybody | One half-way model in 8 accounts, a new one every two rounds | 0.04 and 0.10 | 0.02 and **0.12** | 0.02 and 0.06 | 0.00 and 0.04 |
+| Pay only for who is there | A good model that stops after 15 rounds | 0.00 and 0.00 | 0.00 and 0.00 | 0.08 and 0.16 | 0.08 and 0.16 |
+| A satellite left out costs something | Leave out the two hard ones | 0.00 and 0.00 | **0.01 and 0.08** | 0.08 and 0.16 | 0.04 and 0.08 |
+| A missed round costs something | Hand in every second round | 0.00 and 0.00 | 0.00 and **0.03** | 0.08 and 0.16 | 0.08 and 0.11 |
+| The free model runs along every round | Hand in the free model | 0.00 and 0.00 | 0.00 and 0.00 | 0.09 and 0.17 | 0.26 and 0.22 |
 
-The last one stopped no attack here. It costs our own miner more than half of its pay for the position, because December was easier than the fixed table, and days that are easy for everybody are not skill. Proof at 99% is expensive as well: without it the honest miner
+One account with the half-way model earns the same 0.04 and 0.10 as the eight; before, it earned 0.02 and 0.04, and the eight together took the difference.
+"Pay only for who is there" and the last one stopped no attack here. The last one costs our own miner more than half of its pay for the position, because December was easier than the fixed table, and days that are easy for everybody are not skill. Proof at 99% is expensive as well: without it the honest miner
 would earn more, and so would luck. The idea for this table comes from [Assay](https://github.com/AncungAulia/assay).
 
 **Found and fixed so far**
@@ -81,12 +84,18 @@ would earn more, and so would luck. The idea for this table comes from [Assay](h
 - On 2 January the watchdog turned red on ourselves. We had added a field to the state of the validators, and the copy we published had that field, but the one signed on chain did not. The content was the
   same, the bytes were not. Now the signed bytes are published.
 
+- **Accounts that start on different days.** We had listed this as open and small: 4 of 200 random attacks gained 0.02 to 0.035 of the pot. [Swift Bot Labs](TESTED.md) went at it on purpose and found
+  that it was neither rare nor small: eight accounts with one half-way model took 0.12 of the honesty pot where one account got 0.04, and an honest newcomer fell from 0.15 to 0.04. 82 of their 96 plans won.
+  An account was judged over all rounds since its first day, so the owner could start every other day and be paid for the day that turned out best. Now everybody gets the best start day, as they proposed.
+  That is several chances to be lucky, so the 1% is split by 7, the smallest number that keeps it under 1% at every number of rounds. Of 100 plans and 200 random attacks with skill 0 win now (2 January, before the first round was settled).
+  **The price:** the proof is harder. Alone, our better model earns 0.09 and 0.17 in the December season instead of 0.13 and 0.19, and its first pay for the position comes after 16 or 17 rounds instead of 11 to 15. In November it earns about 0.01 instead of 0.09 for the position.
+  One that joins ten rounds late earns 0.08 instead of 0.04 for the position, but 0.13 instead of 0.18 for honesty.
+
 **Known to be open**
-- **Staggered accounts pay a little for real skill.** We let dice invent attacks (`cari_serangan.py`, log in `bukti-arena.txt`). 100 without skill earned exactly 0. Of 200 that
-  owned a part of our better model, 4 earned 0.02 to 0.035 of the pot more than one honest account would, mostly by starting accounts on different days, so that bad first rounds are left behind.
 - **A middling miner that was there first can hold back a better one.** The newcomer is only paid for what it is proven to add. In the December season an account half way between
-  the free and our better model, ten rounds ahead, cut the position pay of the better one from 0.04 to under 0.01 for the rest of the season.
-  We tried to let the best-of-today half move over on weaker proof. That raised it to 0.01 at most without opening a door, and with still weaker proof 20 lucky
+  the free and our better model, ten rounds ahead, cuts the pay of the better one from 0.08 to 0.02 for the position and from 0.13 to 0.05 for honesty. The rule of 2 January made this worse when both start together
+  (0.09 to 0.02, before 0.13 to 0.10), because the half-way miner can now prove its own lead sooner.
+  Under the old rule we tried to let the best-of-today half move over on weaker proof. That raised it to 0.01 at most without opening a door, and with still weaker proof 20 lucky
   clones took up to 0.03 from the honest miner. So we left the rule as it is.
   We also tried a yardstick that rises: an open model half way to our better one replaces the free model. That removes the middling account, but the pot is measured from the
   yardstick, so in the same season the position pay of the better newcomer fell from 0.04 to 0. Dropped too.

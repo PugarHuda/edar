@@ -164,15 +164,15 @@ A forecast has 5 satellites x 5 lead times (1, 3, 6, 12, 24 h), each a position 
 
 **Pay.** Miners are ordered by seniority: the first round they took part in, then who registered first. Each is compared, round by round over two weeks, with the best before it. The first
 one has to beat two bars: the fixed reference, and a live yardstick, the free starter model, which every validator
-computes itself from the files that were public at the start of the round. Nobody has to trust the owner for it. Only improvement that is proven at 99% counts. The best proven lead fills the pot, the
+computes itself from the files that were public at the start of the round. Nobody has to trust the owner for it. Only improvement that is proven at 99% counts, over the newest rounds, as many as suit the miner best (6 to 28), so starting again in a second account brings nothing. The best proven lead fills the pot, the
 rest is burned. Half of the pot goes to every proven step in proportion, half to the best miner of today; that half moves over
 gradually and is complete at a proven lead of 0.1 (10% less error). So a clearly better newcomer earns more than all others
 together, being a hair better is no jackpot, a weak miner ahead in the queue cannot shrink the pot, and the free model earns
 nothing even on easy days. The last two came from the blind test: before, a copy of the starter model earned about 5% there and
 cut the total pay from 0.86 to 0.32. Twenty clones of a good
-miner earn next to nothing, splitting a good model over ten accounts pays less than one account (`serangan.py`, played on the real errors of
+miner earn next to nothing, the same model in many accounts pays exactly as much as in one (`cari_serangan.py days`, played on the real errors of
 December), and a miner that stops handing in stops earning. In simulation, 200 accounts
-with random forecasts as good as the starter model collect about 4% of the emission together. The idea of
+with random forecasts as good as the starter model collect about 5% of the emission together. The idea of
 seniority plus paying only the added value is also used by TaoTell in this hackathon; ours differs in the 99% proof.
 
 **Truth without a judge.** Sentinel-1 orbits (ESA, out within about half an hour) and GRACE-FO orbits (GFZ, about 1.5 h) are
@@ -268,9 +268,9 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
 - **Outages.** GFZ published nothing for about a day around 22 Nov 2026. Moments without data are left out. On 31 December 2026 GFZ [took its systems off the public
   network](https://www.gfz.de/) because of security risks and named no date of return. It is our source for GRACE-FO 1 and 2 and TerraSAR-X. Until it is back every round waits 48 hours, then the
   validators vote, and the round is judged by the two Sentinels. We have no second open source for the other three.
-  On the rounds of December our better model would earn about the same with the two Sentinels alone: 0.13 for the position and 0.18 for honesty, against 0.13 and 0.19 with all five (`tameng.py`). Without the Sentinels it would earn nothing for the position.
-- **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.19 of the pot on
-  average in December. The miner then learned its sigmas from its own settled forecasts (`jujur.py`): 0.28 in December, with settings chosen on
+  On the rounds of December our better model would earn 0.11 for the position and 0.11 for honesty with the two Sentinels alone, against 0.09 and 0.17 with all five (`tameng.py`). Without the Sentinels it would earn nothing for the position.
+- **`yakin` is the harder mechanism.** With one fixed table of sigmas the better model earned nothing there in November and 0.17 of the pot on
+  average in December. The miner then learned its sigmas from its own settled forecasts (`jujur.py`): 0.23 in December, 0.20 since the yardstick states its correlation as well, with settings chosen on
   November only, and still nothing in November. We had seen the December errors before we had the idea, so the live testnet is the real test. The free
   model with learned sigmas still earns nothing.
 - **What we expect of the testnet was written down before the first round was settled** (`janji.py`, `bukti-janji.txt`; the commit shows when): over the
@@ -280,11 +280,13 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   missed, the same calculation gives a lead of 0.27 to 0.50, the first pay for position at round 10 at the earliest (median 24) and 0 to 0.21 of that pot (`bukti-janji-putus.txt`). The first expectation stays as it was.
   If GFZ stays away the whole time and only the two Sentinels count, the lead is 0.46 to 0.69, the first pay for position comes at round 13 at the earliest (median 22) and the share of that pot is 0 to 0.34 (`bukti-janji-esa.txt`).
   The same day the rules changed once more, also before the first round was settled: the forecast may state how much its errors up and along the track belong together, and the yardstick
-  does so. With that: honesty score -0.03 to 0.54, 0.00 to 0.31 of the honesty pot, position unchanged (`bukti-janji-baru.txt`). This last one is what we will be measured by.
-  On 2 January, again before the first settled round, our own miner got a small improvement that is not in that calculation: it learns from every lead time as soon as it has passed (`jujur.py`, last column of `bukti-badai.txt`). The rules did not change.
+  does so. With that: honesty score -0.03 to 0.54, 0.00 to 0.31 of the honesty pot, position unchanged (`bukti-janji-baru.txt`).
+  On 2 January, still before the first settled round, the proof behind the pay became stricter, after a test by Swift Bot Labs ([BREAK.md](BREAK.md)). Only the rows about pay move: with five satellites the first pay for the position comes at round 16 at the earliest (median: not within 24 rounds), with 0 to 0.43 of that pot and 0 to 0.38 of the honesty pot;
+  with the two Sentinels alone at round 14 at the earliest (median 21), with 0 to 0.52 and 0 to 0.44 (`bukti-janji-kini.txt`, `bukti-janji-kini-esa.txt`). This is what we will be measured by.
+  The same day our own miner got a small improvement that is not in that calculation: it learns from every lead time as soon as it has passed (`jujur.py`, last column of `bukti-badai.txt`).
 - **A missed round was punished too hard, found on 31 December.** One miss in 24 rounds took about nine tenths of an honest miner's position pay, for two weeks.
-  Now it costs about a quarter, and who is missing in the newest round is not paid (`absen.py`, `bukti-absen.txt`). Changed before the first testnet round was settled.
-- **Pay starts late.** On real data the better model was first paid for its position after 15 rounds in November and 11 in December (6 to 8 days), and the pay came and went until about round 20.
+  Now it costs about a third of the position pay, and who is missing in the newest round is not paid (`absen.py`, `bukti-absen.txt`). Changed before the first testnet round was settled.
+- **Pay starts late.** On real data the better model was first paid for its position after 17 rounds in November and 16 in December (8 to 9 days). With the looser proof before 2 January it was 15 and 11.
 - **The yardstick is computed by every validator.** Windows and Linux gave the same forecast to within a micrometre on ten real cases; the score is
   rounded to 3 decimals. If two validators still fall on different sides of a rounding step, the smaller one takes over the majority state.
 - **Starlink is not scored.** On 23-24 Dec 2026 we compared the operator's own forecasts of 150 random Starlink satellites with its
@@ -304,9 +306,9 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of
   CRPS would even have rewarded being too sure.
 - **What "proven at 99%" means.** Each look at the board has a 1% chance to call pure luck proven; until 31 Dec 2026 our formula gave 3.4% after six rounds, because
-  it ignored that a spread seen in six rounds is itself a guess. The board is looked at every round, so over 60 rounds a miner without skill still has an 11% chance to be paid
-  something at some point. What counts is how much: 200 such accounts together got 3.8% of the pot. A rule that is safe over a whole season exists, but it
-  cut the pay of the better model from 0.13 to 0.02, so we did not take it (`hoki.py`, `bukti-hoki.txt`).
+  it ignored that a spread seen in six rounds is itself a guess. The board is looked at every round, so over 60 rounds a miner without skill still has a 14% chance to be paid
+  something at some point. What counts is how much: 200 such accounts together got 4.7% of the pot. A rule that is safe over a whole season exists, but it
+  cut the position pay of the better model from 0.09 to 0.01, so we did not take it. Since 2 January the proof may use any number of newest rounds from 6 up; that is several chances, so the 1% is split by 7 (`hoki.py`, `bukti-hoki.txt`).
 - **Seniority.** An early miner that has been overtaken keeps part of the other half of the pot, also when it improves only
   with ideas that others publish.
 - `data/tabel*.npz` (Earth rotation, tides) end in February 2027. `buat_tabel.py` renews them from public

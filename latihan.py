@@ -65,7 +65,7 @@ def main(name, n):
     if os.getenv('EDAR_BOARD') and B.rounds:      # one line for model.html, written by models.yml
         y = [[s['you'][k] for _, s, _ in B.rounds] for k in (0, 1)]; f = [[b[k] for *_, b in B.rounds] for k in (0, 1)]; m = lambda a: round(sum(a) / len(a), 3)
         json.dump(dict(name=name.removeprefix('models.'), day=L.stamp(last, '%Y-%m-%d'), rounds=len(B.rounds), position=m(y[0]), honesty=m(y[1]), free=[m(f[0]), m(f[1])], better=sum(a > b for a, b in zip(y[0], f[0]))), open(os.environ['EDAR_BOARD'], 'w'))
-    if len(B.rounds) < 20: print('Few rounds: 0% can also mean "not proven yet". On old data our better model needed 11 to 15.')
+    if len(B.rounds) < 20: print('Few rounds: 0% can also mean "not proven yet". On old data our better model needed 16 or 17.')
 
 if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)
