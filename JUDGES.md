@@ -29,5 +29,5 @@ the other ran its attacks again on the fixed rule, 0 of 96 plans won, and [added
   [What we expect of the first 24 rounds](bukti-janji-kini-esa.txt) was written down before any result; [older versions and why they changed](DETAILS.md#known-gaps). A miss will be shown as a miss.
 - **No operator has agreed to pay,** and no price has been tested.
 - **The miner and both validators on testnet are ours.** A miner by somebody else is welcome: [MINER.md](MINER.md).
-- **An early half-way miner earns more than a better one that comes later.** We tried four ways around it; none passed the conditions we had written down first ([BREAK.md](BREAK.md)).
+- **In the first weeks, a half-way miner that registered first earns more than a better one.** In longer simulated seasons the better one overtakes it for the position, not for honesty. We tried four ways around it; none passed the conditions we had written down first ([BREAK.md](BREAK.md)).
 - **Five satellites.** Five more were measured and would not help at our round length yet.

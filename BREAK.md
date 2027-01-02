@@ -103,6 +103,10 @@ would earn more, and so would luck. The idea for this table comes from [Assay](h
   the better miner then earned 0.05 instead of 0.02 for the position, but 20 noisy clones took 0.05. Second: the same, but not for near-copies of an older forecast. That stopped the clones and gave the better
   miner 0.06 instead of 0.02, but it missed our condition for a newcomer ten rounds late (0.027 gained, 0.03 asked), and 20 accounts as good, each with its own luck, took 0.05 of the honesty pot instead of 0.01.
   So the order of registration still counts, as [Swift Bot Labs](https://github.com/PugarHuda/edar/issues/1) also found: a half-way miner that registered first earns about twice as much as the better one next to it.
+  That is a season of 38 rounds. Swift Bot Labs then pointed at the window of 28 rounds, and we measured it with our own code (`jendela.py`, `bukti-jendela.txt`) in seasons of 140 rounds drawn from the December ones.
+  From round 70 on, the better miner earns 0.20 of the position pot and the half-way one 0.05, but honesty still goes the other way, 0.12 and 0.15. With 56 rounds the better miner gets 0.30 and 0.17, the half-way one 0.12 and 0.20.
+  Drawing blocks of seven rounds in a row, because neighbouring rounds are alike, changes little. The price of 56 rounds: a miner whose model goes bad is still paid as much as 4 to 6 rounds of a full pot, against 1 now.
+  All of it comes from one month of real errors, so we decide after the hackathon, with settled rounds.
   The pay rule is now locked until the end of the hackathon, unless somebody finds a hole.
 - Whoever holds more than half of the validator stake decides the state, and can vote a source away. That is true for every subnet.
 - Somebody who knows an engine burn in advance has no gain from it: those moments are dropped.

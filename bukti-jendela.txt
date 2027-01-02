@@ -1,0 +1,16 @@
+28 rounds: the 1% has to be split by 7; lucky ones 0.97%
+56 rounds: the 1% has to be split by 10; lucky ones 0.97%
+
+share of the pot, position and honesty, rounds 70 to 140 of 16 seasons (+- is the error of the mean)
+drawn round by round        the better miner alone                  28 rounds   better 0.257 +-0.022  0.302 +-0.009   half-way 0.000  0.000
+drawn round by round        the better miner alone                  56 rounds   better 0.425 +-0.024  0.377 +-0.008   half-way 0.000  0.000
+drawn round by round        a half-way miner registered first       28 rounds   better 0.204 +-0.023  0.122 +-0.012   half-way 0.050  0.150
+drawn round by round        a half-way miner registered first       56 rounds   better 0.303 +-0.031  0.167 +-0.015   half-way 0.117  0.200
+drawn round by round        its model goes bad: pay after that      28 rounds   as much as 0.9 and 1.1 rounds of a full pot
+drawn round by round        its model goes bad: pay after that      56 rounds   as much as 5.3 and 4.4 rounds of a full pot
+drawn in blocks of 7 rounds the better miner alone                  28 rounds   better 0.247 +-0.036  0.292 +-0.013   half-way 0.000  0.000
+drawn in blocks of 7 rounds the better miner alone                  56 rounds   better 0.409 +-0.038  0.376 +-0.012   half-way 0.000  0.000
+drawn in blocks of 7 rounds a half-way miner registered first       28 rounds   better 0.187 +-0.031  0.127 +-0.015   half-way 0.056  0.152
+drawn in blocks of 7 rounds a half-way miner registered first       56 rounds   better 0.271 +-0.041  0.168 +-0.018   half-way 0.129  0.204
+drawn in blocks of 7 rounds its model goes bad: pay after that      28 rounds   as much as 0.9 and 0.9 rounds of a full pot
+drawn in blocks of 7 rounds its model goes bad: pay after that      56 rounds   as much as 6.3 and 4.5 rounds of a full pot
