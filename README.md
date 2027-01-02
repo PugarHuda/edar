@@ -97,7 +97,7 @@ A model is a python module with `tebak(t, x, sat, T)`: copy `model_awal.py` and 
 - **Pay starts late.** On old data the better model was first paid after 16 or 17 rounds, more than a week. Under the looser proof before 2 January it was 11 to 15.
 - **The honesty mechanism is the harder one.** On old data our own miner earned nothing there in November and 0.20 of that pot in December.
 - **Burns cannot be predicted,** so forecasts hold only while the engine is off.
-- **Luck.** One look at the board calls pure luck proven in 1% of cases, but over 60 rounds that adds up to 14%. Two hundred accounts without skill got 4.7% of the pot together.
+- **Luck.** One look at the board calls pure luck proven in 1% of cases, but over 60 rounds that adds up to 13.5%. Two hundred accounts without skill got 4.7% of the pot together.
 - **Claims we took back:** [correcting satellites outside the network](DETAILS.md#can-one-satellite-correct-another), and one fixed correction for Starlink.
 
 What we expect of the testnet was [written down before the first round was settled](https://pugarhuda.github.io/edar/papan.html), and a miss stays on that page. [All gaps, with numbers, and what we tried and dropped](DETAILS.md#known-gaps).

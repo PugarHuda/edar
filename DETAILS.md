@@ -306,7 +306,7 @@ Tests: `test_nilai.py` (rules and attacks), `test_langit.py` (truth and burns), 
   4.9), CRPS is stricter on sigmas that are too wide. Too sure is the dangerous side here, so we kept the log score. The logarithm of
   CRPS would even have rewarded being too sure.
 - **What "proven at 99%" means.** Each look at the board has a 1% chance to call pure luck proven; until 31 Dec 2026 our formula gave 3.4% after six rounds, because
-  it ignored that a spread seen in six rounds is itself a guess. The board is looked at every round, so over 60 rounds a miner without skill still has a 14% chance to be paid
+  it ignored that a spread seen in six rounds is itself a guess. The board is looked at every round, so over 60 rounds a miner without skill still has a 13.5% chance to be paid
   something at some point. What counts is how much: 200 such accounts together got 4.7% of the pot. A rule that is safe over a whole season exists, but it
   cut the position pay of the better model from 0.09 to 0.01, so we did not take it. Since 2 January the proof may use any number of newest rounds from 6 up; that is several chances, so the 1% is split by 7 (`hoki.py`, `bukti-hoki.txt`).
 - **Seniority.** An early miner that has been overtaken keeps part of the other half of the pot, also when it improves only
