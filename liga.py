@@ -10,6 +10,7 @@ from hasil import start
 from nilai import LANES, SATS, Board
 D = pathlib.Path(__file__).parent/'data/liga'; EVERY = 14400                                # drand rounds between two starts, as on the subnet
 EARLY = 300                                                                                  # s: later than this before the start, a file might not be public in time
+SOON = 4 * 3600                                                                              # s: a run long before the start would forecast with old data
 DONE, PATIENCE = 32 * 3600, 48 * 3600                                                        # as in rantai.py
 
 def upcoming(now) -> int:
@@ -27,7 +28,7 @@ def baseline(now, t0) -> dict:
 
 def accept(folder, now, free=baseline) -> bool:
     r = upcoming(now); t0 = start(r); O = D/f'{r}.json'
-    if O.exists() or t0 - now < EARLY: return False
+    if O.exists() or not EARLY <= t0 - now <= SOON: return False
     F = {'free': free(now, t0)}
     if not F['free']: return False
     for p in sorted(pathlib.Path(folder).glob('*.json')):

@@ -1,7 +1,9 @@
 name: live league
 # Twice a day every model in models/ forecasts the next round of the subnet, hours before the satellites get there. Rules and reasons: liga.py
 # Models are code of strangers: they run with a read-only token and no secrets, and only checked numbers reach the machine that may write.
-on: {schedule: [{cron: '12 1,13 * * *'}, {cron: '7 2,14 * * *'}], workflow_dispatch: {}}      # twice, because GitHub sometimes skips or delays a run
+# Started about an hour before each round by the computer that publishes the testnet results. GitHub's own schedule came 5 to 8 hours late in the first days
+# of 2027, so it is only the reserve: several times, and a run that comes too early or too late changes nothing (SOON, EARLY in liga.py)
+on: {schedule: [{cron: '12 1,7,9,11,13,19,21,23 * * *'}], workflow_dispatch: {}}
 permissions: {contents: read}
 concurrency: liga
 jobs:

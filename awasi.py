@@ -2,6 +2,7 @@
 python awasi.py [NETUID]          (python hasil.py periksa scores the forecasts again; this looks at everything around them)
   forecast  every published forecast is the one its miner sealed on chain, before the deadline
   state     the state of the validators (all scores, who came first) is the one that more than half of the validator stake signed on chain; who signed another one is named
+  away      a source that the validators voted away was not read by the live league either, which GitHub runs on another computer (data/liga)
   left out  no forecast that stands on chain, whole and on time, is missing in that state
   scores    the results page shows the scores of that state
   pay       the pay on the page follows from those scores by the rules (nilai.py)
@@ -13,6 +14,11 @@ from tabrakan import DRAND, GRACE
 D = pathlib.Path(__file__).parent/'data/testnet'
 def deadline(r): return DRAND + 3 * (r + GRACE - 1)                                     # unix seconds, as in rantai.py
 def same(a, b, tol): return all(abs(a.get(k, 0) - b.get(k, 0)) < tol for k in {*a, *b})
+
+def reached(q, source, L=None) -> list:
+    """Rounds of the league whose forecasts needed fresh files of `source` while the validators were waiting for it to settle round q"""
+    import langit; L = L or D.parent/'liga'; sats = {s for s, x in langit.SOURCE.items() if x == source}; end = deadline(q) + 32 * 3600
+    return sorted(int(p.stem) for p in L.glob('[0-9]*.json') if end <= deadline(int(p.stem)) <= end + 48 * 3600 and sats & set(json.loads(p.read_text())['forecasts']['free']))
 
 def compare(c, D=D):
     """[(True, False or None = cannot be checked, text)]. c: what the chain says, see read()"""
@@ -39,6 +45,8 @@ def compare(c, D=D):
         known = {int(q): e for q, e in d['pending'].items()} | {q: s for q, s, _ in d['rounds']}
         for h, e in c['entries'].items():                                                # only entries with the whole forecast prove something (x[3]); of the older kind the file may never have been handed out
             for q in sorted({x[0] for x in e if x[0] in known and h not in known[x[0]] and x[3:] == (True,) and x[2] <= deadline(x[0])}): say(False, f'{q} {h[:8]} is on chain, whole and on time, but was LEFT OUT')
+        for q, gone in d.get('away', {}).items():
+            for s in gone: a = reached(int(q), s, D.parent/'liga'); say(False if a else None, f'{q} judged without {s}: ' + (f'but GitHub READ that source for its rounds {a}' if a else 'GitHub did not read it either in the league rounds of those days, as far as there are any'))
         if ok: ok = all(page.get(q, [s, y]) == [s, y] for q, s, y in d['rounds']); say(ok, f'{r} scores on the page ' + ('are' if ok else 'are NOT') + ' those of the state')
     B = nilai.Board(); states = sorted((D/'state').glob('*.json')); since = json.loads(states[-1].read_bytes())['since'] if states else {}
     for x in P['rounds']:                                                               # seniority of accounts newer than the newest open state: first round, place inside it unknown
